@@ -131,7 +131,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             let submenu = NSMenu()
             submenu.autoenablesItems = false
             submenu.addItem(heading(pin.statusTitle(model.copy)))
-            submenu.addItem(item(.showControls, #selector(showControls(_:)), enabled: pin.canShowControls, id: pin.id))
+            submenu.addItem(item(.showControls, #selector(showControls(_:)),
+                                 enabled: pin.canShowControls && !pin.isHidden, id: pin.id))
             let available = !model.busyPinIDs.contains(pin.id) && !model.isClearingAll
             if pin.canFreeze {
                 submenu.addItem(item(.freeze, #selector(pause(_:)),

@@ -6,6 +6,33 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct CaptureAvailabilityTests {
+    @Test func hiddenPinsDisableFloatingControlsAction() throws {
+        _ = NSApplication.shared
+        let model = AppModel(copy: FuwaCopy(language: .english))
+        let controller = StatusBarController(model: model, statusItem: nil)
+        defer { controller.invalidate() }
+
+        for state in [PinState.live, .frozen(.manual)] {
+            var pin = PinSnapshot(id: UUID(), sourceWindowID: 100, applicationName: "Preview",
+                                  bundleIdentifier: nil, windowTitle: "Reference",
+                                  state: state, errorMessage: nil, isHidden: true)
+            model.updatePins([pin])
+            let hiddenMenu = try #require(controller.makeMenu().items.first { $0.submenu != nil }?.submenu)
+            let hiddenControls = try #require(hiddenMenu.items.first {
+                $0.identifier?.rawValue == FuwaString.showControls.rawValue
+            })
+            #expect(!hiddenControls.isEnabled)
+
+            pin.isHidden = false
+            model.updatePins([pin])
+            let visibleMenu = try #require(controller.makeMenu().items.first { $0.submenu != nil }?.submenu)
+            let visibleControls = try #require(visibleMenu.items.first {
+                $0.identifier?.rawValue == FuwaString.showControls.rawValue
+            })
+            #expect(visibleControls.isEnabled)
+        }
+    }
+
     @Test func menuDisablesPauseUntilTheReplacementFrameArrives() throws {
         _ = NSApplication.shared
         let model = AppModel(copy: FuwaCopy(language: .english))
