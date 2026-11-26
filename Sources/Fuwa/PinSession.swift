@@ -163,6 +163,12 @@ final class PinSession {
         )
     }
 
+    static func startupCancellation(for error: Error, at state: PinState) -> CancellationError? {
+        guard state == .stopping || state == .stopped,
+              case PinSessionError.captureStartInterrupted = error else { return nil }
+        return CancellationError()
+    }
+
     func startInitialCapture(with target: ResolvedTarget) async throws {
         let initialRevision = suppression.revision
         do {
@@ -175,6 +181,9 @@ final class PinSession {
                 resumingFrom: nil
             )
         } catch {
+            if let cancellation = Self.startupCancellation(for: error, at: state) {
+                throw cancellation
+            }
             if case PinSessionError.captureStartInterrupted = error,
                suppression.revision != initialRevision,
                state == .starting || state == .live || snapshot.canResume { return }
@@ -260,6 +269,9 @@ final class PinSession {
                 resumingFrom: previousFreezeReason
             )
         } catch {
+            if let cancellation = Self.startupCancellation(for: error, at: state) {
+                throw cancellation
+            }
             if case PinSessionError.captureStartInterrupted = error,
                suppression.revision != initialRevision,
                state == .starting || state == .live {

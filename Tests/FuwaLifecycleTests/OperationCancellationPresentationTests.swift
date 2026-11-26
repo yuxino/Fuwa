@@ -62,6 +62,19 @@ struct OperationCancellationPresentationTests {
         #expect(model.notice == permissionNotice)
     }
 
+    @Test func stopDuringCaptureStartupIsCancellationWithoutHidingFailures() {
+        let interruption = PinSessionError.captureStartInterrupted
+        for state in [PinState.stopping, .stopped] {
+            #expect(PinSession.startupCancellation(for: interruption, at: state) != nil)
+        }
+        for state in [PinState.resolving, .starting, .live, .frozen(.manual), .failed(.captureFailed)] {
+            #expect(PinSession.startupCancellation(for: interruption, at: state) == nil)
+        }
+
+        let actualFailure = PinSessionError.captureStartFailed("Capture is unavailable")
+        #expect(PinSession.startupCancellation(for: actualFailure, at: .stopping) == nil)
+    }
+
     @Test func actualResumeFailureStillReportsAnError() async {
         let model = AppModel(copy: FuwaCopy(language: .english))
         let pin = PinSnapshot(id: UUID(), sourceWindowID: 906, applicationName: "Preview",
