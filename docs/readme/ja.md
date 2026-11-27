@@ -1,10 +1,18 @@
 <div align="center">
   <img src="../images/app-icon.png" width="112" alt="Fuwa アプリアイコン">
   <h1>Fuwa</h1>
-  <p>Mac で別のアプリに切り替えても、選んだウインドウの内容を最前面に表示できます。</p>
+  <p>ウインドウの映像を画面に固定。別のアプリに切り替えても、そのまま見られます。</p>
   <p>
-    <a href="https://fuwa.yuxino.cn"><strong>公式サイト</strong></a>
-    · <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>Fuwa をダウンロード</strong></a>
+    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="最新バージョン"></a>
+    <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="総ダウンロード数"></a>
+    <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main ブランチの CI ステータス"></a>
+    <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT ライセンス"></a>
+    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
+  </p>
+  <p>
+    <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>Fuwa をダウンロード</strong></a>
+    · <a href="https://fuwa.yuxino.cn">公式サイト</a>
+    · <a href="../floating-reference.md">使い方</a>
   </p>
   <p>
     <a href="../../README.md">简体中文</a>
@@ -15,26 +23,24 @@
     · <a href="fr.md">Français</a>
     · <a href="de.md">Deutsch</a>
   </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="最新バージョン"></a>
-    <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="総ダウンロード数"></a>
-    <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main ブランチの CI ステータス"></a>
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT ライセンス"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
-  </p>
 </div>
 
-## 表示モード
+**ウインドウを行ったり来たりする必要はありません。** 動画を見たり、資料と見比べたり、作業の進み具合を確認したりするときに、選んだウインドウの映像を最前面に表示できます。
 
-- **元のウィンドウに追従**　元のウインドウに合わせて映像の位置とサイズが変わります。映像越しに背後のアプリをクリックできます。
-- **独立した参考ウィンドウ**　Fuwa のウインドウ一覧で歯車をクリックして切り替えます。映像を好きな位置に移動したり、サイズを変えたり、選択した範囲だけを表示したりできます。
+## できること
 
-## インストールと使い方
+- **元のウインドウに追従**：元のウインドウを動かしたりサイズを変えたりすると、固定した映像も追従します。映像の下にあるアプリは、そのままクリックして操作できます。
+- **好きな場所に配置**：「独立した参考ウインドウ」に切り替えると、自由に移動・リサイズしたり、必要な範囲だけを表示したりできます。
+- **必要なときだけ隠す**：`⌥⇧⌘P` を押すと、固定を解除せずにすべての映像を非表示・再表示できます。
+
+## 使い方
 
 1. [Fuwa をダウンロード](https://github.com/yuxino/fuwa/releases/latest)し、`.dmg` を開いて Fuwa を「アプリケーション」フォルダにドラッグします。macOS 14 以降が必要です。
-2. 初めてウインドウを固定するときは、案内に従って画面収録を許可します。映像は Mac 内でのみ処理されます。
+2. Fuwa を開き、案内に従って「画面収録」を許可します。ウインドウの映像はこの Mac 内だけで処理され、アップロードされません。
 3. 固定したいウインドウを手前に出して `⌥⌘P` を押します。解除するには、固定した映像にポインタを合わせてもう一度押します。
+
+メニューバーの Fuwa アイコンから、固定したいウインドウを選ぶこともできます。
 
 ---
 
-[使い方](../floating-reference.md) · [プライバシー](../privacy.md)
+[プライバシー](../privacy.md) · [問題を報告](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)
