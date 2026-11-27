@@ -59,6 +59,73 @@ struct ShortcutRecordingTests {
         #expect(cancellations == 1 && captures == 0)
     }
 
+    @Test func suspendingHotKeyReleasesCarbonAndRestoresSameShortcut() throws {
+        _ = NSApplication.shared
+        let shortcut = KeyboardShortcut(
+            keyCode: 90,
+            keyLabel: "F20",
+            modifiers: [.command, .control, .option, .shift]
+        )
+        let hotKey = GlobalHotKey(identifier: 90_001) {}
+        defer { hotKey.stop() }
+        try hotKey.start(shortcut: shortcut)
+        #expect(hotKey.isRegistered)
+
+        hotKey.suspend()
+        #expect(!hotKey.isRegistered)
+        #expect(hotKey.isSuspended)
+        #expect(hotKey.currentShortcut == shortcut)
+        let replacement = KeyboardShortcut(
+            keyCode: 80,
+            keyLabel: "F19",
+            modifiers: shortcut.modifiers
+        )
+        #expect(throws: GlobalHotKey.RegistrationError.self) {
+            try hotKey.update(to: replacement)
+        }
+        #expect(!hotKey.isRegistered)
+        #expect(hotKey.currentShortcut == shortcut)
+
+        try hotKey.resume()
+        #expect(hotKey.isRegistered)
+        #expect(hotKey.currentShortcut == shortcut)
+    }
+
+    @Test func overlappingRecordersDeferUpdatesUntilLastEnds() async {
+        let model = AppModel()
+        var events = [String]()
+        model.onShortcutRecordingChanged = { events.append($0 ? "suspend" : "resume") }
+        let proposed = KeyboardShortcut(
+            keyCode: 80,
+            keyLabel: "F19",
+            modifiers: [.command, .control, .option, .shift]
+        )
+        var actions = FuwaAppActions()
+        actions.updateShortcut = { _ in
+            events.append("update")
+            return .registered
+        }
+        model.configure(actions: actions)
+
+        model.setShortcutRecording(true, for: .pin)
+        model.setShortcutRecording(true, for: .visibility)
+        model.setShortcutRecording(false, for: .pin)
+        model.proposeShortcut(proposed)
+        #expect(events == ["suspend"])
+        #expect(!model.isUpdatingShortcut)
+
+        model.setShortcutRecording(false, for: .visibility)
+        #expect(model.isUpdatingShortcut)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while model.isUpdatingShortcut, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(events == ["suspend", "resume", "update"])
+        #expect(model.shortcut == proposed)
+        #expect(model.shortcutIsActive)
+        #expect(!model.isUpdatingShortcut)
+    }
+
     private func makeRecorder() -> (NSWindow, ShortcutCaptureNSView) {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 180, height: 60),
                               styleMask: [.titled], backing: .buffered, defer: false)

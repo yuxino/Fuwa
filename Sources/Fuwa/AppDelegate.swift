@@ -118,6 +118,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settingsStore.holdToHideEnabled = enabled
             updateHoldToHideMonitoring()
         }
+        model.onShortcutRecordingChanged = { [weak self] recording in
+            self?.setShortcutRecording(recording)
+        }
         holdToHideController.onHiddenChanged = { [weak self] hidden in
             self?.pinCoordinator.setPinsTemporarilyHidden(hidden)
         }
@@ -166,6 +169,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model.report(shortcutLaunchError)
         }
         if let visibilityShortcutLaunchError { model.report(visibilityShortcutLaunchError) }
+    }
+
+    private func setShortcutRecording(_ recording: Bool) {
+        guard !isTerminating else { return }
+        if recording {
+            hotKey?.suspend()
+            visibilityHotKey?.suspend()
+            return
+        }
+
+        do { try hotKey?.resume() } catch { model?.report(error) }
+        do { try visibilityHotKey?.resume() } catch { model?.report(error) }
+        model?.updateShortcutRegistrationStates(
+            pin: hotKey?.isRegistered ?? false,
+            visibility: visibilityHotKey?.isRegistered ?? false
+        )
     }
 
     private func updateDockPresence() {
@@ -269,6 +288,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             },
             updateShortcut: { [weak self] shortcut in
                 guard let self else { throw FuwaApplicationError.unavailable }
+                guard !isTerminating else { throw PinCoordinatorError.operationCancelled }
                 guard let hotKey else { throw FuwaApplicationError.unavailable }
                 if let other = visibilityHotKey?.currentShortcut,
                    shortcut.hasSameKeyCombination(as: other) { return .conflict }
@@ -280,6 +300,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             },
             updateVisibilityShortcut: { [weak self] shortcut in
                 guard let self, let visibilityHotKey else { throw FuwaApplicationError.unavailable }
+                guard !isTerminating else { throw PinCoordinatorError.operationCancelled }
                 if let other = hotKey?.currentShortcut,
                    shortcut.hasSameKeyCombination(as: other) { return .conflict }
                 let outcome = try visibilityHotKey.update(to: shortcut)
