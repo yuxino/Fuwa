@@ -32,12 +32,20 @@ func runPinShortcutTargetPolicyTests(runner: inout LogicTestRunner) {
                   "a transparent automation pointer is not mistaken for an occluding window")
     runner.expect(select([window(301, bundle: "com.apple.dock"), window(101)]) == first,
                   "transparent full-display Dock helpers do not block a picture")
+    runner.expect(select([window(301, bundle: "com.apple.dock.helper"), window(101)]) == first,
+                  "system UI helper sub-bundles do not block a picture")
     runner.expect(select([window(301, bundle: "com.apple.screencaptureui"), window(101)]) == first,
                   "background recording helpers do not block a picture")
     runner.expect(PinShortcutTargetPolicy.pinnedPicture(
         in: [window(301, bundle: "com.apple.screencaptureui"), window(101)],
         at: point, overlayPinIDs: overlays, frontmostProcessID: 999) == nil,
                   "focused system UI preserves the existing no-fallthrough boundary")
+    let focusedHelper = window(302, bounds: CGRect(x: 900, y: 700, width: 100, height: 100),
+                               bundle: "com.apple.dock.helper")
+    runner.expect(PinShortcutTargetPolicy.pinnedPicture(
+        in: [focusedHelper, window(101)], at: point, overlayPinIDs: overlays,
+        frontmostProcessID: focusedHelper.ownerPID) == nil,
+                  "focused system UI sub-bundles preserve the no-fallthrough boundary")
     let cursorLevel = Int(CGWindowLevelForKey(.cursorWindow))
     let cursorBounds = CGRect(x: 190, y: 190, width: 28, height: 40)
     let cursor = window(2, bounds: cursorBounds, layer: cursorLevel)
