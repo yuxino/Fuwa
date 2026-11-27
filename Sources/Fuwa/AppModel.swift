@@ -15,6 +15,11 @@ enum FuwaPermissionState: Equatable {
     case denied
 }
 
+enum ShortcutRecordingPurpose: Hashable {
+    case pin
+    case visibility
+}
+
 struct FuwaNotice: Identifiable, Equatable {
     enum Kind: Equatable {
         case information
@@ -117,9 +122,12 @@ final class AppModel: ObservableObject {
     var onLanguageChanged: ((FuwaLanguagePreference) -> Void)?
     var onStatusPresentationChanged: (() -> Void)?
     var onGuideDismissed: (() -> Void)?
+    var onShortcutRecordingChanged: ((Bool) -> Void)?
 
     private var actions: FuwaAppActions
     private var visibilityOperationCount = 0
+    private var shortcutRecordingPurposes = Set<ShortcutRecordingPurpose>()
+    private var pendingShortcutUpdates: [(purpose: ShortcutRecordingPurpose, shortcut: KeyboardShortcut)] = []
 
     init(
         copy: FuwaCopy? = nil,
@@ -232,6 +240,45 @@ final class AppModel: ObservableObject {
 
     func configure(actions: FuwaAppActions) {
         self.actions = actions
+    }
+
+    func setShortcutRecording(_ recording: Bool, for purpose: ShortcutRecordingPurpose) {
+        let wasRecording = !shortcutRecordingPurposes.isEmpty
+        if recording {
+            shortcutRecordingPurposes.insert(purpose)
+        } else {
+            shortcutRecordingPurposes.remove(purpose)
+        }
+        let isRecording = !shortcutRecordingPurposes.isEmpty
+        guard wasRecording != isRecording else { return }
+        onShortcutRecordingChanged?(isRecording)
+        if !isRecording { processPendingShortcutUpdates() }
+    }
+
+    func updateShortcutRegistrationStates(pin: Bool, visibility: Bool) {
+        shortcutIsActive = pin
+        visibilityShortcutIsActive = visibility
+    }
+
+    private func deferShortcutUpdateUntilRecordingEnds(
+        _ shortcut: KeyboardShortcut,
+        for purpose: ShortcutRecordingPurpose
+    ) -> Bool {
+        guard !shortcutRecordingPurposes.isEmpty else { return false }
+        pendingShortcutUpdates.removeAll { $0.purpose == purpose }
+        pendingShortcutUpdates.append((purpose, shortcut))
+        return true
+    }
+
+    private func processPendingShortcutUpdates() {
+        let pending = pendingShortcutUpdates
+        pendingShortcutUpdates.removeAll()
+        for update in pending {
+            switch update.purpose {
+            case .pin: proposeShortcut(update.shortcut)
+            case .visibility: updateVisibilityShortcut(update.shortcut)
+            }
+        }
     }
 
     func updatePins(_ snapshots: [PinSnapshot]) {
@@ -453,6 +500,7 @@ final class AppModel: ObservableObject {
     }
 
     func proposeShortcut(_ proposed: KeyboardShortcut) {
+        guard !deferShortcutUpdateUntilRecordingEnds(proposed, for: .pin) else { return }
         guard !isUpdatingShortcut else { return }
 
         let update: KeyboardShortcutUpdate
@@ -491,6 +539,7 @@ final class AppModel: ObservableObject {
     }
 
     func updateVisibilityShortcut(_ proposed: KeyboardShortcut) {
+        guard !deferShortcutUpdateUntilRecordingEnds(proposed, for: .visibility) else { return }
         guard !isUpdatingVisibilityShortcut else { return }
         let update: KeyboardShortcutUpdate
         do {

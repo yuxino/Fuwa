@@ -4,7 +4,7 @@ import SwiftUI
 
 @MainActor
 struct ShortcutRecorder: View {
-    enum Purpose { case pin, visibility }
+    typealias Purpose = ShortcutRecordingPurpose
     @ObservedObject var model: AppModel
     var purpose: Purpose = .pin
     @State private var isRecording = false
@@ -19,10 +19,10 @@ struct ShortcutRecorder: View {
         VStack(alignment: .trailing, spacing: 5) {
             Button {
                 if isRecording {
-                    isRecording = false
+                    setRecording(false)
                 } else {
                     hasInvalidInput = false
-                    isRecording = true
+                    setRecording(true)
                 }
             } label: {
                 HStack(spacing: 7) {
@@ -63,8 +63,7 @@ struct ShortcutRecorder: View {
             ShortcutCaptureHost(
                 isRecording: isRecording,
                 onCapture: { shortcut in
-                    isRecording = false
-                    hasInvalidInput = false
+                    setRecording(false)
                     if purpose == .pin {
                         model.proposeShortcut(shortcut)
                     } else {
@@ -75,8 +74,7 @@ struct ShortcutRecorder: View {
                     hasInvalidInput = true
                 },
                 onCancel: {
-                    isRecording = false
-                    hasInvalidInput = false
+                    setRecording(false)
                 }
             )
             .frame(width: 1, height: 1)
@@ -84,9 +82,16 @@ struct ShortcutRecorder: View {
             .accessibilityHidden(true)
         }
         .onDisappear {
-            isRecording = false
+            setRecording(false)
             hasInvalidInput = false
         }
+    }
+
+    private func setRecording(_ recording: Bool) {
+        guard isRecording != recording else { return }
+        isRecording = recording
+        if !recording { hasInvalidInput = false }
+        model.setShortcutRecording(recording, for: purpose)
     }
 
     private var displayTitle: String {

@@ -7,6 +7,7 @@ final class GlobalHotKey {
     enum RegistrationError: LocalizedError {
         case installHandler(OSStatus)
         case registerHotKey(OSStatus, String)
+        case recordingInProgress
 
         var errorDescription: String? {
             switch self {
@@ -14,6 +15,8 @@ final class GlobalHotKey {
                 "无法安装快捷键事件处理器（\(status)）"
             case .registerHotKey(let status, let shortcut):
                 "无法注册 \(shortcut)（\(status)），可能与其他软件冲突"
+            case .recordingInProgress:
+                "正在录制其他快捷键，已暂停快捷键注册"
             }
         }
     }
@@ -25,6 +28,8 @@ final class GlobalHotKey {
     private var hotKeyReference: EventHotKeyRef?
     private var handlerReference: EventHandlerRef?
     private(set) var currentShortcut: KeyboardShortcut?
+    private(set) var isSuspended = false
+    var isRegistered: Bool { hotKeyReference != nil }
 
     init(identifier: UInt32 = 1, action: @escaping () -> Void) {
         self.identifier = identifier
@@ -33,6 +38,7 @@ final class GlobalHotKey {
 
     func start(shortcut: KeyboardShortcut = .defaultPin) throws {
         try shortcut.validate()
+        guard !isSuspended else { throw RegistrationError.recordingInProgress }
         guard hotKeyReference == nil else { return }
 
         try installHandlerIfNeeded()
@@ -44,14 +50,36 @@ final class GlobalHotKey {
         currentShortcut = shortcut
     }
 
+    /// Temporarily releases Carbon's global registration while shortcut recording
+    /// owns the keyboard. The configured shortcut and event handler are retained.
+    func suspend() {
+        guard !isSuspended else { return }
+        isSuspended = true
+        unregisterHotKeyOnly()
+    }
+
+    func resume() throws {
+        guard isSuspended else { return }
+        isSuspended = false
+        guard hotKeyReference == nil, let currentShortcut else { return }
+        try installHandlerIfNeeded()
+        let status = register(currentShortcut)
+        guard status == noErr else {
+            unregisterHotKeyOnly()
+            self.currentShortcut = nil
+            throw RegistrationError.registerHotKey(status, currentShortcut.displayString)
+        }
+    }
+
     /// Re-registers the global shortcut and restores the previous registration
     /// immediately if Carbon reports a conflict or another failure. If Carbon
     /// rejects both registrations, `.inactive` makes that loss explicit to the
     /// UI instead of claiming the old shortcut is still active.
     func update(to proposed: KeyboardShortcut) throws -> KeyboardShortcutRegistrationOutcome {
         try proposed.validate()
+        guard !isSuspended else { throw RegistrationError.recordingInProgress }
         try installHandlerIfNeeded()
-        guard proposed != currentShortcut else { return .registered }
+        guard proposed != currentShortcut || !isRegistered else { return .registered }
 
         let previous = currentShortcut
         unregisterHotKeyOnly()
@@ -161,6 +189,7 @@ final class GlobalHotKey {
     }
 
     func stop() {
+        isSuspended = false
         unregisterHotKeyOnly()
         currentShortcut = nil
         if let handlerReference {

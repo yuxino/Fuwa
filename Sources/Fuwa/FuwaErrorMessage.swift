@@ -16,6 +16,8 @@ enum FuwaErrorMessage {
                 return copy.formatted(.errorShortcutStart, values: ["code": String(status)])
             case .registerHotKey(let status, let shortcut):
                 return copy.formatted(.errorShortcutRegister, values: ["code": String(status), "shortcut": shortcut])
+            case .recordingInProgress:
+                return copy.text(.shortcutFailed)
             }
         }
         if let error = error as? LaunchAtLoginError {
