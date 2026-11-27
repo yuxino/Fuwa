@@ -182,8 +182,8 @@ final class FuwaUpdateUserDriver: NSObject, SPUUserDriver {
     }
 
     func showDownloadDidStartExtractingUpdate() {
+        guard let model, model.softwareUpdate.phase == .downloading else { return }
         cancellation = nil
-        guard let model else { return }
         model.setSoftwareUpdateState(
             SoftwareUpdateState(
                 phase: .extracting,
@@ -195,15 +195,14 @@ final class FuwaUpdateUserDriver: NSObject, SPUUserDriver {
     }
 
     func showExtractionReceivedProgress(_ progress: Double) {
-        guard let model else { return }
+        guard let model, model.softwareUpdate.phase == .extracting else { return }
         var state = model.softwareUpdate
-        state.phase = .extracting
         state.extractionProgress = progress
         model.setSoftwareUpdateState(state)
     }
 
     func showReadyToInstallAndRelaunch() async -> SPUUserUpdateChoice {
-        guard let model else { return .dismiss }
+        guard let model, model.softwareUpdate.phase == .extracting else { return .dismiss }
         var state = model.softwareUpdate
         state.phase = .ready
         state.extractionProgress = 1
@@ -260,9 +259,8 @@ final class FuwaUpdateUserDriver: NSObject, SPUUserDriver {
     }
 
     private func publishDownloadProgress() {
-        guard let model else { return }
+        guard let model, model.softwareUpdate.phase == .downloading else { return }
         var state = model.softwareUpdate
-        state.phase = .downloading
         state.expectedBytes = expectedBytes
         state.receivedBytes = receivedBytes
         model.setSoftwareUpdateState(state)

@@ -116,6 +116,9 @@ The workflow requires:
 - The final inventory is exactly seven files: the DMG, its `.sha256` and
   `.sig`, `appcast.xml`, `appcast.xml.sig`, `latest.json`, and `latest.json.sig`.
   The manifest contains exactly one `macos-universal` record.
+- Preparation and final promotion both verify the DMG, detached feed/manifest
+  signatures, and the appcast's embedded signed prefix against `SUPublicEDKey`.
+  Forged signatures and same-length content changes stop publication.
 - No asset changes between the final verification snapshot and publication;
   post-publication state, asset inventory, and `/latest` are checked again.
 

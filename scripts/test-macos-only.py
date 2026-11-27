@@ -55,6 +55,7 @@ class MacOSOnlyTests(unittest.TestCase):
 
     def test_mac_release_safety_gates_are_retained(self) -> None:
         workflow = read(".github/workflows/promote-release.yml")
+        self.assertEqual(workflow.count('--ed25519-public-key "$public_key"'), 2)
         for gate in (
             "environment: release-promotion", "needs: [verify-macos, prepare-update-metadata]",
             "scripts/test-macos-only.py", "merge-base --is-ancestor",
