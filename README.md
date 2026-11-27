@@ -1,17 +1,19 @@
 <div align="center">
   <img src="docs/images/app-icon.png" width="112" alt="Fuwa 应用图标">
   <h1>Fuwa</h1>
-  <p>把窗口画面钉在屏幕上，切换应用时也看得见。</p>
+  <p>免费开源的 Mac 窗口置顶工具。<br>按 <code>⌥⌘P</code>，把当前窗口的画面固定在最前面。</p>
   <p>
     <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="最新版本"></a>
     <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="总下载量"></a>
     <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main 分支 CI 状态"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT 许可证"></a>
+  </p>
+  <p>
     <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
   </p>
   <p>
     <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>下载 Fuwa</strong></a>
-    · <a href="https://fuwa.yuxino.cn">官方网站</a>
+    · <a href="https://fuwa.yuxino.cn">在线演示</a>
     · <a href="docs/floating-reference.md">使用说明</a>
   </p>
   <p>
@@ -25,21 +27,21 @@
   </p>
 </div>
 
-**不用在窗口之间来回切。** 看视频、对照资料、盯任务进度时，Fuwa 能让选中的窗口画面一直浮在最前面。
+![Fuwa 网页演示：参考图窗口置顶在画板上方](docs/images/readme-preview-zh-CN.webp)
 
-## 能做什么
+## 功能
 
-- **跟着原窗口**：原窗口移动或缩放，置顶画面也会跟着变。点击可以穿透画面，下面的应用照样能操作。
-- **单独摆放**：切换成「独立参考窗」后，可以拖动位置、调整大小，或只保留选中的一块区域。
-- **随时收起**：按 `⌥⇧⌘P` 隐藏或显示全部画面，不必取消置顶。
+- **跟随或独立摆放**：默认跟随原窗口移动和缩放；切换到「独立参考窗」后，可以自由拖动、调整大小。
+- **裁剪与点击穿透**：可以只显示选中的区域；点击可穿透置顶画面，继续操作下面的应用。
+- **临时隐藏**：按 `⌥⇧⌘P` 隐藏或显示全部画面，不必取消置顶。
 
-## 怎么用
+## 安装与使用
 
 1. [下载 Fuwa](https://github.com/yuxino/fuwa/releases/latest)，打开 `.dmg`，把 Fuwa 拖进「应用程序」。需要 macOS 14 或更高版本。
 2. 打开 Fuwa，按提示允许「屏幕录制」。窗口画面只在这台 Mac 上处理，不会上传。
-3. 切到想置顶的窗口，按 `⌥⌘P`。想取消时，把鼠标移到置顶画面上，再按一次。
+3. 切到要置顶的窗口，按 `⌥⌘P`。把鼠标移到置顶画面上，再按一次即可取消。
 
-也可以点菜单栏里的 Fuwa 图标，直接选择要置顶的窗口。
+也可以点菜单栏里的 Fuwa 图标，选择要置顶的窗口。
 
 ---
 

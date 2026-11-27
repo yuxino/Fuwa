@@ -1,17 +1,19 @@
 <div align="center">
   <img src="../images/app-icon.png" width="112" alt="Fuwa app icon">
   <h1>Fuwa</h1>
-  <p>Keep a window’s picture on your screen, even when you switch apps.</p>
+  <p>A free, open-source window pinning tool for Mac.<br>Press <code>⌥⌘P</code> to pin the current window’s picture on top.</p>
   <p>
     <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="Latest release"></a>
     <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Total downloads"></a>
     <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="CI status on main"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT license"></a>
+  </p>
+  <p>
     <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
   </p>
   <p>
     <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>Download Fuwa</strong></a>
-    · <a href="https://fuwa.yuxino.cn">Official website</a>
+    · <a href="https://fuwa.yuxino.cn">Online demo</a>
     · <a href="../floating-reference.md">User guide</a>
   </p>
   <p>
@@ -25,15 +27,15 @@
   </p>
 </div>
 
-**No more jumping back and forth between windows.** Whether you’re watching a video, checking reference material, or keeping an eye on a task, Fuwa keeps a picture of the window you choose on top.
+![Fuwa browser demo: a reference image pinned above a drawing canvas](../images/readme-preview-en.webp)
 
-## What you can do
+## Features
 
-- **Follow the original window**: The pinned picture moves and resizes with its source. Clicks pass through it, so you can keep using the app underneath.
-- **Place it anywhere**: Switch to Reference Window to move or resize the picture yourself, or show just the area you need.
-- **Hide it when you need to**: Press `⌥⇧⌘P` to hide or show every pinned picture without unpinning anything.
+- **Follow or place independently**: By default, the picture moves and resizes with the original window. Switch to Reference Window to move and resize it yourself.
+- **Crop and click through**: Show only a selected area. Clicks pass through the pinned picture, so you can keep using the app underneath.
+- **Hide temporarily**: Press `⌥⇧⌘P` to hide or show all pictures without unpinning them.
 
-## Getting started
+## Install and use
 
 1. [Download Fuwa](https://github.com/yuxino/fuwa/releases/latest), open the `.dmg`, and drag Fuwa into Applications. Requires macOS 14 or later.
 2. Open Fuwa and allow Screen Recording when prompted. Window images are processed on your Mac and never uploaded.
