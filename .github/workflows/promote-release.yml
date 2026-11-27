@@ -319,11 +319,12 @@ jobs:
           done
           sign_detached "$metadata_dir/latest.json"
 
+          public_key='8qWUhz/r6J3c6fVw9NVEmqvWcF4oVKwAtLFm9AkA1ZA='
           python3 scripts/update-metadata.py verify \
             --asset-dir "$asset_dir" \
             --metadata-dir "$metadata_dir" \
-            --require-signed-feeds
-          public_key='8qWUhz/r6J3c6fVw9NVEmqvWcF4oVKwAtLFm9AkA1ZA='
+            --require-signed-feeds \
+            --ed25519-public-key "$public_key"
           for asset_name in "$macos_dmg"; do
             swift scripts/verify-ed25519-signature.swift \
               "$public_key" "$asset_dir/$asset_name" "$asset_dir/${asset_name}.sig"
@@ -408,12 +409,16 @@ jobs:
             exit 1
           fi
 
-          read -r plist_version build_number < <(
+          read -r plist_version build_number public_key < <(
             python3 - <<'PY'
           import plistlib
           with open("Resources/Info.plist", "rb") as stream:
               metadata = plistlib.load(stream)
-          print(metadata["CFBundleShortVersionString"], metadata["CFBundleVersion"])
+          print(
+              metadata["CFBundleShortVersionString"],
+              metadata["CFBundleVersion"],
+              metadata["SUPublicEDKey"],
+          )
           PY
           )
           if [[ "$plist_version" != "$version" ]]; then
@@ -516,7 +521,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/update-metadata.py" verify \
             --asset-dir "$asset_dir" \
             --metadata-dir "$asset_dir" \
-            --require-signed-feeds
+            --require-signed-feeds \
+            --ed25519-public-key "$public_key"
 
           final_draft_json="$(
             gh api --method GET --paginate --slurp \

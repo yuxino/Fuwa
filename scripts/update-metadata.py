@@ -8,7 +8,9 @@ import base64
 import hashlib
 import json
 import re
+import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -30,7 +32,10 @@ def sha256(path: Path) -> str:
 
 
 def signature(path: Path) -> str:
-    value = path.read_text(encoding="utf-8").strip()
+    try:
+        value = path.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError) as error:
+        raise ValueError(f"missing or unreadable signature in {path.name}") from error
     try:
         decoded = base64.b64decode(value, validate=True)
     except ValueError as error:
@@ -38,6 +43,54 @@ def signature(path: Path) -> str:
     if len(decoded) != 64:
         fail(f"Ed25519 signature in {path.name} must decode to 64 bytes")
     return value
+
+
+def verify_ed25519_signature(
+    public_key: str,
+    payload: bytes,
+    encoded_signature: str,
+    description: str,
+) -> None:
+    try:
+        key = base64.b64decode(public_key, validate=True)
+        decoded_signature = base64.b64decode(encoded_signature, validate=True)
+    except ValueError as error:
+        raise ValueError(f"invalid Ed25519 key or signature for {description}") from error
+    if len(key) != 32 or len(decoded_signature) != 64:
+        fail(f"invalid Ed25519 key or signature length for {description}")
+
+    with tempfile.TemporaryDirectory(prefix="fuwa-signature-verification-") as directory:
+        temporary = Path(directory)
+        payload_path = temporary / "payload.bin"
+        signature_path = temporary / "signature.txt"
+        payload_path.write_bytes(payload)
+        signature_path.write_text(encoded_signature + "\n", encoding="ascii")
+        if sys.platform == "darwin":
+            command = [
+                "swift",
+                str(Path(__file__).with_name("verify-ed25519-signature.swift")),
+                public_key,
+                str(payload_path),
+                str(signature_path),
+            ]
+        else:
+            # OpenSSL 3 accepts raw Ed25519 public keys in a SubjectPublicKeyInfo
+            # wrapper. The final promotion runner is Ubuntu with OpenSSL 3.
+            key_path = temporary / "public-key.der"
+            binary_signature_path = temporary / "signature.bin"
+            key_path.write_bytes(bytes.fromhex("302a300506032b6570032100") + key)
+            binary_signature_path.write_bytes(decoded_signature)
+            command = [
+                "openssl", "pkeyutl", "-verify", "-pubin", "-keyform", "DER",
+                "-inkey", str(key_path), "-sigfile", str(binary_signature_path),
+                "-rawin", "-in", str(payload_path),
+            ]
+        try:
+            result = subprocess.run(command, capture_output=True, check=False)
+        except OSError as error:
+            raise ValueError(f"cannot verify Ed25519 signature for {description}") from error
+        if result.returncode != 0:
+            fail(f"Ed25519 signature verification failed for {description}")
 
 
 def published_at(value: object) -> str:
@@ -52,7 +105,7 @@ def published_at(value: object) -> str:
     return value
 
 
-def verify_signed_feed_comment(path: Path) -> None:
+def verify_signed_feed_comment(path: Path) -> tuple[bytes, str]:
     payload = path.read_bytes()
     match = re.search(
         rb"<!-- sparkle-signatures:\s*"
@@ -68,6 +121,7 @@ def verify_signed_feed_comment(path: Path) -> None:
         raise ValueError(f"{path.name} has an invalid feed signature") from error
     if len(decoded) != 64 or int(match.group(2)) != match.start():
         fail(f"{path.name} has inconsistent signed-feed metadata")
+    return payload[:match.start()], match.group(1).decode("ascii")
 
 
 def asset_record(path: Path, url_prefix: str) -> dict[str, object]:
@@ -176,6 +230,9 @@ def generate(arguments: argparse.Namespace) -> None:
 def verify(arguments: argparse.Namespace) -> None:
     asset_dir = arguments.asset_dir.resolve()
     metadata_dir = arguments.metadata_dir.resolve()
+    public_key = arguments.ed25519_public_key
+    if arguments.require_signed_feeds and public_key is None:
+        fail("--ed25519-public-key is required when signed feeds are verified")
     latest_path = metadata_dir / "latest.json"
     try:
         latest = json.loads(latest_path.read_text(encoding="utf-8"))
@@ -207,8 +264,17 @@ def verify(arguments: argparse.Namespace) -> None:
             fail(f"asset size mismatch for {key}")
         if record.get("sha256") != sha256(path):
             fail(f"asset SHA-256 mismatch for {key}")
-        if record.get("edSignature") != signature(path.with_name(name + ".sig")):
+        encoded_signature = signature(path.with_name(name + ".sig"))
+        if record.get("edSignature") != encoded_signature:
             fail(f"asset signature mismatch for {key}")
+        if arguments.require_signed_feeds:
+            verify_ed25519_signature(public_key, path.read_bytes(), encoded_signature, name)
+
+    if arguments.require_signed_feeds:
+        latest_signature = signature(metadata_dir / "latest.json.sig")
+        verify_ed25519_signature(
+            public_key, latest_path.read_bytes(), latest_signature, "latest.json"
+        )
 
     feeds = {
         "appcast.xml": "macos-universal",
@@ -242,7 +308,15 @@ def verify(arguments: argparse.Namespace) -> None:
         ):
             fail(f"{feed_name} enclosure differs from latest.json")
         if arguments.require_signed_feeds:
-            verify_signed_feed_comment(feed_path)
+            signed_prefix, embedded_signature = verify_signed_feed_comment(feed_path)
+            detached_signature = signature(metadata_dir / f"{feed_name}.sig")
+            verify_ed25519_signature(
+                public_key, feed_path.read_bytes(), detached_signature, feed_name
+            )
+            verify_ed25519_signature(
+                public_key, signed_prefix, embedded_signature,
+                f"{feed_name} Sparkle feed comment",
+            )
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -259,6 +333,7 @@ def parse_arguments() -> argparse.Namespace:
     verifier.add_argument("--asset-dir", type=Path, required=True)
     verifier.add_argument("--metadata-dir", type=Path, required=True)
     verifier.add_argument("--require-signed-feeds", action="store_true")
+    verifier.add_argument("--ed25519-public-key")
     return parser.parse_args()
 
 
