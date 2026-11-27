@@ -155,6 +155,12 @@ func runSelectionPolicyTests(runner: inout LogicTestRunner) {
             bundleIdentifier: "com.apple.dock"
         ),
         fixture(
+            id: 203,
+            pid: 703,
+            owner: "Dock Helper",
+            bundleIdentifier: "com.apple.dock.helper"
+        ),
+        fixture(
             id: 209,
             pid: 708,
             owner: "ChatGPT Computer Use",

@@ -69,6 +69,17 @@ public struct SelectionContext: Equatable, Sendable {
             systemUIBundleIdentifiers.map { $0.lowercased() }
         )
     }
+
+    static func isSystemUI(
+        _ bundleIdentifier: String?,
+        systemUIBundleIdentifiers: Set<String>
+    ) -> Bool {
+        guard let bundleIdentifier = bundleIdentifier?.lowercased() else { return false }
+        return systemUIBundleIdentifiers.contains { excludedIdentifier in
+            bundleIdentifier == excludedIdentifier
+                || bundleIdentifier.hasPrefix(excludedIdentifier + ".")
+        }
+    }
 }
 
 /// Deterministic, side-effect-free policy for resolving what the user meant to
@@ -207,14 +218,10 @@ public enum SelectionPolicy {
         _ descriptor: WindowDescriptor,
         context: SelectionContext
     ) -> Bool {
-        guard let bundleIdentifier = descriptor.ownerBundleIdentifier?.lowercased() else {
-            return false
-        }
-
-        return context.systemUIBundleIdentifiers.contains { excludedIdentifier in
-            bundleIdentifier == excludedIdentifier
-                || bundleIdentifier.hasPrefix(excludedIdentifier + ".")
-        }
+        SelectionContext.isSystemUI(
+            descriptor.ownerBundleIdentifier,
+            systemUIBundleIdentifiers: context.systemUIBundleIdentifiers
+        )
     }
 
     private static func isQuickLookHelper(_ descriptor: WindowDescriptor) -> Bool {

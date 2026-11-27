@@ -13,8 +13,10 @@ public enum PinShortcutTargetPolicy {
         guard point.x.isFinite, point.y.isFinite else { return nil }
         let systemUI = SelectionContext.defaultSystemUIBundleIdentifiers
         func isSystemUI(_ window: WindowDescriptor) -> Bool {
-            guard let bundle = window.ownerBundleIdentifier?.lowercased() else { return false }
-            return systemUI.contains(bundle)
+            SelectionContext.isSystemUI(
+                window.ownerBundleIdentifier,
+                systemUIBundleIdentifiers: systemUI
+            )
         }
         // Preserve source-selection's active-system-UI boundary. Otherwise,
         // full-display transparent Dock, recording and cursor helpers must not
