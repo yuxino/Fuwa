@@ -5,11 +5,13 @@
   <p>
     <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="최신 버전"></a>
     <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="총 다운로드 수"></a>
+    <a href="https://github.com/yuxino/fuwa/stargazers"><img src="https://img.shields.io/github/stars/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white&amp;labelColor=555&amp;color=f5c542" alt="GitHub 스타 수"></a>
   </p>
   <p>
     <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main 브랜치 CI 상태"></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT 라이선스"></a>
     <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
+    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2F%20Intel-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="유니버설 바이너리: Apple Silicon 및 Intel"></a>
   </p>
   <p>
     <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>Fuwa 다운로드</strong></a>
