@@ -44,6 +44,8 @@
 
 Du kannst das Fenster auch über das Fuwa-Symbol in der Menüleiste auswählen.
 
+Pull Requests und KI-gestützte Beiträge sind willkommen. Weitere Informationen stehen im [Leitfaden für Beiträge](../../.github/CONTRIBUTING.md).
+
 ---
 
 [Datenschutz](../privacy.md) · [Problem melden](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)

@@ -44,6 +44,8 @@
 
 メニューバーの Fuwa アイコンから、固定したいウインドウを選ぶこともできます。
 
+PR や AI を活用した貢献を歓迎します。詳しくは[貢献ガイド](../../.github/CONTRIBUTING.md)をご覧ください。
+
 ---
 
 [プライバシー](../privacy.md) · [問題を報告](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)

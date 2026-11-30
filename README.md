@@ -44,6 +44,8 @@
 
 也可以点菜单栏里的 Fuwa 图标，选择要置顶的窗口。
 
+欢迎提交 PR，也欢迎使用 AI 辅助贡献。详见[贡献指南](.github/CONTRIBUTING.md)。
+
 ---
 
 [隐私说明](docs/privacy.md) · [问题反馈](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)

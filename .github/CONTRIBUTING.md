@@ -2,6 +2,12 @@
 
 Thank you for helping improve Fuwa. Keep changes focused, local-first, and compatible with macOS 14 or later.
 
+Pull requests are welcome, including bug fixes, improvements, documentation, and translations.
+
+## AI-assisted contributions
+
+AI-assisted contributions are welcome. You may use AI tools to help write code, documentation, translations, and tests. Review and understand every change you submit, run the relevant checks, and describe what changed and how you verified it in the pull request.
+
 ## Before you start
 
 - Search existing issues and pull requests before opening a new one.

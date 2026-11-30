@@ -44,6 +44,8 @@
 
 也可以點選單列裡的 Fuwa 圖示，選擇要固定的視窗。
 
+歡迎提交 PR，也歡迎使用 AI 輔助貢獻。詳見[貢獻指南](../../.github/CONTRIBUTING.md)。
+
 ---
 
 [隱私說明](../privacy.md) · [問題回報](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)

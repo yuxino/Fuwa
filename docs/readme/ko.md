@@ -44,6 +44,8 @@
 
 메뉴 막대의 Fuwa 아이콘을 눌러 고정할 창을 고를 수도 있습니다.
 
+PR과 AI 도구를 활용한 기여를 환영합니다. 자세한 내용은 [기여 가이드](../../.github/CONTRIBUTING.md)를 확인하세요.
+
 ---
 
 [개인정보 보호](../privacy.md) · [문제 신고](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)

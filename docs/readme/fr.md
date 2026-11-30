@@ -44,6 +44,8 @@
 
 Vous pouvez aussi choisir une fenêtre depuis l’icône Fuwa dans la barre des menus.
 
+Les pull requests et les contributions assistées par IA sont les bienvenues. Consultez le [guide de contribution](../../.github/CONTRIBUTING.md).
+
 ---
 
 [Confidentialité](../privacy.md) · [Signaler un problème](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)
