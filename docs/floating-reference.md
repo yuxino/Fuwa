@@ -65,7 +65,8 @@ the picture and the toolbar. Dragging, resizing, opening the controls or the
 area selector hides it immediately.
 
 Right-click the reference to choose a small, medium or large size. You can
-still drag its corner for an exact size. **Open Source App**, or a double-click
+still drag its corner for an exact size, or set a percentage (40–200%) with the
+Scale slider in the controls panel. **Open Source App**, or a double-click
 on the picture, brings its application forward. When that app has several
 windows, the app decides which appears; Fuwa does not request Accessibility
 permission or forward input to a captured window.

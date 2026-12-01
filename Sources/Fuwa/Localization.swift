@@ -180,7 +180,7 @@ enum FuwaString: String, CaseIterable, Sendable {
     case errorPinState, errorCaptureStart, errorCaptureInterrupted, errorCaptureStopped
     case errorCaptureResume, errorFreeze, errorFrameMissing, errorDisplayInventory, errorUnknown
     case selectRegion, regionShortcut, regionShortcutNote, regionOverlayInstructions
-    case regionPin, regionDisplayTitle, cornerRadius, cornerRadiusHelp, alwaysOnTop, alwaysOnTopHelp
+    case regionPin, regionDisplayTitle, cornerRadius, cornerRadiusHelp, referenceScale, referenceScaleHelp, alwaysOnTop, alwaysOnTopHelp
     case errorRegionDisplayUnavailable, errorRegionSelectionInvalid
 }
 struct FuwaCopy: Sendable {

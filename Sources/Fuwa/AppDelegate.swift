@@ -301,6 +301,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             updatePinOptions: { [weak self] id, options in
                 self?.pinCoordinator.setOptions(options, for: id)
             },
+            updateReferenceScale: { [weak self] id, scale in
+                self?.pinCoordinator.setReferenceScale(scale, for: id)
+            },
             beginCropSelection: { [weak self] id in
                 self?.pinCoordinator.beginCropSelection(id)
             },

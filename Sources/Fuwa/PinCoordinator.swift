@@ -141,6 +141,12 @@ final class PinCoordinator {
         publishSnapshots()
     }
 
+    func setReferenceScale(_ scale: Double, for id: UUID) {
+        guard let session = sessionsByID[id] else { return }
+        session.resizeReference(scale: scale)
+        publishSnapshots()
+    }
+
     private func staggerReference(_ session: PinSession, from frame: CGRect, excluding id: UUID) {
         let screens = NSScreen.screens.map(\.visibleFrame)
         guard let index = FloatingControlsLayout.screenIndex(source: frame, screens: screens) else { return }

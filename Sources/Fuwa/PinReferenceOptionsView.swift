@@ -198,6 +198,24 @@ struct PinReferenceOptionsView: View {
                         .foregroundStyle(FuwaAppearance.secondaryText)
                         .frame(minWidth: 32, alignment: .trailing)
                 }
+                HStack(spacing: 6) {
+                    Text(copy.text(.referenceScale)).font(.caption.weight(.medium))
+                    FuwaHelpIcon(title: copy.text(.referenceScale), text: copy.text(.referenceScaleHelp))
+                    Slider(value: Binding(
+                        get: { pin.referenceScale ?? 1 },
+                        set: { value in model.setReferenceScale(value, for: pin.id) }
+                    ), in: 0.4...2, step: 0.05)
+                    .controlSize(.small)
+                    .accessibilityLabel(copy.text(.referenceScale))
+                    .accessibilityHint(copy.text(.referenceScaleHelp))
+                    .help(copy.text(.referenceScaleHelp))
+                    .accessibilityValue(scaleTitle)
+                    .accessibilityIdentifier("pin-reference-scale")
+                    .frame(minWidth: 64)
+                    Text(scaleTitle).font(.caption).monospacedDigit()
+                        .foregroundStyle(FuwaAppearance.secondaryText)
+                        .frame(minWidth: 32, alignment: .trailing)
+                }
                 helpToggle(.hoverPreview, help: .hoverPreviewHelp, isOn: Binding(
                     get: { pin.options.previewsOnHover },
                     set: { value in change { $0.previewsOnHover = value } }
@@ -302,6 +320,8 @@ struct PinReferenceOptionsView: View {
     private var opacityTitle: String { "\(Int((pin.options.opacity * 100).rounded()))%" }
 
     private var cornerRadiusTitle: String { "\(Int(pin.options.cornerRadius.rounded())) pt" }
+
+    private var scaleTitle: String { "\(Int(((pin.referenceScale ?? 1) * 100).rounded()))%" }
 
     private func refreshApplications() {
         let selectedIdentifier = pin.options.applicationScopeBundleIdentifier

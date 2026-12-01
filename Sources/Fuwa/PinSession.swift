@@ -47,6 +47,7 @@ struct PinSnapshot: Identifiable, Equatable {
     var isIdle = false
     var isAwaitingFreshFrame = false
     var isRegionPin = false
+    var referenceScale: Double?
 
     var canAdjustQuality: Bool { state == .live }
     var canChooseArea: Bool { state == .live && !isHidden && !isAwaitingFreshFrame && !isRegionPin }
@@ -181,7 +182,8 @@ final class PinSession {
             isHidden: suppression.isSuppressed,
             isIdle: activity.isIdle,
             isAwaitingFreshFrame: state == .live && !suppression.isSuppressed && currentCycle?.hasCompleteFrame != true,
-            isRegionPin: isRegionPin
+            isRegionPin: isRegionPin,
+            referenceScale: currentReferenceScale
         )
     }
 
@@ -1329,12 +1331,28 @@ final class PinSession {
     }
 
     private func resizeReference(widthFraction: CGFloat) {
+        guard let screen = panel?.screen else { return }
+        applyReferenceWidth(screen.visibleFrame.insetBy(dx: 8, dy: 8).width * widthFraction)
+    }
+
+    func resizeReference(scale: Double) {
+        applyReferenceWidth(presentationAspect.width * CGFloat(scale))
+    }
+
+    var currentReferenceScale: Double? {
+        guard options.presentationMode == .reference, let panel else { return nil }
+        let source = presentationAspect
+        guard source.width > 0 else { return nil }
+        return Double(panel.frame.width / source.width)
+    }
+
+    private func applyReferenceWidth(_ requestedWidth: CGFloat) {
         guard options.presentationMode == .reference, let panel, let screen = panel.screen else { return }
         keepsArrangedReferenceSize = false
         dismissHoverPreview()
         let visible = screen.visibleFrame.insetBy(dx: 8, dy: 8)
         let resized = CaptureReferenceGeometry.resizedFrame(panel.frame,
-            requestedWidth: visible.width * widthFraction, aspect: presentationAspect, maximumSize: visible.size)
+            requestedWidth: requestedWidth, aspect: presentationAspect, maximumSize: visible.size)
         let recovered = FloatingControlsLayout.recoveredFrame(source: resized, visibleScreens: [visible])
         panel.setFrame(recovered, display: true)
         referenceFrame = recovered

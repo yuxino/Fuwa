@@ -49,6 +49,7 @@ struct FuwaAppActions {
     var resume: @MainActor (UUID) async throws -> Void = { _ in }
     var updateCaptureQuality: @MainActor (UUID, CaptureQuality) -> Void = { _, _ in }
     var updatePinOptions: @MainActor (UUID, PinOptions) -> Void = { _, _ in }
+    var updateReferenceScale: @MainActor (UUID, Double) -> Void = { _, _ in }
     var beginCropSelection: @MainActor (UUID) -> Void = { _ in }
     var arrangeReferences: @MainActor (ReferenceArrangementCorner) -> Void = { _ in }
     var togglePinsVisibility: @MainActor () async throws -> Void = {}
@@ -204,6 +205,11 @@ final class AppModel: ObservableObject {
         guard !isClearingAll, !busyPinIDs.contains(id),
               let pin = pins.first(where: { $0.id == id }), pin.options != options else { return }
         actions.updatePinOptions(id, options)
+    }
+
+    func setReferenceScale(_ scale: Double, for id: UUID) {
+        guard !isClearingAll, !busyPinIDs.contains(id) else { return }
+        actions.updateReferenceScale(id, scale)
     }
 
     func beginCropSelection(_ id: UUID) {
