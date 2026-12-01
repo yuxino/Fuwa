@@ -122,37 +122,39 @@ struct PinReferenceOptionsView: View {
 
     private var pictureOptions: some View {
         VStack(alignment: .leading, spacing: 16) {
-            optionRow(title: .presentationMode, help: .presentationModeHelp) {
-                HStack(spacing: 5) {
-                    ForEach(PinPresentationMode.allCases, id: \.self) { mode in
-                        selectableChoice(copy.text(mode == .followSource ? .followOriginal : .referenceWindow),
-                                         selected: pin.options.presentationMode == mode) {
-                            guard pin.options.presentationMode != mode else { return }
-                            change {
-                                $0.presentationMode = mode
-                                if mode == .followSource { $0.captureRegion = nil }
+            if !pin.isRegionPin {
+                optionRow(title: .presentationMode, help: .presentationModeHelp) {
+                    HStack(spacing: 5) {
+                        ForEach(PinPresentationMode.allCases, id: \.self) { mode in
+                            selectableChoice(copy.text(mode == .followSource ? .followOriginal : .referenceWindow),
+                                             selected: pin.options.presentationMode == mode) {
+                                guard pin.options.presentationMode != mode else { return }
+                                change {
+                                    $0.presentationMode = mode
+                                    if mode == .followSource { $0.captureRegion = nil }
+                                }
                             }
+                            .disabled(mode == .followSource && pin.options.captureRegion != nil && !pin.canChooseArea)
+                            .help(copy.text(mode == .followSource && pin.options.captureRegion != nil ? .cropAreaHelp : .presentationModeHelp))
                         }
-                        .disabled(mode == .followSource && pin.options.captureRegion != nil && !pin.canChooseArea)
-                        .help(copy.text(mode == .followSource && pin.options.captureRegion != nil ? .cropAreaHelp : .presentationModeHelp))
                     }
                 }
-            }
-            Divider().opacity(0.5)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 4) {
-                    Text(copy.text(.captureArea)).font(.caption.weight(.medium))
-                    FuwaHelpIcon(title: copy.text(.captureArea), text: copy.text(.cropAreaHelp))
-                    Spacer(minLength: 6)
-                    Text(copy.text(pin.options.captureRegion == nil ? .fullWindow : .selectedArea))
-                        .font(.caption).foregroundStyle(FuwaAppearance.secondaryText)
+                Divider().opacity(0.5)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 4) {
+                        Text(copy.text(.captureArea)).font(.caption.weight(.medium))
+                        FuwaHelpIcon(title: copy.text(.captureArea), text: copy.text(.cropAreaHelp))
+                        Spacer(minLength: 6)
+                        Text(copy.text(pin.options.captureRegion == nil ? .fullWindow : .selectedArea))
+                            .font(.caption).foregroundStyle(FuwaAppearance.secondaryText)
+                    }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { cropButton; if pin.options.captureRegion != nil { resetCropButton } }
+                        VStack(alignment: .leading, spacing: 8) { cropButton; if pin.options.captureRegion != nil { resetCropButton } }
+                    }
                 }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { cropButton; if pin.options.captureRegion != nil { resetCropButton } }
-                    VStack(alignment: .leading, spacing: 8) { cropButton; if pin.options.captureRegion != nil { resetCropButton } }
-                }
+                Divider().opacity(0.5)
             }
-            Divider().opacity(0.5)
             PinQualityControls(model: model, pin: pin)
         }
     }
@@ -178,6 +180,24 @@ struct PinReferenceOptionsView: View {
                         .foregroundStyle(FuwaAppearance.secondaryText)
                         .frame(minWidth: 32, alignment: .trailing)
                 }
+                HStack(spacing: 6) {
+                    Text(copy.text(.cornerRadius)).font(.caption.weight(.medium))
+                    FuwaHelpIcon(title: copy.text(.cornerRadius), text: copy.text(.cornerRadiusHelp))
+                    Slider(value: Binding(
+                        get: { pin.options.cornerRadius },
+                        set: { value in change { $0.cornerRadius = value } }
+                    ), in: 0...24, step: 1)
+                    .controlSize(.small)
+                    .accessibilityLabel(copy.text(.cornerRadius))
+                    .accessibilityHint(copy.text(.cornerRadiusHelp))
+                    .help(copy.text(.cornerRadiusHelp))
+                    .accessibilityValue(cornerRadiusTitle)
+                    .accessibilityIdentifier("pin-reference-corner-radius")
+                    .frame(minWidth: 64)
+                    Text(cornerRadiusTitle).font(.caption).monospacedDigit()
+                        .foregroundStyle(FuwaAppearance.secondaryText)
+                        .frame(minWidth: 32, alignment: .trailing)
+                }
                 helpToggle(.hoverPreview, help: .hoverPreviewHelp, isOn: Binding(
                     get: { pin.options.previewsOnHover },
                     set: { value in change { $0.previewsOnHover = value } }
@@ -195,6 +215,12 @@ struct PinReferenceOptionsView: View {
                     }
                 }
             }
+            Divider().opacity(0.5)
+            helpToggle(.alwaysOnTop, help: .alwaysOnTopHelp, isOn: Binding(
+                get: { pin.options.alwaysOnTop },
+                set: { value in change { $0.alwaysOnTop = value } }
+            ))
+            .accessibilityIdentifier("pin-always-on-top")
             Divider().opacity(0.5)
             VStack(alignment: .leading, spacing: 7) {
                 helpToggle(.onlyWhenAppActive, help: .applicationScopeHelp, isOn: Binding(
@@ -274,6 +300,8 @@ struct PinReferenceOptionsView: View {
     }
 
     private var opacityTitle: String { "\(Int((pin.options.opacity * 100).rounded()))%" }
+
+    private var cornerRadiusTitle: String { "\(Int(pin.options.cornerRadius.rounded())) pt" }
 
     private func refreshApplications() {
         let selectedIdentifier = pin.options.applicationScopeBundleIdentifier

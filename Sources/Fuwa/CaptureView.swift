@@ -45,7 +45,10 @@ final class CaptureView: NSView {
     var isReferencePresentation = false {
         didSet {
             guard oldValue != isReferencePresentation else { return }
-            if !isReferencePresentation { resetReferenceHover() }
+            if !isReferencePresentation {
+                resetReferenceHover()
+                setHoverToolbarVisible(false)
+            }
             referenceHandleLayer.isHidden = !isReferencePresentation
             referenceHandleBackgroundLayer.isHidden = !isReferencePresentation
             referenceBorderLayer.isHidden = !isReferencePresentation
@@ -59,6 +62,26 @@ final class CaptureView: NSView {
     var referenceOpacity: CGFloat = 1 {
         didSet { updateReferenceOpacity() }
     }
+    var cornerRadius: CGFloat = 0 {
+        didSet {
+            guard cornerRadius != oldValue else { return }
+            layer?.cornerRadius = cornerRadius
+            needsLayout = true
+        }
+    }
+    var hoverToolbar: NSView? {
+        didSet {
+            oldValue?.removeFromSuperview()
+            if let hoverToolbar {
+                hoverToolbar.alphaValue = 0
+                hoverToolbar.isHidden = true
+                addSubview(hoverToolbar)
+            }
+            isHoverToolbarVisible = false
+            needsLayout = true
+        }
+    }
+    private(set) var isHoverToolbarVisible = false
     var referenceHoverEnabled = false {
         didSet { if !referenceHoverEnabled { resetReferenceHover() } }
     }
@@ -141,7 +164,10 @@ final class CaptureView: NSView {
         displayLayer.frame = bounds
         frozenLayer.frame = bounds
         referenceBorderLayer.frame = bounds
-        referenceBorderLayer.path = CGPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5), transform: nil)
+        let borderRect = bounds.insetBy(dx: 0.5, dy: 0.5)
+        referenceBorderLayer.path = cornerRadius > 0
+            ? CGPath(roundedRect: borderRect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
+            : CGPath(rect: borderRect, transform: nil)
         referenceHandleBackgroundLayer.frame = bounds
         referenceHandleBackgroundLayer.path = CGPath(roundedRect: resizeHandleRect.insetBy(dx: 2, dy: 2),
                                                       cornerWidth: 3, cornerHeight: 3, transform: nil)
@@ -154,7 +180,44 @@ final class CaptureView: NSView {
         referenceHandleLayer.path = path
         let width = min(max(0, bounds.width - 16), idleIndicator.intrinsicContentSize.width + 12)
         idleIndicator.frame = CGRect(x: 8, y: max(0, bounds.height - 28), width: width, height: 20)
+        if let hoverToolbar {
+            let toolbarWidth = max(0, min(bounds.width - 12, 252))
+            let toolbarHeight: CGFloat = 34
+            hoverToolbar.frame = CGRect(
+                x: (bounds.width - toolbarWidth) / 2,
+                y: max(0, bounds.height - toolbarHeight - 6),
+                width: toolbarWidth,
+                height: min(toolbarHeight, bounds.height)
+            )
+        }
         CATransaction.commit()
+    }
+
+    func setHoverToolbarVisible(_ visible: Bool) {
+        guard let hoverToolbar else { return }
+        let visible = visible && isReferencePresentation
+        guard visible != isHoverToolbarVisible else { return }
+        isHoverToolbarVisible = visible
+        if visible {
+            hoverToolbar.isHidden = false
+            hoverToolbar.alphaValue = 0
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.16
+                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                hoverToolbar.animator().alphaValue = 1
+            }
+        } else {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.16
+                context.timingFunction = CAMediaTimingFunction(name: .easeIn)
+                hoverToolbar.animator().alphaValue = 0
+            }
+            Task { @MainActor [weak self, weak hoverToolbar] in
+                try? await Task.sleep(for: .milliseconds(180))
+                guard let self, !self.isHoverToolbarVisible else { return }
+                hoverToolbar?.isHidden = true
+            }
+        }
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { isReferencePresentation }

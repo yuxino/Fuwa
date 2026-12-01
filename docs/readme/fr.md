@@ -32,7 +32,9 @@
 
 ## Fonctionnalités
 
-- **Suivre la fenêtre ou placer l’image librement** : par défaut, l’image se déplace et se redimensionne avec la fenêtre d’origine. Passez en fenêtre de référence pour la déplacer et la redimensionner vous-même.
+- **Suivre la fenêtre ou placer l’image librement** : par défaut, l’image se déplace et se redimensionne avec la fenêtre d’origine. Passez en fenêtre de référence pour la déplacer et la redimensionner vous-même. Les nouvelles références se décalent automatiquement au lieu de se superposer exactement.
+- **Épingler une zone de l’écran** : appuyez sur `⇧⌘R`, faites glisser un rectangle sur n’importe quel écran et épinglez cette partie de l’écran comme référence en direct. Return confirme, Escape annule.
+- **Barre d’outils au survol** : pointez une image de référence pour révéler une barre capsule : lecture/pause, fréquence d’images, opacité, rayon des coins, Spaces et toujours au premier plan.
 - **Recadrer et cliquer au travers** : affichez seulement une zone sélectionnée. Les clics traversent l’image épinglée pour que vous puissiez utiliser l’app en dessous.
 - **Masquer temporairement** : appuyez sur `⌥⇧⌘P` pour masquer ou réafficher toutes les images sans les détacher.
 
@@ -42,7 +44,7 @@
 2. Ouvrez Fuwa et autorisez l’enregistrement de l’écran lorsque l’app vous le demande. Les images des fenêtres sont traitées sur votre Mac et ne sont jamais envoyées en ligne.
 3. Placez la fenêtre à épingler au premier plan et appuyez sur `⌥⌘P`. Pour la détacher, placez le pointeur sur l’image épinglée et appuyez à nouveau sur ce raccourci.
 
-Vous pouvez aussi choisir une fenêtre depuis l’icône Fuwa dans la barre des menus.
+Pour épingler une partie de l’écran plutôt qu’une fenêtre entière, appuyez sur `⇧⌘R`, faites glisser un rectangle puis appuyez sur Return. Vous pouvez aussi choisir une fenêtre depuis l’icône Fuwa dans la barre des menus.
 
 Les pull requests et les contributions assistées par IA sont les bienvenues. Consultez le [guide de contribution](../../.github/CONTRIBUTING.md).
 

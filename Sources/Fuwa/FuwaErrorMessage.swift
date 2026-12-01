@@ -43,6 +43,8 @@ enum FuwaErrorMessage {
             case .shareableContentUnavailable: return copy.text(.errorShareableContent)
             case .intentDisappeared: return copy.text(.errorSourceClosed)
             case .intentNotShareable: return copy.text(.errorNotShareable)
+            case .regionDisplayUnavailable: return copy.text(.errorRegionDisplayUnavailable)
+            case .regionSelectionInvalid: return copy.text(.errorRegionSelectionInvalid)
             }
         }
         if let error = error as? PinSessionError {

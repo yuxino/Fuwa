@@ -179,6 +179,9 @@ enum FuwaString: String, CaseIterable, Sendable {
     case errorSourceClosed, errorNotShareable
     case errorPinState, errorCaptureStart, errorCaptureInterrupted, errorCaptureStopped
     case errorCaptureResume, errorFreeze, errorFrameMissing, errorDisplayInventory, errorUnknown
+    case selectRegion, regionShortcut, regionShortcutNote, regionOverlayInstructions
+    case regionPin, regionDisplayTitle, cornerRadius, cornerRadiusHelp, alwaysOnTop, alwaysOnTopHelp
+    case errorRegionDisplayUnavailable, errorRegionSelectionInvalid
 }
 struct FuwaCopy: Sendable {
     let language: FuwaLanguage
@@ -214,6 +217,7 @@ struct FuwaCopy: Sendable {
             .merging(pinInteractionTranslations(language)) { _, new in new }
             .merging(referenceConvenienceTranslations(language)) { _, new in new }
             .merging(gettingStartedTranslations(language)) { _, new in new }
+            .merging(regionCaptureTranslations(language)) { _, new in new }
     }
 
     func hasTranslation(for key: FuwaString) -> Bool { translations[key] != nil }

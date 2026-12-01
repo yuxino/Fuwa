@@ -151,6 +151,19 @@ struct WindowInventory: Sendable {
         return descriptor
     }
 
+    /// Region pins have no source window; their liveness is the display itself.
+    static func isDisplayActive(_ displayID: CGDirectDisplayID) -> Bool {
+        var count: UInt32 = 0
+        guard CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 else { return false }
+        var displayIDs = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        var captured: UInt32 = 0
+        let status = displayIDs.withUnsafeMutableBufferPointer { buffer in
+            CGGetActiveDisplayList(count, buffer.baseAddress, &captured)
+        }
+        guard status == .success else { return false }
+        return displayIDs.prefix(Int(captured)).contains(displayID)
+    }
+
     @MainActor
     private static func descriptors(
         from windowInfo: [[String: Any]],

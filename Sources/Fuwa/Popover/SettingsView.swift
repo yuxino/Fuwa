@@ -22,6 +22,9 @@ struct SettingsView: View {
                     visibilityShortcutControls
                         .padding(.vertical, 10)
                     rowDivider
+                    regionShortcutControls
+                        .padding(.vertical, 10)
+                    rowDivider
                     holdToHideControls
                         .padding(.vertical, 10)
                 }
@@ -106,6 +109,22 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 10) {
                 visibilityShortcutDescription
                 ShortcutRecorder(model: model, purpose: .visibility)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private var regionShortcutControls: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                regionShortcutDescription
+                Spacer(minLength: 10)
+                ShortcutRecorder(model: model, purpose: .regionCapture)
+                    .frame(maxWidth: 170, alignment: .trailing)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                regionShortcutDescription
+                ShortcutRecorder(model: model, purpose: .regionCapture)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -379,6 +398,21 @@ struct SettingsView: View {
             }
             if !model.visibilityShortcutIsActive {
                 Label(copy.text(.visibilityShortcutInactive), systemImage: "exclamationmark.circle")
+                    .font(.caption).foregroundStyle(FuwaAppearance.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private var regionShortcutDescription: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 4) {
+                Text(copy.text(.regionShortcut)).font(FuwaTypography.settingTitle)
+                FuwaHelpIcon(title: copy.text(.regionShortcut), text: copy.text(.regionShortcutNote))
+            }
+            if !model.regionCaptureShortcutIsActive {
+                Label(copy.text(.shortcutInactive), systemImage: "exclamationmark.circle")
                     .font(.caption).foregroundStyle(FuwaAppearance.warning)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .combine)

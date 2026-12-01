@@ -28,6 +28,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var hotKey: GlobalHotKey?
     private var visibilityHotKey: GlobalHotKey?
+    private var regionHotKey: GlobalHotKey?
+    private let regionOverlay = RegionCaptureOverlayController()
     private var model: AppModel?
     private var statusBarController: StatusBarController?
     private var mainWindowController: MainWindowController?
@@ -83,6 +85,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        let regionHotKey = GlobalHotKey(identifier: 3) { [weak self] in
+            guard let self, !isTerminating else { return }
+            self.model?.beginRegionCapture()
+        }
+        self.regionHotKey = regionHotKey
+        var activeRegionShortcut = settingsStore.regionCaptureShortcut
+        var regionShortcutLaunchError: Error?
+        do {
+            try regionHotKey.start(shortcut: activeRegionShortcut)
+        } catch {
+            regionShortcutLaunchError = error
+            if activeRegionShortcut != .defaultRegionCapture {
+                do {
+                    try regionHotKey.start(shortcut: .defaultRegionCapture)
+                    activeRegionShortcut = .defaultRegionCapture
+                    settingsStore.regionCaptureShortcut = .defaultRegionCapture
+                } catch {
+                    regionShortcutLaunchError = error
+                }
+            }
+        }
+
         let model = AppModel(
             languagePreference: settingsStore.language,
             keepInDock: settingsStore.keepInDock,
@@ -92,6 +116,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             shortcutIsActive: hotKey.currentShortcut != nil,
             visibilityShortcut: activeVisibilityShortcut,
             visibilityShortcutIsActive: visibilityHotKey.currentShortcut != nil,
+            regionCaptureShortcut: activeRegionShortcut,
+            regionCaptureShortcutIsActive: regionHotKey.currentShortcut != nil,
             launchAtLoginState: launchAtLoginController.state,
             screenRecordingPermission: screenRecordingPermissionState
         )
@@ -169,6 +195,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model.report(shortcutLaunchError)
         }
         if let visibilityShortcutLaunchError { model.report(visibilityShortcutLaunchError) }
+        if let regionShortcutLaunchError { model.report(regionShortcutLaunchError) }
     }
 
     private func setShortcutRecording(_ recording: Bool) {
@@ -176,14 +203,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if recording {
             hotKey?.suspend()
             visibilityHotKey?.suspend()
+            regionHotKey?.suspend()
             return
         }
 
         do { try hotKey?.resume() } catch { model?.report(error) }
         do { try visibilityHotKey?.resume() } catch { model?.report(error) }
+        do { try regionHotKey?.resume() } catch { model?.report(error) }
         model?.updateShortcutRegistrationStates(
             pin: hotKey?.isRegistered ?? false,
-            visibility: visibilityHotKey?.isRegistered ?? false
+            visibility: visibilityHotKey?.isRegistered ?? false,
+            region: regionHotKey?.isRegistered ?? false
         )
     }
 
@@ -221,6 +251,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         discardMenuIntent()
         hotKey?.stop()
         visibilityHotKey?.stop()
+        regionHotKey?.stop()
+        regionOverlay.dismiss()
+        model?.setRegionCaptureOverlayActive(false)
         holdToHideController.stop()
         privacyLifecycle.stop()
         pinCoordinator.clearAllImmediately()
@@ -292,6 +325,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard let hotKey else { throw FuwaApplicationError.unavailable }
                 if let other = visibilityHotKey?.currentShortcut,
                    shortcut.hasSameKeyCombination(as: other) { return .conflict }
+                if let other = regionHotKey?.currentShortcut,
+                   shortcut.hasSameKeyCombination(as: other) { return .conflict }
                 let outcome = try hotKey.update(to: shortcut)
                 if outcome == .registered {
                     settingsStore.shortcut = shortcut
@@ -303,9 +338,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard !isTerminating else { throw PinCoordinatorError.operationCancelled }
                 if let other = hotKey?.currentShortcut,
                    shortcut.hasSameKeyCombination(as: other) { return .conflict }
+                if let other = regionHotKey?.currentShortcut,
+                   shortcut.hasSameKeyCombination(as: other) { return .conflict }
                 let outcome = try visibilityHotKey.update(to: shortcut)
                 if outcome == .registered { settingsStore.visibilityShortcut = shortcut }
                 return outcome
+            },
+            updateRegionCaptureShortcut: { [weak self] shortcut in
+                guard let self, let regionHotKey else { throw FuwaApplicationError.unavailable }
+                guard !isTerminating else { throw PinCoordinatorError.operationCancelled }
+                if let other = hotKey?.currentShortcut,
+                   shortcut.hasSameKeyCombination(as: other) { return .conflict }
+                if let other = visibilityHotKey?.currentShortcut,
+                   shortcut.hasSameKeyCombination(as: other) { return .conflict }
+                let outcome = try regionHotKey.update(to: shortcut)
+                if outcome == .registered { settingsStore.regionCaptureShortcut = shortcut }
+                return outcome
+            },
+            beginRegionCapture: { [weak self] in
+                self?.beginRegionCapture()
             },
             updateLaunchAtLogin: { [weak self] enabled in
                 guard let self else { throw FuwaApplicationError.unavailable }
@@ -437,6 +488,57 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func beginRegionCapture() {
+        guard !isTerminating, let model, !regionOverlay.isActive else { return }
+        discardMenuIntent()
+        model.setRegionCaptureOverlayActive(true)
+        regionOverlay.begin(
+            copy: model.copy,
+            onConfirm: { [weak self, weak model] selection in
+                model?.setRegionCaptureOverlayActive(false)
+                Task { @MainActor [weak self] in
+                    guard let self, !isTerminating else { return }
+                    do {
+                        try await addRegionPin(selection)
+                    } catch PinCoordinatorError.operationCancelled {
+                        return
+                    } catch {
+                        self.model?.report(error)
+                    }
+                }
+            },
+            onCancel: { [weak model] in
+                model?.setRegionCaptureOverlayActive(false)
+            }
+        )
+    }
+
+    private func addRegionPin(_ selection: RegionSelection) async throws {
+        guard !isTerminating else { throw PinCoordinatorError.operationCancelled }
+        do {
+            try await pinCoordinator.addRegionPin(selection)
+        } catch TargetResolutionError.screenRecordingPermissionDenied {
+            let requestAction = SystemPermissionRequestPolicy.action(
+                hasRequestedBefore: settingsStore.didRequestScreenRecording
+            )
+            var shouldRetryOriginalSelection = false
+            if requestAction == .requestSystemPrompt {
+                settingsStore.didRequestScreenRecording = true
+                let requestReturnedGranted = CGRequestScreenCaptureAccess()
+                shouldRetryOriginalSelection = SystemPermissionRequestPolicy.shouldRetryAfterRequest(
+                    requestReturnedGranted: requestReturnedGranted,
+                    preflightGranted: CGPreflightScreenCaptureAccess()
+                )
+            }
+            refreshPermissions()
+            if shouldRetryOriginalSelection {
+                try await pinCoordinator.addRegionPin(selection)
+                return
+            }
+            throw TargetResolutionError.screenRecordingPermissionDenied
+        }
+    }
+
     private func configureCoordinatorCallbacks(model: AppModel) {
         pinCoordinator.onPinsChanged = { [weak self, weak model] snapshots in
             model?.updatePins(snapshots)
@@ -463,6 +565,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func configurePrivacyLifecycle() {
         privacyLifecycle.onPrivacyBoundary = { [weak self] _ in
             self?.discardMenuIntent()
+            self?.regionOverlay.dismiss()
+            self?.model?.setRegionCaptureOverlayActive(false)
             self?.pinCoordinator.clearAllImmediately()
         }
         privacyLifecycle.onEnvironmentRefresh = { [weak self] in

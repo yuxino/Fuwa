@@ -43,6 +43,9 @@ final class PinCoordinator {
     private var visibilityPolicy: PinVisibilityPolicy
     private var sessionsByID: [UUID: PinSession] = [:]
     private var sessionIDByWindowID: [CGWindowID: UUID] = [:]
+    // Region pins have synthetic identities; they never enter sessionIDByWindowID.
+    private var regionIDs = Set<UUID>()
+    private var pendingRegionAdds = 0
     private var insertionOrder: [UUID] = []
     private var pendingPinRequests = PendingPinRequests()
     private var pendingSessionOperations = Set<UUID>()
@@ -128,9 +131,27 @@ final class PinCoordinator {
 
     func setOptions(_ options: PinOptions, for id: UUID) {
         guard let session = sessionsByID[id] else { return }
+        let wasReference = session.options.presentationMode == .reference
         session.setOptions(options)
+        if !wasReference, options.presentationMode == .reference,
+           let frame = session.referenceArrangementFrame {
+            staggerReference(session, from: frame, excluding: id)
+        }
         requestVisibilityUpdate()
         publishSnapshots()
+    }
+
+    private func staggerReference(_ session: PinSession, from frame: CGRect, excluding id: UUID) {
+        let screens = NSScreen.screens.map(\.visibleFrame)
+        guard let index = FloatingControlsLayout.screenIndex(source: frame, screens: screens) else { return }
+        let existing = sessionsByID.compactMap { otherID, other in
+            otherID == id ? nil : other.referenceArrangementFrame
+        }
+        let staggered = ReferencePlacementGeometry.staggeredFrame(
+            frame, existingFrames: existing, visibleFrame: screens[index])
+        if staggered.origin != frame.origin {
+            session.applyReferenceArrangementFrame(staggered)
+        }
     }
 
     func beginCropSelection(_ id: UUID) {
@@ -256,6 +277,63 @@ final class PinCoordinator {
         try await reconcileVisibility()
     }
 
+    func addRegionPin(_ selection: RegionSelection) async throws {
+        guard pinCount + pendingRegionAdds < Self.maximumPinCount else {
+            throw PinCoordinatorError.pinLimitReached(maximum: Self.maximumPinCount)
+        }
+        pendingRegionAdds += 1
+        defer { pendingRegionAdds -= 1 }
+
+        let requestedGeneration = operationGeneration
+        let requestedVisibilityRevision = visibilityPolicy.globalVisibilityRevision
+        let target = try await resolver.resolveRegion(selection)
+        guard requestedGeneration == operationGeneration else {
+            throw PinCoordinatorError.operationCancelled
+        }
+
+        let screens = NSScreen.screens.map(\.visibleFrame)
+        var frame = target.appKitFrame
+        if let index = FloatingControlsLayout.screenIndex(source: frame, screens: screens) {
+            frame = ReferencePlacementGeometry.staggeredFrame(
+                frame,
+                existingFrames: sessionsByID.values.compactMap { $0.referenceArrangementFrame },
+                visibleFrame: screens[index]
+            )
+        }
+        let session = PinSession(regionTarget: target, initialFrame: frame)
+        if visibilityPolicy.revealAfterAddingPin(ifUnchangedSince: requestedVisibilityRevision) {
+            onVisibilityChanged?(false)
+            requestVisibilityUpdate()
+        }
+        session.presentationModel = presentationModel
+        configureCallbacks(for: session)
+        sessionsByID[session.id] = session
+        regionIDs.insert(session.id)
+        insertionOrder.append(session.id)
+        publishSnapshots()
+
+        do {
+            if visibilityPolicy.suppresses(session.options) {
+                try await session.setPresentationSuppressed(true)
+            }
+            try await session.startInitialCapture(with: .region(target))
+            guard requestedGeneration == operationGeneration,
+                  sessionsByID[session.id] === session else {
+                throw PinCoordinatorError.operationCancelled
+            }
+        } catch {
+            if !CGPreflightScreenCaptureAccess() {
+                clearAllImmediately()
+                throw TargetResolutionError.screenRecordingPermissionDenied
+            }
+            await removeFailedSession(session)
+            throw error
+        }
+        updateTrackerActivity()
+        publishSnapshots()
+        try await reconcileVisibility()
+    }
+
     func freeze(_ id: UUID) async throws {
         guard let session = sessionsByID[id] else {
             throw PinCoordinatorError.pinNotFound
@@ -275,11 +353,22 @@ final class PinCoordinator {
         defer { pendingSessionOperations.remove(id) }
 
         do {
-            let target = try await resolver.resolveExact(matching: session.descriptor)
-            guard sessionsByID[id] === session else {
-                throw PinCoordinatorError.operationCancelled
+            if session.isRegionPin {
+                guard let previous = session.regionTarget else {
+                    throw PinCoordinatorError.pinNotFound
+                }
+                let target = try await resolver.refreshRegion(previous)
+                guard sessionsByID[id] === session else {
+                    throw PinCoordinatorError.operationCancelled
+                }
+                try await session.resume(with: .region(target))
+            } else {
+                let target = try await resolver.resolveExact(matching: session.descriptor)
+                guard sessionsByID[id] === session else {
+                    throw PinCoordinatorError.operationCancelled
+                }
+                try await session.resume(with: target)
             }
-            try await session.resume(with: target)
         } catch TargetResolutionError.screenRecordingPermissionDenied {
             // Resuming can be the first operation after permission was revoked
             // while every pin was frozen. Treat that detection as the same
@@ -294,6 +383,14 @@ final class PinCoordinator {
             updateTrackerActivity()
             publishSnapshots()
             throw TargetResolutionError.intentDisappeared(windowID: session.sourceWindowID)
+        } catch TargetResolutionError.regionDisplayUnavailable(let displayID) {
+            guard sessionsByID[id] === session else {
+                throw PinCoordinatorError.operationCancelled
+            }
+            await session.markSourceUnavailable()
+            updateTrackerActivity()
+            publishSnapshots()
+            throw TargetResolutionError.regionDisplayUnavailable(displayID: displayID)
         }
         updateTrackerActivity()
         publishSnapshots()
@@ -302,6 +399,7 @@ final class PinCoordinator {
     func unpin(_ id: UUID) async {
         guard let session = sessionsByID.removeValue(forKey: id) else { return }
         pendingSessionOperations.remove(id)
+        regionIDs.remove(id)
         sessionIDByWindowID.removeValue(forKey: session.sourceWindowID)
         insertionOrder.removeAll(where: { $0 == id })
         resetVisibilityIfEmpty()
@@ -337,6 +435,7 @@ final class PinCoordinator {
         let sessions = insertionOrder.compactMap { sessionsByID[$0] }
         sessionsByID.removeAll()
         sessionIDByWindowID.removeAll()
+        regionIDs.removeAll()
         insertionOrder.removeAll()
         pendingPinRequests.clear()
         pendingSessionOperations.removeAll()
@@ -419,6 +518,7 @@ final class PinCoordinator {
     private func removeFailedSession(_ session: PinSession) async {
         guard sessionsByID[session.id] === session else { return }
         sessionsByID.removeValue(forKey: session.id)
+        regionIDs.remove(session.id)
         sessionIDByWindowID.removeValue(forKey: session.sourceWindowID)
         insertionOrder.removeAll(where: { $0 == session.id })
         resetVisibilityIfEmpty()

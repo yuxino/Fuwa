@@ -46,12 +46,23 @@ public struct PinOptions: Codable, Equatable, Sendable {
         didSet { opacity = Self.sanitizedOpacity(opacity) }
     }
     public var previewsOnHover: Bool = false
+    public var cornerRadius: Double = 12 {
+        didSet { cornerRadius = Self.sanitizedCornerRadius(cornerRadius) }
+    }
+    public var alwaysOnTop: Bool = true
 
     public init() {}
+
+    /// Follow-mode overlays must align pixel-exactly with the source window,
+    /// so rounding only ever applies to reference presentations.
+    public var referenceCornerRadius: Double {
+        presentationMode == .reference ? cornerRadius : 0
+    }
 
     private enum CodingKeys: String, CodingKey {
         case presentationMode, captureRegion, spaceScope, applicationScopeBundleIdentifier
         case frameRate, reducesFrameRateWhenIdle, notifiesWhenIdle, opacity, previewsOnHover
+        case cornerRadius, alwaysOnTop
     }
 
     public init(from decoder: any Decoder) throws {
@@ -65,9 +76,15 @@ public struct PinOptions: Codable, Equatable, Sendable {
         notifiesWhenIdle = try values.decodeIfPresent(Bool.self, forKey: .notifiesWhenIdle) ?? false
         opacity = Self.sanitizedOpacity(try values.decodeIfPresent(Double.self, forKey: .opacity) ?? 1)
         previewsOnHover = try values.decodeIfPresent(Bool.self, forKey: .previewsOnHover) ?? false
+        cornerRadius = Self.sanitizedCornerRadius(try values.decodeIfPresent(Double.self, forKey: .cornerRadius) ?? 12)
+        alwaysOnTop = try values.decodeIfPresent(Bool.self, forKey: .alwaysOnTop) ?? true
     }
 
     private static func sanitizedOpacity(_ value: Double) -> Double {
         value.isFinite ? min(1, max(0.2, value)) : 1
+    }
+
+    public static func sanitizedCornerRadius(_ value: Double) -> Double {
+        value.isFinite ? min(24, max(0, value)) : 12
     }
 }

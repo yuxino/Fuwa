@@ -26,10 +26,22 @@ struct PinsView: View {
                 .buttonStyle(FuwaPrimaryButtonStyle(expands: false))
                 .keyboardShortcut("o", modifiers: .command)
                 .disabled(model.isPinningFrontWindow || model.isClearingAll)
+                Button(action: model.beginRegionCapture) {
+                    Label(copy.text(.selectRegion), systemImage: "rectangle.dashed")
+                }
+                .buttonStyle(FuwaPlainButtonStyle())
+                .disabled(model.isPinningFrontWindow || model.isClearingAll || model.isCapturingRegion)
+                .help(copy.text(.regionShortcutNote))
                 Text(model.shortcutIsActive ? model.shortcut.displayString : copy.text(.shortcutInactive))
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .help(copy.text(.shortcutNote))
+                Text(model.regionCaptureShortcutIsActive
+                     ? "\(copy.text(.selectRegion)) · \(model.regionCaptureShortcut.displayString)"
+                     : copy.text(.shortcutInactive))
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .help(copy.text(.regionShortcutNote))
             }
             .padding(28)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -40,6 +52,14 @@ struct PinsView: View {
                         Text(copy.pinsCount(model.pins.count))
                             .font(.caption).foregroundStyle(.secondary)
                         Spacer()
+                        Button(action: model.beginRegionCapture) {
+                            Image(systemName: "rectangle.dashed")
+                                .frame(width: 24, height: 24)
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(model.isPinningFrontWindow || model.isClearingAll || model.isCapturingRegion)
+                        .help(copy.text(.selectRegion))
+                        .accessibilityLabel(copy.text(.selectRegion))
                         if model.canArrangeReferences {
                             Menu {
                                 ForEach(ReferenceArrangementCorner.allCases, id: \.self) { corner in

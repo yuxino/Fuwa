@@ -11,9 +11,27 @@ struct ShortcutRecorder: View {
     @State private var hasInvalidInput = false
 
     private var copy: FuwaCopy { model.copy }
-    private var isUpdating: Bool { purpose == .pin ? model.isUpdatingShortcut : model.isUpdatingVisibilityShortcut }
-    private var shortcut: FuwaCore.KeyboardShortcut { purpose == .pin ? model.shortcut : model.visibilityShortcut }
-    private var titleKey: FuwaString { purpose == .pin ? .shortcut : .visibilityShortcut }
+    private var isUpdating: Bool {
+        switch purpose {
+        case .pin: model.isUpdatingShortcut
+        case .visibility: model.isUpdatingVisibilityShortcut
+        case .regionCapture: model.isUpdatingRegionShortcut
+        }
+    }
+    private var shortcut: FuwaCore.KeyboardShortcut {
+        switch purpose {
+        case .pin: model.shortcut
+        case .visibility: model.visibilityShortcut
+        case .regionCapture: model.regionCaptureShortcut
+        }
+    }
+    private var titleKey: FuwaString {
+        switch purpose {
+        case .pin: .shortcut
+        case .visibility: .visibilityShortcut
+        case .regionCapture: .regionShortcut
+        }
+    }
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 5) {
@@ -64,10 +82,10 @@ struct ShortcutRecorder: View {
                 isRecording: isRecording,
                 onCapture: { shortcut in
                     setRecording(false)
-                    if purpose == .pin {
-                        model.proposeShortcut(shortcut)
-                    } else {
-                        model.updateVisibilityShortcut(shortcut)
+                    switch purpose {
+                    case .pin: model.proposeShortcut(shortcut)
+                    case .visibility: model.updateVisibilityShortcut(shortcut)
+                    case .regionCapture: model.updateRegionCaptureShortcut(shortcut)
                     }
                 },
                 onInvalid: {

@@ -46,9 +46,10 @@ struct PinSnapshot: Identifiable, Equatable {
     var isHidden = false
     var isIdle = false
     var isAwaitingFreshFrame = false
+    var isRegionPin = false
 
     var canAdjustQuality: Bool { state == .live }
-    var canChooseArea: Bool { state == .live && !isHidden && !isAwaitingFreshFrame }
+    var canChooseArea: Bool { state == .live && !isHidden && !isAwaitingFreshFrame && !isRegionPin }
 
     var canFreeze: Bool {
         state == .live
@@ -74,6 +75,8 @@ final class PinSession {
 
     private(set) var descriptor: WindowDescriptor
     private(set) var coordinateSpace: DisplayCoordinateSpace
+    private(set) var regionTarget: RegionTarget?
+    var isRegionPin: Bool { regionTarget != nil }
 
     private var machine = PinStateMachine()
     private var applicationName: String
@@ -111,6 +114,8 @@ final class PinSession {
     private var keepsArrangedReferenceSize = false
     private var hoverPreviewTask: Task<Void, Never>?
     private var hoverPreview: ReferencePreviewController?
+    private var hoverToolbarHost: NSHostingView<PinHoverToolbarView>?
+    private var hoverToolbarHideTask: Task<Void, Never>?
 
     init(id: UUID = UUID(), target: ResolvedTarget) {
         self.id = id
@@ -127,6 +132,19 @@ final class PinSession {
         )
     }
 
+    init(id: UUID = UUID(), regionTarget: RegionTarget, initialFrame: CGRect) {
+        self.id = id
+        self.regionTarget = regionTarget
+        descriptor = regionTarget.descriptor
+        coordinateSpace = regionTarget.coordinateSpace
+        applicationName = "Region"
+        bundleIdentifier = nil
+        windowTitle = "Display \(regionTarget.displayNumber)"
+        options.presentationMode = .reference
+        referenceFrame = initialFrame
+        keepsArrangedReferenceSize = true
+    }
+
     var state: PinState {
         machine.state
     }
@@ -136,7 +154,7 @@ final class PinSession {
     }
 
     var needsWindowTracking: Bool {
-        !suppression.isSuppressed && (state == .starting || state == .live)
+        !isRegionPin && !suppression.isSuppressed && (state == .starting || state == .live)
     }
 
     var overlayWindowID: CGWindowID? {
@@ -147,19 +165,23 @@ final class PinSession {
     }
 
     var snapshot: PinSnapshot {
-        PinSnapshot(
+        let copy = presentationModel?.copy ?? FuwaCopy(language: .automatic())
+        return PinSnapshot(
             id: id,
             sourceWindowID: sourceWindowID,
-            applicationName: applicationName,
+            applicationName: isRegionPin ? copy.text(.regionPin) : applicationName,
             bundleIdentifier: bundleIdentifier,
-            windowTitle: windowTitle,
+            windowTitle: isRegionPin
+                ? copy.formatted(.regionDisplayTitle, values: ["number": String(regionTarget?.displayNumber ?? 1)])
+                : windowTitle,
             state: state,
             errorMessage: errorMessage,
             captureQuality: captureQuality,
             options: options,
             isHidden: suppression.isSuppressed,
             isIdle: activity.isIdle,
-            isAwaitingFreshFrame: state == .live && !suppression.isSuppressed && currentCycle?.hasCompleteFrame != true
+            isAwaitingFreshFrame: state == .live && !suppression.isSuppressed && currentCycle?.hasCompleteFrame != true,
+            isRegionPin: isRegionPin
         )
     }
 
@@ -170,6 +192,10 @@ final class PinSession {
     }
 
     func startInitialCapture(with target: ResolvedTarget) async throws {
+        try await startInitialCapture(with: .window(target))
+    }
+
+    func startInitialCapture(with target: CaptureTarget) async throws {
         let initialRevision = suppression.revision
         do {
             try transition(.targetResolved)
@@ -239,6 +265,10 @@ final class PinSession {
     }
 
     func resume(with target: ResolvedTarget) async throws {
+        try await resume(with: .window(target))
+    }
+
+    func resume(with target: CaptureTarget) async throws {
         guard case let .frozen(previousFreezeReason) = state,
               previousFreezeReason != .sourceClosed else {
             throw PinSessionError.invalidTransition(
@@ -294,6 +324,12 @@ final class PinSession {
         guard state != .stopping, state != .stopped else { return }
         var updated = proposed
         updated.captureRegion = CaptureReferenceGeometry.sanitized(updated.captureRegion)
+        // A region pin's rectangle is its source; it cannot follow a window or
+        // carry an additional normalized crop.
+        if isRegionPin {
+            updated.presentationMode = .reference
+            updated.captureRegion = nil
+        }
         let isPaused: Bool
         if case .frozen = state { isPaused = true } else { isPaused = false }
         if isPaused || suppression.isSuppressed || snapshot.isAwaitingFreshFrame {
@@ -318,6 +354,9 @@ final class PinSession {
             updatePanelFrame(to: descriptor.bounds)
         }
         if previous.opacity != options.opacity { updatePresentationBehavior() }
+        if previous.cornerRadius != options.cornerRadius || previous.alwaysOnTop != options.alwaysOnTop {
+            updatePresentationBehavior()
+        }
         updateSpaceMembership()
         effectiveFrameRate = activity.isIdle && options.reducesFrameRateWhenIdle ? .one : options.frameRate
         if previous.captureRegion != options.captureRegion, state == .live, !suppression.isSuppressed {
@@ -373,7 +412,7 @@ final class PinSession {
             guard !Task.isCancelled, let self,
                   self.suppression.allowsRestore(revision: revision), self.state == .live else { return }
             do {
-                let target = try await TargetResolver().resolveExact(matching: self.descriptor)
+                let target = try await self.resolveCurrentTarget()
                 guard !Task.isCancelled, self.suppression.allowsRestore(revision: revision),
                       self.state == .live else { return }
                 self.captureView?.prepareForResumeKeepingFrozenImage()
@@ -384,6 +423,8 @@ final class PinSession {
                 if case TargetResolutionError.screenRecordingPermissionDenied = error {
                     self.onScreenRecordingRevoked?()
                 } else if case TargetResolutionError.intentDisappeared = error {
+                    await self.markSourceUnavailable()
+                } else if case TargetResolutionError.regionDisplayUnavailable = error {
                     await self.markSourceUnavailable()
                 } else {
                     try? await self.freeze(reason: .captureInterrupted)
@@ -442,7 +483,7 @@ final class PinSession {
             showPresentation()
         case .starting, .live:
             do {
-                let target = try await TargetResolver().resolveExact(matching: descriptor)
+                let target = try await resolveCurrentTarget()
                 guard suppression.allowsRestore(revision: revision), state == .starting || state == .live else { return }
                 captureView?.prepareForResumeKeepingFrozenImage()
                 try await beginCapture(with: target, preservingFrozenImage: true, resumingFrom: nil)
@@ -451,6 +492,8 @@ final class PinSession {
                 if case TargetResolutionError.screenRecordingPermissionDenied = error {
                     onScreenRecordingRevoked?()
                 } else if case TargetResolutionError.intentDisappeared = error {
+                    await markSourceUnavailable()
+                } else if case TargetResolutionError.regionDisplayUnavailable = error {
                     await markSourceUnavailable()
                 } else {
                     if state == .live, (try? captureView?.makeFrozenImage()) != nil {
@@ -522,6 +565,9 @@ final class PinSession {
         suppression.stop()
         cropPanel?.dismissForTeardown()
         cropPanel = nil
+        hoverToolbarHideTask?.cancel()
+        hoverToolbarHideTask = nil
+        hoverToolbarHost = nil
         cancelFirstFrameWatchdog()
 
         if state == .stopped {
@@ -657,8 +703,15 @@ final class PinSession {
         }
     }
 
+    private func resolveCurrentTarget() async throws -> CaptureTarget {
+        if let regionTarget {
+            return .region(try await TargetResolver().refreshRegion(regionTarget))
+        }
+        return .window(try await TargetResolver().resolveExact(matching: descriptor))
+    }
+
     private func beginCapture(
-        with target: ResolvedTarget,
+        with target: CaptureTarget,
         preservingFrozenImage: Bool,
         resumingFrom previousFreezeReason: PinFreezeReason?
     ) async throws {
@@ -667,25 +720,35 @@ final class PinSession {
         }
         updateTarget(target)
         createPresentationIfNeeded()
-        updatePanelFrame(to: target.descriptor.bounds)
+        updatePanelFrame(to: descriptor.bounds)
         if !preservingFrozenImage {
             captureView?.clearAllPixels()
         }
 
-        let filter = SCContentFilter(desktopIndependentWindow: target.window)
+        let filter: SCContentFilter
+        let pointSize: CGSize
+        let displaySourceRect: CGRect?
+        switch target {
+        case .window(let resolved):
+            filter = SCContentFilter(desktopIndependentWindow: resolved.window)
+            pointSize = Self.capturePointSize(filter: filter, fallback: resolved.descriptor.bounds.size)
+            displaySourceRect = nil
+        case .region(let region):
+            filter = SCContentFilter(display: region.display, excludingWindows: region.excludedWindows)
+            pointSize = region.region.rect.size
+            displaySourceRect = region.region.rect
+        }
         let pointScale = max(1, CGFloat(filter.pointPixelScale))
         activity.reset()
         lastActivitySampleTime = -.infinity
         effectiveFrameRate = options.frameRate
         let configuration = Self.makeConfiguration(
-            pointSize: Self.capturePointSize(
-                filter: filter,
-                fallback: target.descriptor.bounds.size
-            ),
+            pointSize: pointSize,
             pointScale: pointScale,
             captureQuality: captureQuality,
             captureRegion: options.captureRegion,
-            frameRate: effectiveFrameRate
+            frameRate: effectiveFrameRate,
+            displaySourceRect: displaySourceRect
         )
 
         nextGeneration &+= 1
@@ -849,8 +912,13 @@ final class PinSession {
             return
         }
 
-        let currentSource = WindowInventory.currentDescriptor(for: descriptor.id)
-        let sourceStillExists = currentSource?.ownerPID == descriptor.ownerPID
+        let sourceStillExists: Bool
+        if let regionTarget {
+            sourceStillExists = WindowInventory.isDisplayActive(regionTarget.region.displayID)
+        } else {
+            let currentSource = WindowInventory.currentDescriptor(for: descriptor.id)
+            sourceStillExists = currentSource?.ownerPID == descriptor.ownerPID
+        }
 
         switch state {
         case .live:
@@ -956,7 +1024,7 @@ final class PinSession {
     private func createPresentationIfNeeded() {
         guard panel == nil else { return }
 
-        let frame = coordinateSpace.appKitFrame(fromQuartzFrame: descriptor.bounds)
+        let frame = referenceFrame ?? coordinateSpace.appKitFrame(fromQuartzFrame: descriptor.bounds)
         let view = CaptureView(frame: NSRect(origin: .zero, size: frame.size))
         view.autoresizingMask = [.width, .height]
         let panel = NSPanel(
@@ -994,7 +1062,10 @@ final class PinSession {
             self.positionControls()
         }
         view.onReferenceHoverChanged = { [weak self] hovering in self?.setReferenceHovered(hovering) }
-        view.onReferenceInteraction = { [weak self] in self?.dismissHoverPreview() }
+        view.onReferenceInteraction = { [weak self] in
+            self?.dismissHoverPreview()
+            self?.dismissHoverToolbar()
+        }
         view.onOpenSourceApplication = { [weak self] in self?.openSourceApplication() }
         view.onReferenceSizeSelected = { [weak self] fraction in self?.resizeReference(widthFraction: fraction) }
         updatePresentationBehavior()
@@ -1007,7 +1078,7 @@ final class PinSession {
             )
             controlsMaxHeight = maximumControlsHeight(for: panel.frame)
             controls.contentView = NSHostingView(rootView: makeControlsView(model: presentationModel))
-            controls.title = "Fuwa — \(windowTitle)"
+            controls.title = "Fuwa — \(snapshot.windowTitle)"
             controls.level = .floating
             controls.isReleasedWhenClosed = false
             controls.hidesOnDeactivate = true
@@ -1015,6 +1086,9 @@ final class PinSession {
             controls.collectionBehavior = panel.collectionBehavior
             controlsPanel = controls
             view.onRequestControls = { [weak self] in self?.focusControls() }
+            let toolbar = NSHostingView(rootView: PinHoverToolbarView(model: presentationModel, pinID: id))
+            hoverToolbarHost = toolbar
+            view.hoverToolbar = toolbar
         }
         updatePanelFrame(to: descriptor.bounds)
     }
@@ -1039,6 +1113,7 @@ final class PinSession {
 
     func focusControls() {
         dismissHoverPreview()
+        dismissHoverToolbar()
         guard let panel, panel.isVisible, let controlsPanel else { return }
         reconcileDisplayArrangement()
         if controlsPanel.parent == nil { panel.addChildWindow(controlsPanel, ordered: .above) }
@@ -1055,6 +1130,7 @@ final class PinSession {
     private func hidePresentation() {
         captureView?.referenceHoverEnabled = false
         dismissHoverPreview()
+        dismissHoverToolbar()
         dismissCropSelection()
         dismissControls()
         panel?.orderOut(nil)
@@ -1082,16 +1158,23 @@ final class PinSession {
         if controlsPanel.frame != frame { controlsPanel.setFrame(frame, display: true) }
     }
 
-    private func updateTarget(_ target: ResolvedTarget) {
-        descriptor = target.descriptor
-        coordinateSpace = target.coordinateSpace
-        applicationName = target.window.owningApplication?.applicationName
-            ?? target.descriptor.ownerName
-            ?? applicationName
-        bundleIdentifier = target.window.owningApplication?.bundleIdentifier
-            ?? target.descriptor.ownerBundleIdentifier
-            ?? bundleIdentifier
-        windowTitle = Self.displayTitle(target.window.title, fallback: applicationName)
+    private func updateTarget(_ target: CaptureTarget) {
+        switch target {
+        case .window(let resolved):
+            descriptor = resolved.descriptor
+            coordinateSpace = resolved.coordinateSpace
+            applicationName = resolved.window.owningApplication?.applicationName
+                ?? resolved.descriptor.ownerName
+                ?? applicationName
+            bundleIdentifier = resolved.window.owningApplication?.bundleIdentifier
+                ?? resolved.descriptor.ownerBundleIdentifier
+                ?? bundleIdentifier
+            windowTitle = Self.displayTitle(resolved.window.title, fallback: applicationName)
+        case .region(let region):
+            regionTarget = region
+            descriptor = region.descriptor
+            coordinateSpace = region.coordinateSpace
+        }
     }
 
     private func updatePanelFrame(to quartzFrame: CGRect) {
@@ -1127,6 +1210,9 @@ final class PinSession {
         if case .frozen = state, let image = try? captureView?.makeFrozenImage() {
             return CGSize(width: image.width, height: image.height)
         }
+        if let regionTarget {
+            return regionTarget.region.rect.size
+        }
         return CaptureReferenceGeometry.sourceRect(pointSize: descriptor.bounds.size, region: options.captureRegion).size
     }
 
@@ -1150,10 +1236,13 @@ final class PinSession {
             referenceFrame = panel.frame
         }
         panel.ignoresMouseEvents = !reference
+        panel.level = options.alwaysOnTop ? .floating : .normal
         captureView.referenceOpacity = options.opacity
         panel.isMovable = reference
         panel.isMovableByWindowBackground = reference
         captureView.isReferencePresentation = reference
+        captureView.cornerRadius = CGFloat(options.referenceCornerRadius)
+        if !reference { captureView.setHoverToolbarVisible(false) }
         captureView.referenceHoverEnabled = panel.isVisible && !suppression.isSuppressed
         captureView.referenceAspect = presentationAspect
         let copy = presentationModel?.copy ?? FuwaCopy(language: .automatic())
@@ -1168,6 +1257,7 @@ final class PinSession {
 
     private func setReferenceHovered(_ hovering: Bool) {
         dismissHoverPreview()
+        updateHoverToolbarVisibility(hovering: hovering)
         guard hovering, canShowHoverPreview else { return }
         hoverPreviewTask = Task { @MainActor [weak self] in
             do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
@@ -1199,6 +1289,43 @@ final class PinSession {
         hoverPreviewTask = nil
         hoverPreview?.dismiss()
         hoverPreview = nil
+    }
+
+    private var canShowHoverToolbar: Bool {
+        options.presentationMode == .reference && !suppression.isSuppressed
+            && panel?.isVisible == true
+            && captureView?.isReferenceInteracting != true
+            && controlsPanel?.isVisible != true && cropPanel == nil
+            && (state == .live || snapshot.canResume || state == .frozen(.sourceClosed))
+    }
+
+    private func updateHoverToolbarVisibility(hovering: Bool) {
+        hoverToolbarHideTask?.cancel()
+        hoverToolbarHideTask = nil
+        if hovering && canShowHoverToolbar {
+            captureView?.setHoverToolbarVisible(true)
+            return
+        }
+        guard captureView?.isHoverToolbarVisible == true else { return }
+        if !hovering && canShowHoverToolbar {
+            // Give the pointer time to travel from the picture onto the toolbar
+            // itself before fading it out.
+            hoverToolbarHideTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(600))
+                guard !Task.isCancelled, let self else { return }
+                if !self.canShowHoverToolbar || self.captureView?.isReferenceHovered != true {
+                    self.captureView?.setHoverToolbarVisible(false)
+                }
+            }
+        } else {
+            captureView?.setHoverToolbarVisible(false)
+        }
+    }
+
+    private func dismissHoverToolbar() {
+        hoverToolbarHideTask?.cancel()
+        hoverToolbarHideTask = nil
+        captureView?.setHoverToolbarVisible(false)
     }
 
     private func resizeReference(widthFraction: CGFloat) {
@@ -1245,7 +1372,8 @@ final class PinSession {
     }
 
     private var canOpenSourceApplication: Bool {
-        guard state != .stopping, state != .stopped, state != .frozen(.sourceClosed),
+        guard !isRegionPin,
+              state != .stopping, state != .stopped, state != .frozen(.sourceClosed),
               let app = NSRunningApplication(processIdentifier: descriptor.ownerPID), !app.isTerminated else { return false }
         return bundleIdentifier == nil || app.bundleIdentifier == bundleIdentifier
     }
@@ -1297,12 +1425,16 @@ final class PinSession {
         guard let currentCycle else { return }
 
         let latestScale = currentCycle.pointScale
+        // Resizing a region pin scales the picture; the source rectangle and
+        // its pixel dimensions stay fixed regardless of the panel size.
+        let regionRect = regionTarget?.region.rect
         let configuration = Self.makeConfiguration(
-            pointSize: pointSize,
+            pointSize: regionRect?.size ?? pointSize,
             pointScale: latestScale,
             captureQuality: captureQuality,
             captureRegion: options.captureRegion,
-            frameRate: effectiveFrameRate
+            frameRate: effectiveFrameRate,
+            displaySourceRect: regionRect
         )
         let generation = currentCycle.generation
         let streamID = currentCycle.streamID
@@ -1381,10 +1513,14 @@ final class PinSession {
         pointScale: CGFloat,
         captureQuality: CaptureQuality = .default,
         captureRegion: NormalizedCaptureRegion? = nil,
-        frameRate: PinFrameRate = .thirty
+        frameRate: PinFrameRate = .thirty,
+        displaySourceRect: CGRect? = nil
     ) -> SCStreamConfiguration {
         let configuration = SCStreamConfiguration()
-        let sourceRect = CaptureReferenceGeometry.sourceRect(pointSize: pointSize, region: captureRegion)
+        // Display capture addresses the display's own top-left point space;
+        // window capture derives its rect from the normalized window crop.
+        let sourceRect = displaySourceRect
+            ?? CaptureReferenceGeometry.sourceRect(pointSize: pointSize, region: captureRegion)
         let sizingSize = CaptureReferenceGeometry.pixelStablePointSize(sourceRect.size, pointScale: pointScale)
         let dimensions = LiveCaptureSizing.fittedDimensions(
             pointWidth: Double(sizingSize.width),
@@ -1394,7 +1530,9 @@ final class PinSession {
         ) ?? PixelDimensions(width: 2, height: 2)
         configuration.width = dimensions.width
         configuration.height = dimensions.height
-        if CaptureReferenceGeometry.sanitized(captureRegion) != nil { configuration.sourceRect = sourceRect }
+        if displaySourceRect != nil || CaptureReferenceGeometry.sanitized(captureRegion) != nil {
+            configuration.sourceRect = sourceRect
+        }
         if captureQuality == .native { configuration.captureResolution = .best }
         // Fill the canvas while a cross-display resize is being applied.
         configuration.scalesToFit = true
@@ -1458,6 +1596,9 @@ final class PinSession {
 
     private func notifyChange() {
         captureView?.canOpenSourceApplication = canOpenSourceApplication
+        if captureView?.isHoverToolbarVisible == true, !canShowHoverToolbar {
+            captureView?.setHoverToolbarVisible(false)
+        }
         updateIdleIndicator()
         onChange?()
     }

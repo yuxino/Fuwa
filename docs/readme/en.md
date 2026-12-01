@@ -32,7 +32,9 @@
 
 ## Features
 
-- **Follow or place independently**: By default, the picture moves and resizes with the original window. Switch to Reference Window to move and resize it yourself.
+- **Follow or place independently**: By default, the picture moves and resizes with the original window. Switch to Reference Window to move and resize it yourself. New references stagger automatically instead of stacking exactly on top of each other.
+- **Pin a screen region**: Press `⇧⌘R`, drag a rectangle on any display, and pin that part of the screen as a live reference. Return confirms, Escape cancels.
+- **Hover toolbar**: Point at a reference picture to reveal a capsule toolbar for playback, frame rate, opacity, corner radius, Spaces and always-on-top.
 - **Crop and click through**: Show only a selected area. Clicks pass through the pinned picture, so you can keep using the app underneath.
 - **Hide temporarily**: Press `⌥⇧⌘P` to hide or show all pictures without unpinning them.
 
@@ -42,7 +44,7 @@
 2. Open Fuwa and allow Screen Recording when prompted. Window images are processed on your Mac and never uploaded.
 3. Bring the window you want to pin to the front and press `⌥⌘P`. To unpin it, point at the pinned picture and press the shortcut again.
 
-You can also pick a window from Fuwa’s menu bar icon.
+To pin part of the screen instead of a whole window, press `⇧⌘R`, drag a rectangle, then press Return. You can also pick a window from Fuwa’s menu bar icon.
 
 Pull requests and AI-assisted contributions are welcome. See the [contribution guide](../../.github/CONTRIBUTING.md).
 

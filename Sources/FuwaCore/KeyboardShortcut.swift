@@ -51,6 +51,11 @@ public struct KeyboardShortcut: Codable, Equatable, Hashable, Sendable {
         keyCode: 35, keyLabel: "P", modifiers: [.option, .shift, .command]
     )
 
+    /// `kVK_ANSI_R` is 15.
+    public static let defaultRegionCapture = Self(
+        keyCode: 15, keyLabel: "R", modifiers: [.shift, .command]
+    )
+
     public func hasSameKeyCombination(as other: Self) -> Bool {
         keyCode == other.keyCode && modifiers == other.modifiers
     }

@@ -125,7 +125,19 @@ struct WindowPickerView: View {
                         }
                     }
                 }
-                Button(copy.text(.refreshWindows), action: refresh)
+                HStack {
+                    Button {
+                        stopPickerWork()
+                        dismiss()
+                        model.beginRegionCapture()
+                    } label: {
+                        Label(copy.text(.selectRegion), systemImage: "rectangle.dashed")
+                    }
+                    .disabled(model.isPinningFrontWindow || model.isClearingAll || model.isCapturingRegion)
+                    .help(copy.text(.regionShortcutNote))
+                    Spacer()
+                    Button(copy.text(.refreshWindows), action: refresh)
+                }
             }
         }
         .padding(24)

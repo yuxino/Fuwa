@@ -26,6 +26,8 @@ enum TargetResolutionError: Error, Equatable, Sendable {
     case shareableContentUnavailable(message: String)
     case intentDisappeared(windowID: CGWindowID)
     case intentNotShareable(windowID: CGWindowID)
+    case regionDisplayUnavailable(displayID: CGDirectDisplayID)
+    case regionSelectionInvalid
 }
 
 extension TargetResolutionError: LocalizedError {
@@ -43,6 +45,10 @@ extension TargetResolutionError: LocalizedError {
             "The front window closed before Fuwa could start capturing it."
         case .intentNotShareable:
             "The front window is visible but macOS does not allow it to be captured."
+        case .regionDisplayUnavailable:
+            "The selected display is no longer available."
+        case .regionSelectionInvalid:
+            "The selected region is too small to capture."
         }
     }
 }
@@ -129,6 +135,81 @@ final class TargetResolver {
     ) async throws -> ResolvedTarget {
         let intent = try snapshotExactWindow(matching: previousDescriptor)
         return try await resolve(intent)
+    }
+
+    /// Confirms a drag selection against the live display topology and builds a
+    /// display filter that excludes every Fuwa-owned window, so a region pin can
+    /// never capture the overlay, another pin, or the management window.
+    func resolveRegion(_ selection: RegionSelection) async throws -> RegionTarget {
+        guard let sourceRect = RegionCaptureGeometry.sourceRect(
+            selection: selection.appKitRect,
+            displayAppKitBounds: selection.displayAppKitBounds
+        ) else {
+            throw TargetResolutionError.regionSelectionInvalid
+        }
+        let region = DisplayCaptureRegion(displayID: selection.displayID, rect: sourceRect)
+        return try await resolveRegion(region)
+    }
+
+    /// Refreshes an existing region pin after freeze/resume or display changes.
+    /// The captured rectangle is preserved exactly; only the display binding,
+    /// exclusion list, and global placement are re-derived.
+    func refreshRegion(_ previous: RegionTarget) async throws -> RegionTarget {
+        try await resolveRegion(previous.region)
+    }
+
+    private func resolveRegion(_ region: DisplayCaptureRegion) async throws -> RegionTarget {
+        guard CGPreflightScreenCaptureAccess() else {
+            throw TargetResolutionError.screenRecordingPermissionDenied
+        }
+        let inventory = try captureInventory()
+        let displayQuartzBounds = CGDisplayBounds(region.displayID)
+        guard WindowInventory.isDisplayActive(region.displayID),
+              inventory.coordinateSpace.activeDisplayBounds.contains(displayQuartzBounds) else {
+            throw TargetResolutionError.regionDisplayUnavailable(displayID: region.displayID)
+        }
+
+        let content: SCShareableContent
+        do {
+            content = try await SCShareableContent.excludingDesktopWindows(
+                false,
+                onScreenWindowsOnly: false
+            )
+        } catch {
+            if !CGPreflightScreenCaptureAccess() {
+                throw TargetResolutionError.screenRecordingPermissionDenied
+            }
+            throw TargetResolutionError.shareableContentUnavailable(
+                message: error.localizedDescription
+            )
+        }
+        guard let display = content.displays.first(where: { $0.displayID == region.displayID }) else {
+            throw TargetResolutionError.regionDisplayUnavailable(displayID: region.displayID)
+        }
+
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        let excludedWindows = content.windows.filter {
+            $0.owningApplication?.processID == ownPID
+        }
+        let quartzBounds = RegionCaptureGeometry.quartzBounds(
+            region: region,
+            displayQuartzBounds: displayQuartzBounds
+        )
+        let displayNumber = (inventory.coordinateSpace.activeDisplayBounds
+            .firstIndex(of: displayQuartzBounds) ?? 0) + 1
+        return RegionTarget(
+            display: display,
+            region: region,
+            descriptor: WindowDescriptor(
+                id: 0,
+                ownerPID: ownPID,
+                bounds: quartzBounds
+            ),
+            coordinateSpace: inventory.coordinateSpace,
+            appKitFrame: inventory.coordinateSpace.appKitFrame(fromQuartzFrame: quartzBounds),
+            excludedWindows: excludedWindows,
+            displayNumber: displayNumber
+        )
     }
 
     func resolve(_ intent: TargetIntentSnapshot) async throws -> ResolvedTarget {

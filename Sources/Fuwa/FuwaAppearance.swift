@@ -10,6 +10,7 @@ enum FuwaAppearance {
     static let success = Color(red: 0.15, green: 0.42, blue: 0.24)
     static let warning = Color(red: 0.64, green: 0.37, blue: 0.10)
     static let error = Color(red: 0.73, green: 0.19, blue: 0.17)
+    static let lavender = Color(red: 0.58, green: 0.44, blue: 0.86)
 }
 
 enum FuwaTypography {

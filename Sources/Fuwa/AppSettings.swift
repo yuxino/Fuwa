@@ -9,6 +9,7 @@ final class AppSettingsStore {
         static let keepInDock = "keepInDock"
         static let shortcut = "shortcut"
         static let visibilityShortcut = "visibilityShortcut"
+        static let regionCaptureShortcut = "regionCaptureShortcut"
         static let holdToHideEnabled = "holdToHideEnabled"
         static let applicationFrameRates = "applicationFrameRates"
         static let didRequestScreenRecording = "didRequestScreenRecording"
@@ -79,6 +80,19 @@ final class AppSettingsStore {
         set {
             guard newValue.validationError == nil, let data = try? encoder.encode(newValue) else { return }
             defaults.set(data, forKey: Key.visibilityShortcut)
+        }
+    }
+
+    var regionCaptureShortcut: KeyboardShortcut {
+        get {
+            guard let data = defaults.data(forKey: Key.regionCaptureShortcut),
+                  let shortcut = try? decoder.decode(KeyboardShortcut.self, from: data),
+                  shortcut.validationError == nil else { return .defaultRegionCapture }
+            return shortcut
+        }
+        set {
+            guard newValue.validationError == nil, let data = try? encoder.encode(newValue) else { return }
+            defaults.set(data, forKey: Key.regionCaptureShortcut)
         }
     }
 

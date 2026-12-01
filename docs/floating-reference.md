@@ -1,6 +1,6 @@
 # Floating references / 参考窗口
 
-Reference workflows in Fuwa 1.3.0 / Fuwa 1.3.0 参考窗使用说明。
+Reference workflows in Fuwa 1.4.0 / Fuwa 1.4.0 参考窗使用说明。
 
 ## English
 
@@ -23,6 +23,12 @@ playback and group navigation remain visible when the options need scrolling.
   After changing the area or restoring a hidden picture, wait for fresh pixels
   before pausing or selecting another area. Pausing, hiding or changing its
   picture settings cancels any open area selector.
+- **Select Region** pins part of a display instead of a window. Press `⇧⌘R`
+  (changeable in Settings) to dim every display, then drag a rectangle on any
+  of them. Releasing the mouse keeps the marquee; Return pins the region as a
+  live reference, Escape or a click without dragging cancels. The region keeps
+  following its display rather than a window, and marks its source unavailable
+  if that display disappears. Region references cannot use Choose Area.
 - **Hide All Pictures** temporarily conceals references. **Show All Pictures**
   restores them, preserving manual pause choices. The default shortcut is
   `⌥⇧⌘P`; change it separately from the pin shortcut in Settings. Unpin All
@@ -49,6 +55,13 @@ reference itself to full opacity until the pointer leaves. The preview follows t
 live or paused picture, stays fully opaque, and does not accept clicks or typing.
 It uses the existing capture stream and is cleared with the reference at privacy boundaries.
 
+Pointing at a reference also reveals a compact capsule toolbar above the
+picture: playback, frame rate, opacity (20–100%), corner radius (0–24 pt),
+Spaces scope, always-on-top, unpin and the full controls. It remains while the
+pointer rests on the toolbar and fades shortly after the pointer leaves both
+the picture and the toolbar. Dragging, resizing, opening the controls or the
+area selector hides it immediately.
+
 Right-click the reference to choose a small, medium or large size. You can
 still drag its corner for an exact size. **Open Source App**, or a double-click
 on the picture, brings its application forward. When that app has several
@@ -59,6 +72,8 @@ permission or forward input to a captured window.
 the chosen corner of their current display. Fuwa preserves their order and
 proportions, using extra columns or smaller pictures when needed. It does not
 move the original windows, reveal hidden pictures, or change pause state.
+New references also stagger automatically when created, so they do not stack
+exactly on top of existing ones.
 
 The window picker includes small, memory-only thumbnails. Closing it, refreshing
 the list or crossing a privacy boundary clears those pictures. **Getting Started**
@@ -92,6 +107,10 @@ content; pin it again after those privacy boundaries.
   “显示完整窗口”恢复完整画面。区域相对原窗口定位。
   切换区域或恢复隐藏的画面后，需要等新画面到达，才能暂停或继续框选。
   暂停、隐藏或改变画面设置会取消已打开的区域选择。
+- **固定屏幕区域**：按 `⇧⌘R`（可在设置中修改）让所有显示器变暗，在任意一块
+  屏幕上拖出矩形。松开鼠标后选框保留；回车把该区域固定为实时参考窗，
+  Esc 或不拖动的单击取消。区域跟随所在显示器而不是某个窗口；显示器消失时
+  参考窗标记来源不可用。区域参考窗不能再使用「选择区域」裁剪。
 - **隐藏全部画面**暂时收起参考内容，**显示全部画面**恢复，并保留手动暂停
   的选择。默认快捷键是 `⌥⇧⌘P`，可在设置中独立修改。全部取消固定会移除
   参考内容；新增固定窗口会显示这一组画面。
@@ -112,13 +131,18 @@ content; pin it again after those privacy boundaries.
 预览跟随画面的播放或暂停状态，始终完全不透明，不接受点击或输入。
 它复用当前捕获流，并在隐私边界到来时与参考窗一起清除。
 
+鼠标移到参考窗上时，画面上方还会出现紧凑的胶囊工具栏：播放／暂停、帧率、
+不透明度（20–100%）、圆角（0–24 pt）、空间范围、始终置顶、取消固定和完整
+控件。指针停留在工具栏上时保持显示，离开画面和工具栏后稍候淡出；拖动、
+调整大小、打开控件或区域选择时立即隐藏。
+
 右键点击参考窗可选择小、中、大尺寸，仍可拖动右下角精确调整。
 选择**打开来源应用**或双击画面，会将来源应用切到前台。应用有多个窗口时，
 由应用决定显示哪个窗口；Fuwa 不请求辅助功能权限，也不向捕获窗口转发输入。
 
 列表工具栏和菜单栏中的**整理参考窗**，可将参考窗排到各自屏幕的指定角落。
 保持原有顺序和比例，空间不足时换列或缩小画面，不移动来源窗口，也不改变
-隐藏和暂停状态。
+隐藏和暂停状态。新建参考窗时也会自动错开摆放，避免与已有参考窗完全重叠。
 
 选窗列表提供仅保存在内存中的缩略图；关闭列表、刷新或发生隐私边界时清除。
 侧栏的**使用指南**说明首次授权和选窗流程，新用户可以跳过、之后再查看；

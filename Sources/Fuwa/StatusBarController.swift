@@ -101,6 +101,12 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let choose = item(.chooseWindow, #selector(chooseWindow), enabled: !model.isPinningFrontWindow && !model.isClearingAll)
         choose.title += "…"
         menu.addItem(choose)
+        let region = item(.selectRegion, #selector(selectRegion),
+                          enabled: !model.isPinningFrontWindow && !model.isClearingAll && !model.isCapturingRegion)
+        region.title += "…"
+        if model.regionCaptureShortcutIsActive { region.title += "  \(model.regionCaptureShortcut.displayString)" }
+        region.toolTip = model.copy.text(.regionShortcutNote)
+        menu.addItem(region)
         if !model.pins.isEmpty {
             let visibility = item(model.arePinsHidden ? .showAllPins : .hideAllPins,
                                   #selector(togglePinsVisibility), enabled: !model.isClearingAll)
@@ -140,6 +146,10 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             }
             if pin.canResume { submenu.addItem(item(.resume, #selector(resume(_:)), enabled: available, id: pin.id)) }
             submenu.addItem(.separator())
+            let onTop = item(.alwaysOnTop, #selector(toggleAlwaysOnTop(_:)), enabled: available, id: pin.id)
+            onTop.state = pin.options.alwaysOnTop ? .on : .off
+            onTop.toolTip = model.copy.text(.alwaysOnTopHelp)
+            submenu.addItem(onTop)
             submenu.addItem(item(.unpin, #selector(unpin(_:)), enabled: available, id: pin.id))
             row.submenu = submenu
             menu.addItem(row)
@@ -182,6 +192,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     }
     @objc private func pinFrontWindow() { model.pinFrontWindow() }
     @objc private func chooseWindow() { model.chooseWindow() }
+    @objc private func selectRegion() { model.beginRegionCapture() }
     @objc private func openFuwa() { model.showPins(); model.openMainWindow() }
     @objc private func openSettings() { model.showSettings(); model.openMainWindow() }
     @objc private func openNotice() { model.openMainWindow() }
@@ -198,4 +209,11 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func pause(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.freeze(id) } }
     @objc private func resume(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.resume(id) } }
     @objc private func unpin(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.unpin(id) } }
+    @objc private func toggleAlwaysOnTop(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID,
+              let pin = model.pins.first(where: { $0.id == id }) else { return }
+        var options = pin.options
+        options.alwaysOnTop.toggle()
+        model.setPinOptions(options, for: id)
+    }
 }

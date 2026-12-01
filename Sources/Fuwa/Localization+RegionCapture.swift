@@ -1,0 +1,106 @@
+import Foundation
+
+extension FuwaCopy {
+    static func regionCaptureTranslations(_ language: FuwaLanguage) -> [FuwaString: String] {
+        switch language {
+        case .english: [
+            .selectRegion: "Select Region",
+            .regionShortcut: "Select-region shortcut",
+            .regionShortcutNote: "Press this shortcut to drag a rectangle on any display and pin it as a live reference.",
+            .regionOverlayInstructions: "Drag to select · Return to pin · Esc to cancel",
+            .regionPin: "Region",
+            .regionDisplayTitle: "Display {number}",
+            .cornerRadius: "Corner Radius",
+            .cornerRadiusHelp: "Round the corners of this reference picture.",
+            .alwaysOnTop: "Always on Top",
+            .alwaysOnTopHelp: "Keep this picture above other windows. Turn off to let it sit behind them.",
+            .errorRegionDisplayUnavailable: "That display is no longer available.",
+            .errorRegionSelectionInvalid: "The selected region is too small to capture."
+        ]
+        case .simplifiedChinese: [
+            .selectRegion: "选择区域",
+            .regionShortcut: "选择区域快捷键",
+            .regionShortcutNote: "按下此快捷键，在任意显示器上拖出矩形区域，并固定为实时参考窗。",
+            .regionOverlayInstructions: "拖动选择 · 回车固定 · Esc 取消",
+            .regionPin: "区域",
+            .regionDisplayTitle: "显示器 {number}",
+            .cornerRadius: "圆角",
+            .cornerRadiusHelp: "为这幅参考画面设置圆角。",
+            .alwaysOnTop: "始终置顶",
+            .alwaysOnTopHelp: "让画面保持在其他窗口之上。关闭后画面可以被其他窗口遮挡。",
+            .errorRegionDisplayUnavailable: "该显示器已不可用。",
+            .errorRegionSelectionInvalid: "所选区域太小，无法捕获。"
+        ]
+        case .traditionalChinese: [
+            .selectRegion: "選擇區域",
+            .regionShortcut: "選擇區域快捷鍵",
+            .regionShortcutNote: "按下此快捷鍵，在任一顯示器上拖曳出矩形區域，並釘選為即時參考視窗。",
+            .regionOverlayInstructions: "拖曳選擇 · Return 釘選 · Esc 取消",
+            .regionPin: "區域",
+            .regionDisplayTitle: "顯示器 {number}",
+            .cornerRadius: "圓角",
+            .cornerRadiusHelp: "為這幅參考畫面設定圓角。",
+            .alwaysOnTop: "永遠置頂",
+            .alwaysOnTopHelp: "讓畫面保持在其他視窗之上。關閉後畫面可以被其他視窗遮住。",
+            .errorRegionDisplayUnavailable: "該顯示器已無法使用。",
+            .errorRegionSelectionInvalid: "所選區域太小，無法擷取。"
+        ]
+        case .japanese: [
+            .selectRegion: "領域を選択",
+            .regionShortcut: "領域選択のショートカット",
+            .regionShortcutNote: "このショートカットを押すと、任意のディスプレイ上で矩形をドラッグして、ライブ参考ウィンドウとして固定できます。",
+            .regionOverlayInstructions: "ドラッグで選択 · Return で固定 · Esc でキャンセル",
+            .regionPin: "領域",
+            .regionDisplayTitle: "ディスプレイ {number}",
+            .cornerRadius: "角の丸み",
+            .cornerRadiusHelp: "この参考映像の角を丸くします。",
+            .alwaysOnTop: "常に最前面",
+            .alwaysOnTopHelp: "この映像をほかのウィンドウより前面に保ちます。オフにすると背面に回せます。",
+            .errorRegionDisplayUnavailable: "そのディスプレイは使用できなくなりました。",
+            .errorRegionSelectionInvalid: "選択した領域が小さすぎてキャプチャできません。"
+        ]
+        case .korean: [
+            .selectRegion: "영역 선택",
+            .regionShortcut: "영역 선택 단축키",
+            .regionShortcutNote: "이 단축키를 누르면 아무 디스플레이에서나 사각형을 드래그해 실시간 참고 창으로 고정할 수 있습니다.",
+            .regionOverlayInstructions: "드래그로 선택 · Return으로 고정 · Esc로 취소",
+            .regionPin: "영역",
+            .regionDisplayTitle: "디스플레이 {number}",
+            .cornerRadius: "모서리 둥글기",
+            .cornerRadiusHelp: "이 참고 화면의 모서리를 둥글게 만듭니다.",
+            .alwaysOnTop: "항상 위에",
+            .alwaysOnTopHelp: "이 화면을 다른 창 위에 유지합니다. 끄면 다른 창 뒤로 보낼 수 있습니다.",
+            .errorRegionDisplayUnavailable: "해당 디스플레이를 더 이상 사용할 수 없습니다.",
+            .errorRegionSelectionInvalid: "선택한 영역이 너무 작아 캡처할 수 없습니다."
+        ]
+        case .french: [
+            .selectRegion: "Sélectionner une région",
+            .regionShortcut: "Raccourci de sélection de région",
+            .regionShortcutNote: "Appuyez sur ce raccourci pour tracer un rectangle sur n’importe quel écran et l’épingler comme référence en direct.",
+            .regionOverlayInstructions: "Glisser pour sélectionner · Retour pour épingler · Échap pour annuler",
+            .regionPin: "Région",
+            .regionDisplayTitle: "Écran {number}",
+            .cornerRadius: "Rayon des coins",
+            .cornerRadiusHelp: "Arrondit les coins de cette image de référence.",
+            .alwaysOnTop: "Toujours au premier plan",
+            .alwaysOnTopHelp: "Garde cette image au-dessus des autres fenêtres. Désactivez pour la laisser passer derrière.",
+            .errorRegionDisplayUnavailable: "Cet écran n’est plus disponible.",
+            .errorRegionSelectionInvalid: "La région sélectionnée est trop petite pour être capturée."
+        ]
+        case .german: [
+            .selectRegion: "Bereich auswählen",
+            .regionShortcut: "Kurzbefehl für Bereichsauswahl",
+            .regionShortcutNote: "Drücken Sie diesen Kurzbefehl, um auf einem beliebigen Display ein Rechteck zu ziehen und als Live-Referenz anzuheften.",
+            .regionOverlayInstructions: "Ziehen zum Auswählen · Return zum Anheften · Esc zum Abbrechen",
+            .regionPin: "Bereich",
+            .regionDisplayTitle: "Display {number}",
+            .cornerRadius: "Eckenradius",
+            .cornerRadiusHelp: "Rundet die Ecken dieses Referenzbilds ab.",
+            .alwaysOnTop: "Immer im Vordergrund",
+            .alwaysOnTopHelp: "Hält dieses Bild über anderen Fenstern. Schalten Sie es aus, damit andere Fenster es verdecken können.",
+            .errorRegionDisplayUnavailable: "Dieses Display ist nicht mehr verfügbar.",
+            .errorRegionSelectionInvalid: "Der ausgewählte Bereich ist zu klein für die Aufnahme."
+        ]
+        }
+    }
+}

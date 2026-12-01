@@ -18,6 +18,7 @@ enum FuwaPermissionState: Equatable {
 enum ShortcutRecordingPurpose: Hashable {
     case pin
     case visibility
+    case regionCapture
 }
 
 struct FuwaNotice: Identifiable, Equatable {
@@ -57,6 +58,9 @@ struct FuwaAppActions {
         -> KeyboardShortcutRegistrationOutcome = { _ in .failed }
     var updateVisibilityShortcut: @MainActor (KeyboardShortcut) async throws
         -> KeyboardShortcutRegistrationOutcome = { _ in .failed }
+    var updateRegionCaptureShortcut: @MainActor (KeyboardShortcut) async throws
+        -> KeyboardShortcutRegistrationOutcome = { _ in .failed }
+    var beginRegionCapture: @MainActor () -> Void = {}
     var updateLaunchAtLogin: @MainActor (Bool) async throws
         -> FuwaLaunchAtLoginState = { _ in .disabled }
     var openScreenRecordingSettings: @MainActor () -> Void = {}
@@ -101,11 +105,19 @@ final class AppModel: ObservableObject {
     @Published private(set) var visibilityShortcutIsActive: Bool {
         didSet { onStatusPresentationChanged?() }
     }
+    @Published private(set) var regionCaptureShortcut: KeyboardShortcut {
+        didSet { onStatusPresentationChanged?() }
+    }
+    @Published private(set) var regionCaptureShortcutIsActive: Bool {
+        didSet { onStatusPresentationChanged?() }
+    }
     @Published private(set) var arePinsHidden = false {
         didSet { onStatusPresentationChanged?() }
     }
     @Published private(set) var isTogglingVisibility = false
     @Published private(set) var isUpdatingVisibilityShortcut = false
+    @Published private(set) var isUpdatingRegionShortcut = false
+    @Published private(set) var isCapturingRegion = false
     @Published private(set) var launchAtLoginState: FuwaLaunchAtLoginState
     @Published private(set) var screenRecordingPermission: FuwaPermissionState {
         didSet { onStatusPresentationChanged?() }
@@ -139,6 +151,8 @@ final class AppModel: ObservableObject {
         shortcutIsActive: Bool = true,
         visibilityShortcut: KeyboardShortcut = .defaultVisibility,
         visibilityShortcutIsActive: Bool = true,
+        regionCaptureShortcut: KeyboardShortcut = .defaultRegionCapture,
+        regionCaptureShortcutIsActive: Bool = true,
         launchAtLoginState: FuwaLaunchAtLoginState = .disabled,
         screenRecordingPermission: FuwaPermissionState = .unknown,
         actions: FuwaAppActions = FuwaAppActions()
@@ -152,6 +166,8 @@ final class AppModel: ObservableObject {
         self.shortcutIsActive = shortcutIsActive
         self.visibilityShortcut = visibilityShortcut
         self.visibilityShortcutIsActive = visibilityShortcutIsActive
+        self.regionCaptureShortcut = regionCaptureShortcut
+        self.regionCaptureShortcutIsActive = regionCaptureShortcutIsActive
         self.launchAtLoginState = launchAtLoginState
         self.screenRecordingPermission = screenRecordingPermission
         softwareUpdate = .idle(currentVersion: version)
@@ -255,9 +271,10 @@ final class AppModel: ObservableObject {
         if !isRecording { processPendingShortcutUpdates() }
     }
 
-    func updateShortcutRegistrationStates(pin: Bool, visibility: Bool) {
+    func updateShortcutRegistrationStates(pin: Bool, visibility: Bool, region: Bool) {
         shortcutIsActive = pin
         visibilityShortcutIsActive = visibility
+        regionCaptureShortcutIsActive = region
     }
 
     private func deferShortcutUpdateUntilRecordingEnds(
@@ -277,6 +294,7 @@ final class AppModel: ObservableObject {
             switch update.purpose {
             case .pin: proposeShortcut(update.shortcut)
             case .visibility: updateVisibilityShortcut(update.shortcut)
+            case .regionCapture: updateRegionCaptureShortcut(update.shortcut)
             }
         }
     }
@@ -568,6 +586,51 @@ final class AppModel: ObservableObject {
                 }
             } catch {
                 visibilityShortcut = update.rolledBackValue
+                presentError(error)
+            }
+        }
+    }
+
+    func beginRegionCapture() {
+        guard !isCapturingRegion, !isPinningFrontWindow, !isClearingAll else { return }
+        notice = nil
+        actions.beginRegionCapture()
+    }
+
+    func setRegionCaptureOverlayActive(_ active: Bool) {
+        isCapturingRegion = active
+    }
+
+    func updateRegionCaptureShortcut(_ proposed: KeyboardShortcut) {
+        guard !deferShortcutUpdateUntilRecordingEnds(proposed, for: .regionCapture) else { return }
+        guard !isUpdatingRegionShortcut else { return }
+        let update: KeyboardShortcutUpdate
+        do {
+            update = try KeyboardShortcutUpdate(previous: regionCaptureShortcut, proposed: proposed)
+        } catch {
+            notice = FuwaNotice(kind: .error, message: copy.text(.invalidShortcut))
+            return
+        }
+        isUpdatingRegionShortcut = true
+        notice = nil
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { isUpdatingRegionShortcut = false }
+            do {
+                let outcome = try await actions.updateRegionCaptureShortcut(proposed)
+                regionCaptureShortcut = update.resolvedValue(after: outcome)
+                switch outcome {
+                case .registered: regionCaptureShortcutIsActive = true
+                case .conflict:
+                    notice = FuwaNotice(kind: .error, message: copy.text(.shortcutConflict))
+                case .failed:
+                    notice = FuwaNotice(kind: .error, message: copy.text(.shortcutFailed))
+                case .inactive:
+                    regionCaptureShortcutIsActive = false
+                    notice = FuwaNotice(kind: .error, message: copy.text(.shortcutInactive))
+                }
+            } catch {
+                regionCaptureShortcut = update.rolledBackValue
                 presentError(error)
             }
         }

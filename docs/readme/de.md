@@ -32,7 +32,9 @@
 
 ## Funktionen
 
-- **Folgen oder frei platzieren**: Standardmäßig bewegt sich das Bild mit dem Originalfenster und ändert mit ihm seine Größe. Wechsle zum Referenzfenster, um es selbst zu verschieben und in der Größe zu ändern.
+- **Folgen oder frei platzieren**: Standardmäßig bewegt sich das Bild mit dem Originalfenster und ändert mit ihm seine Größe. Wechsle zum Referenzfenster, um es selbst zu verschieben und in der Größe zu ändern. Neue Referenzen werden automatisch versetzt angeordnet, statt sich exakt zu überlagern.
+- **Bildschirmbereich anheften**: Drücke `⇧⌘R`, ziehe auf einem beliebigen Display ein Rechteck und hefte diesen Bildschirmbereich als Live-Referenz an. Return bestätigt, Escape bricht ab.
+- **Hover-Werkzeugleiste**: Zeige auf ein Referenzbild, um eine kapselförmige Leiste einzublenden: Wiedergabe/Pause, Bildrate, Deckkraft, Eckenradius, Spaces und immer im Vordergrund.
 - **Zuschneiden und durchklicken**: Zeige nur einen ausgewählten Ausschnitt. Klicks gehen durch das angeheftete Bild hindurch, sodass du die App darunter weiter bedienen kannst.
 - **Vorübergehend ausblenden**: Drücke `⌥⇧⌘P`, um alle Bilder aus- oder wieder einzublenden, ohne sie zu lösen.
 
@@ -42,7 +44,7 @@
 2. Öffne Fuwa und erlaube die Bildschirmaufnahme, wenn du dazu aufgefordert wirst. Die Fensterbilder werden auf deinem Mac verarbeitet und nicht hochgeladen.
 3. Hole das gewünschte Fenster in den Vordergrund und drücke `⌥⌘P`. Zum Lösen bewegst du den Zeiger über das angeheftete Bild und drückst die Tastenkombination erneut.
 
-Du kannst das Fenster auch über das Fuwa-Symbol in der Menüleiste auswählen.
+Um einen Teil des Bildschirms statt eines ganzen Fensters anzuheften, drücke `⇧⌘R`, ziehe ein Rechteck und drücke Return. Du kannst das Fenster auch über das Fuwa-Symbol in der Menüleiste auswählen.
 
 Pull Requests und KI-gestützte Beiträge sind willkommen. Weitere Informationen stehen im [Leitfaden für Beiträge](../../.github/CONTRIBUTING.md).
 
