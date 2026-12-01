@@ -14,7 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Region references open exactly over the selected rectangle and keep capturing it when dragged elsewhere; window references keep the automatic stagger.
 - Hover toolbar on every reference: playback, frame rate (1/5/15/30/60), opacity (20–100%), corner radius (0–24 pt), Spaces scope, always-on-top, unpin and the full controls; it fades after the pointer leaves and hides while dragging or resizing.
 - Per-reference always-on-top and corner radius, in the toolbar and in the controls panel.
-- New mascot and app icon from the mimi/kiri pastel family: white short bob, cloud clip, cream star and periwinkle bow; true-alpha white squircle master with all ten standard/Retina ICNS representations.
+- Redesigned mascot and app icon: bust-up silver-lavender bob with shaded depth, saturated periwinkle bow and a double-ring badge that stays legible at Dock size; true-alpha white squircle master with all ten standard/Retina ICNS representations.
+- Reference pictures resize by dragging their lower-right corner (aspect kept) and by a new Scale slider (40–200%) in the controls panel; right-click size presets remain.
 - Seven languages updated for every new string.
 - Requires macOS 14 or later; universal binary. Update from Settings or install the DMG. The package retains the project's stable local signature and is not Apple Developer ID signed or notarized. Capture, region selection, hover toolbar and reference controls were exercised natively on Apple Silicon; Intel hardware, physical multi-display setups and a complete updater installation were not fully revalidated.
 
@@ -24,7 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - 区域参考窗默认贴合所选矩形，拖走后仍截取原区域；窗口参考保留自动错开摆放。
 - 每个参考窗的悬停工具栏：播放／暂停、帧率（1/5/15/30/60）、不透明度（20–100%）、圆角（0–24 pt）、空间范围、始终置顶、取消固定与完整控件；指针离开后淡出，拖动或调整大小时隐藏。
 - 工具栏与控件面板同步的每参考窗始终置顶与圆角设置。
-- 与 mimi/kiri 同体系的新吉祥物与应用图标：白色短发、云朵发夹、奶油星星与 periwinkle 蝴蝶结；真透明白色圆角方形母版与全部 10 个标准/Retina ICNS 表示。
+- 重新设计的吉祥物与应用图标：半身银紫短发、带阴影层次、饱和 periwinkle 蝴蝶结与双环徽章，Dock 尺寸下依然清晰；真透明白色圆角方形母版与全部 10 个标准/Retina ICNS 表示。
+- 参考画面可拖动右下角手柄等比调整大小，控件面板新增缩放滑杆（40–200%）；右键尺寸预设保留。
 - 全部新增文案覆盖七种语言。
 - 需要 macOS 14 或更新版本；通用二进制。可在设置中更新或安装 DMG。安装包沿用项目稳定本地签名，未使用 Apple Developer ID 签名或 Apple 公证。已在 Apple Silicon 实机检查捕获、区域选择、悬停工具栏与参考窗控件；Intel 实机、实体多屏与完整更新安装流程未全部重新验证。
 
