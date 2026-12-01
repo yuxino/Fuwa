@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-02
+
+### English
+
+- Select Region (⇧⌘R, recordable in Settings): dim every display, drag a rectangle on any of them and pin it as a live reference. Release keeps the marquee, Return pins, Escape or a click without dragging cancels; a region whose display disappears marks its source unavailable.
+- Region references open exactly over the selected rectangle and keep capturing it when dragged elsewhere; window references keep the automatic stagger.
+- Hover toolbar on every reference: playback, frame rate (1/5/15/30/60), opacity (20–100%), corner radius (0–24 pt), Spaces scope, always-on-top, unpin and the full controls; it fades after the pointer leaves and hides while dragging or resizing.
+- Per-reference always-on-top and corner radius, in the toolbar and in the controls panel.
+- New mascot and app icon from the mimi/kiri pastel family: white short bob, cloud clip, cream star and periwinkle bow; true-alpha white squircle master with all ten standard/Retina ICNS representations.
+- Seven languages updated for every new string.
+- Requires macOS 14 or later; universal binary. Update from Settings or install the DMG. The package retains the project's stable local signature and is not Apple Developer ID signed or notarized. Capture, region selection, hover toolbar and reference controls were exercised natively on Apple Silicon; Intel hardware, physical multi-display setups and a complete updater installation were not fully revalidated.
+
+### 中文
+
+- 选择区域（⇧⌘R，可在设置中录制）：所有显示器变暗，在任意屏幕拖出矩形并固定为实时参考窗。松开保留选框，回车固定，Esc 或不拖动的单击取消；区域所在显示器消失时标记来源不可用。
+- 区域参考窗默认贴合所选矩形，拖走后仍截取原区域；窗口参考保留自动错开摆放。
+- 每个参考窗的悬停工具栏：播放／暂停、帧率（1/5/15/30/60）、不透明度（20–100%）、圆角（0–24 pt）、空间范围、始终置顶、取消固定与完整控件；指针离开后淡出，拖动或调整大小时隐藏。
+- 工具栏与控件面板同步的每参考窗始终置顶与圆角设置。
+- 与 mimi/kiri 同体系的新吉祥物与应用图标：白色短发、云朵发夹、奶油星星与 periwinkle 蝴蝶结；真透明白色圆角方形母版与全部 10 个标准/Retina ICNS 表示。
+- 全部新增文案覆盖七种语言。
+- 需要 macOS 14 或更新版本；通用二进制。可在设置中更新或安装 DMG。安装包沿用项目稳定本地签名，未使用 Apple Developer ID 签名或 Apple 公证。已在 Apple Silicon 实机检查捕获、区域选择、悬停工具栏与参考窗控件；Intel 实机、实体多屏与完整更新安装流程未全部重新验证。
+
 ## [1.3.0] - 2026-10-20
 
 ### English
