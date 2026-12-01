@@ -32,7 +32,7 @@
 
 ## Funktionen
 
-- **Folgen oder frei platzieren**: Standardmäßig bewegt sich das Bild mit dem Originalfenster und ändert mit ihm seine Größe. Wechsle zum Referenzfenster, um es selbst zu verschieben und in der Größe zu ändern. Neue Referenzen werden automatisch versetzt angeordnet, statt sich exakt zu überlagern.
+- **Folgen oder frei platzieren**: Standardmäßig bewegt sich das Bild mit dem Originalfenster und ändert mit ihm seine Größe. Wechsle zum Referenzfenster, um es selbst zu verschieben, es an der unteren rechten Ecke proportional zu skalieren oder im Steuerungsbereich mit dem Regler „Skalierung“ auf 40–200 % einzustellen. Neue Referenzen werden automatisch versetzt angeordnet, statt sich exakt zu überlagern.
 - **Bildschirmbereich anheften**: Drücke `⇧⌘R`, ziehe auf einem beliebigen Display ein Rechteck und hefte diesen Bildschirmbereich als Live-Referenz an. Return bestätigt, Escape bricht ab.
 - **Hover-Werkzeugleiste**: Zeige auf ein Referenzbild, um eine kapselförmige Leiste einzublenden: Wiedergabe/Pause, Bildrate, Deckkraft, Eckenradius, Spaces und immer im Vordergrund.
 - **Zuschneiden und durchklicken**: Zeige nur einen ausgewählten Ausschnitt. Klicks gehen durch das angeheftete Bild hindurch, sodass du die App darunter weiter bedienen kannst.

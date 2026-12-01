@@ -32,7 +32,7 @@
 
 ## Features
 
-- **Follow or place independently**: By default, the picture moves and resizes with the original window. Switch to Reference Window to move and resize it yourself. New references stagger automatically instead of stacking exactly on top of each other.
+- **Follow or place independently**: By default, the picture moves and resizes with the original window. Switch to Reference Window to move it yourself, drag its lower-right corner to resize it in proportion, or set 40–200% with the Scale slider in the controls panel. New references stagger automatically instead of stacking exactly on top of each other.
 - **Pin a screen region**: Press `⇧⌘R`, drag a rectangle on any display, and pin that part of the screen as a live reference. Return confirms, Escape cancels.
 - **Hover toolbar**: Point at a reference picture to reveal a capsule toolbar for playback, frame rate, opacity, corner radius, Spaces and always-on-top.
 - **Crop and click through**: Show only a selected area. Clicks pass through the pinned picture, so you can keep using the app underneath.

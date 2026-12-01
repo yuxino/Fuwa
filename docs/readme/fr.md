@@ -32,7 +32,7 @@
 
 ## Fonctionnalités
 
-- **Suivre la fenêtre ou placer l’image librement** : par défaut, l’image se déplace et se redimensionne avec la fenêtre d’origine. Passez en fenêtre de référence pour la déplacer et la redimensionner vous-même. Les nouvelles références se décalent automatiquement au lieu de se superposer exactement.
+- **Suivre la fenêtre ou placer l’image librement** : par défaut, l’image se déplace et se redimensionne avec la fenêtre d’origine. Passez en fenêtre de référence pour la déplacer vous-même, la redimensionner proportionnellement en faisant glisser son coin inférieur droit, ou régler 40–200 % avec le curseur Échelle du panneau de réglages. Les nouvelles références se décalent automatiquement au lieu de se superposer exactement.
 - **Épingler une zone de l’écran** : appuyez sur `⇧⌘R`, faites glisser un rectangle sur n’importe quel écran et épinglez cette partie de l’écran comme référence en direct. Return confirme, Escape annule.
 - **Barre d’outils au survol** : pointez une image de référence pour révéler une barre capsule : lecture/pause, fréquence d’images, opacité, rayon des coins, Spaces et toujours au premier plan.
 - **Recadrer et cliquer au travers** : affichez seulement une zone sélectionnée. Les clics traversent l’image épinglée pour que vous puissiez utiliser l’app en dessous.
