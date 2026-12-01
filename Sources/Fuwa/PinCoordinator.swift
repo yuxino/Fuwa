@@ -291,15 +291,9 @@ final class PinCoordinator {
             throw PinCoordinatorError.operationCancelled
         }
 
-        let screens = NSScreen.screens.map(\.visibleFrame)
-        var frame = target.appKitFrame
-        if let index = FloatingControlsLayout.screenIndex(source: frame, screens: screens) {
-            frame = ReferencePlacementGeometry.staggeredFrame(
-                frame,
-                existingFrames: sessionsByID.values.compactMap { $0.referenceArrangementFrame },
-                visibleFrame: screens[index]
-            )
-        }
+        // A region mirror opens exactly over the selected rectangle; staggering
+        // it would break the spatial link between picture and source region.
+        let frame = target.appKitFrame
         let session = PinSession(regionTarget: target, initialFrame: frame)
         if visibilityPolicy.revealAfterAddingPin(ifUnchangedSince: requestedVisibilityRevision) {
             onVisibilityChanged?(false)

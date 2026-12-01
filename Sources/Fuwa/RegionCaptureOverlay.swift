@@ -90,12 +90,14 @@ final class RegionCaptureOverlayPanel: NSPanel {
 
     init(screen: NSScreen, controller: RegionCaptureOverlayController, instructions: String) {
         overlayView = RegionCaptureOverlayView(frame: CGRect(origin: .zero, size: screen.frame.size))
+        // The `screen:` convenience initializer re-enters the inherited
+        // MainActor-isolated designated init from ObjC and traps under Swift 6
+        // dynamic isolation checks; contentRect is already in global coordinates.
         super.init(
             contentRect: screen.frame,
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
-            defer: false,
-            screen: screen
+            defer: false
         )
         overlayView.controller = controller
         overlayView.screenFrame = screen.frame

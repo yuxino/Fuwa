@@ -26,7 +26,9 @@ playback and group navigation remain visible when the options need scrolling.
 - **Select Region** pins part of a display instead of a window. Press `⇧⌘R`
   (changeable in Settings) to dim every display, then drag a rectangle on any
   of them. Releasing the mouse keeps the marquee; Return pins the region as a
-  live reference, Escape or a click without dragging cancels. The region keeps
+  live reference, Escape or a click without dragging cancels. The mirror opens
+  exactly over the selected rectangle; drag it elsewhere to rearrange without
+  changing the captured region. The region keeps
   following its display rather than a window, and marks its source unavailable
   if that display disappears. Region references cannot use Choose Area.
 - **Hide All Pictures** temporarily conceals references. **Show All Pictures**
@@ -109,7 +111,8 @@ content; pin it again after those privacy boundaries.
   暂停、隐藏或改变画面设置会取消已打开的区域选择。
 - **固定屏幕区域**：按 `⇧⌘R`（可在设置中修改）让所有显示器变暗，在任意一块
   屏幕上拖出矩形。松开鼠标后选框保留；回车把该区域固定为实时参考窗，
-  Esc 或不拖动的单击取消。区域跟随所在显示器而不是某个窗口；显示器消失时
+  Esc 或不拖动的单击取消。浮窗默认贴合所选矩形；拖动它只改变摆放位置，
+  不改变截取的区域。区域跟随所在显示器而不是某个窗口；显示器消失时
   参考窗标记来源不可用。区域参考窗不能再使用「选择区域」裁剪。
 - **隐藏全部画面**暂时收起参考内容，**显示全部画面**恢复，并保留手动暂停
   的选择。默认快捷键是 `⌥⇧⌘P`，可在设置中独立修改。全部取消固定会移除
