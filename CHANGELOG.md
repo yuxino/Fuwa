@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-02
+
+### English
+
+- Refined the macOS application icon within the `mimi / kiri / fuwa` circular badge family: sharper charcoal-ink linework, clearer contrast, an `F` star hairpin, a translucent floating window prop, and crisper `~ fuwa ~` lettering for better legibility in the Dock and Launchpad.
+- Regenerated and verified all ten standard and Retina ICNS representations from the 1024 × 1024 true-alpha white squircle master.
+- Requires macOS 14 or later; universal binary. Update from Settings or install the DMG. The package retains the project's stable local signature and is not Apple Developer ID signed or notarized. Native launch, icon verification and packaging checks were run on Apple Silicon; Intel hardware and a full updater installation were not revalidated.
+
+### 中文
+
+- 在 `mimi / kiri / fuwa` 同系列圆环角色徽章体系内精修 macOS 应用图标：提升炭黑线稿锐度与整体对比度，统一 `F` 星星发夹、半透明浮窗道具与更清晰的 `~ fuwa ~` 手写字样，在程序坞和启动台尺寸下更具辨识度。
+- 基于 1024 × 1024 真透明白色圆角方形母版重新生成并校验全部 10 组标准与 Retina ICNS 表示。
+- 需要 macOS 14 或更新版本；通用二进制。可在设置中更新或安装 DMG。安装包沿用项目稳定本地签名，未使用 Apple Developer ID 签名或 Apple 公证。已在 Apple Silicon 上完成图标校验、打包及本机验证；Intel 实机与完整更新安装流程未全部重新验证。
+
 ## [1.4.0] - 2026-12-02
 
 ### English
