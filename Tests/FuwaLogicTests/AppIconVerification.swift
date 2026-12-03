@@ -84,13 +84,28 @@ private func verifyAppIcon(
         "AppIcon.png corners must be genuinely transparent, not painted black or checkerboard"
     )
 
+    // macOS HIG icons place an ~828 px rounded square centered inside the 1024 px
+    // canvas so Dock and Finder sizing matches sibling apps (mimi, Kiri, and system apps).
+    let marginSamples = [
+        (0.04, 0.50),
+        (0.96, 0.50),
+        (0.50, 0.04),
+        (0.50, 0.96),
+    ]
+    for (xRatio, yRatio) in marginSamples {
+        try requireAppIcon(
+            master.sampledAlpha(xRatio: xRatio, yRatio: yRatio) <= 8,
+            "AppIcon.png must keep macOS outer transparent margin at (\(xRatio), \(yRatio))"
+        )
+    }
+
     // Launchpad composites a gray plate behind circular-only icons. The master
     // must fill the rounded square so that plate never shows through.
     let fillSamples = [
-        (0.15, 0.15),
-        (0.85, 0.15),
-        (0.15, 0.85),
-        (0.85, 0.85),
+        (0.22, 0.22),
+        (0.78, 0.22),
+        (0.22, 0.78),
+        (0.78, 0.78),
     ]
     for (xRatio, yRatio) in fillSamples {
         let x = Int((Double(master.width - 1) * xRatio).rounded())
@@ -110,10 +125,10 @@ private func verifyAppIcon(
     }
 
     let insidePortraitAlpha = [
-        master.sampledAlpha(xRatio: 0.20, yRatio: 0.20),
-        master.sampledAlpha(xRatio: 0.80, yRatio: 0.20),
-        master.sampledAlpha(xRatio: 0.20, yRatio: 0.80),
-        master.sampledAlpha(xRatio: 0.80, yRatio: 0.80),
+        master.sampledAlpha(xRatio: 0.25, yRatio: 0.25),
+        master.sampledAlpha(xRatio: 0.75, yRatio: 0.25),
+        master.sampledAlpha(xRatio: 0.25, yRatio: 0.75),
+        master.sampledAlpha(xRatio: 0.75, yRatio: 0.75),
     ]
     try requireAppIcon(
         insidePortraitAlpha.allSatisfy({ $0 >= 247 }),
@@ -123,11 +138,13 @@ private func verifyAppIcon(
     var edgeTranslucentPixels = 0
     let centerX = Double(master.width - 1) / 2
     let centerY = Double(master.height - 1) / 2
+    let plateHalfX = Double(master.width) * (828.0 / 1024.0) / 2
+    let plateHalfY = Double(master.height) * (828.0 / 1024.0) / 2
     let squircleExponent = 5.0
     for y in 0..<master.height {
         for x in 0..<master.width {
-            let nx = abs((Double(x) - centerX) / centerX)
-            let ny = abs((Double(y) - centerY) / centerY)
+            let nx = abs(Double(x) - centerX) / plateHalfX
+            let ny = abs(Double(y) - centerY) / plateHalfY
             let squircleValue = pow(nx, squircleExponent) + pow(ny, squircleExponent)
             let value = master.alpha(x: x, y: y)
             if squircleValue >= 1.08 {
@@ -135,17 +152,13 @@ private func verifyAppIcon(
                     value <= 8,
                     "AppIcon.png pixels outside its rounded square must be transparent"
                 )
-            } else if squircleValue <= 0.92 {
+            } else if squircleValue <= 0.90 {
                 try requireAppIcon(
                     value >= 247,
                     "AppIcon.png rounded-square interior must stay opaque"
                 )
             }
-            let isOuterBand = x < master.width / 5
-                || x >= master.width - master.width / 5
-                || y < master.height / 5
-                || y >= master.height - master.height / 5
-            if isOuterBand, value > 0, value < 255 {
+            if squircleValue > 0.85, squircleValue < 1.15, value > 0, value < 255 {
                 edgeTranslucentPixels += 1
             }
         }

@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-03
+
+### English
+
+- Aligned the macOS application icon canvas with the standard macOS HIG icon grid (`828 × 828` pure-white squircle centered inside `1024 × 1024`), matching the Dock and Finder size of sibling apps (`mimi`, `Kiri`) and system apps.
+- Updated `AppIconVerification` to enforce the macOS outer margin alongside all ten standard and Retina ICNS representations.
+- Refreshed the README application icon and seven-language demo previews to match the current Fuwa icon and website illustrations.
+- Requires macOS 14 or later; universal binary. Update from Settings or install the DMG. The package retains the project's stable local signature and is not Apple Developer ID signed or notarized. Native launch, icon verification and packaging checks were run on Apple Silicon; Intel hardware and a full updater installation were not revalidated.
+
+### 中文
+
+- 将 macOS 应用图标对齐标准 macOS HIG 网格留白（`828 × 828` 纯白圆角底板居中于 `1024 × 1024`），在程序坞与访达中的视觉尺寸与 `mimi`、`Kiri` 及系统应用保持一致。
+- 更新 `AppIconVerification` 图标校验逻辑，同步检查 macOS 外留白与全部 10 组标准及 Retina ICNS 表示。
+- 同步更新仓库 README 图标与七种语言的交互演示预览图，与新版 Fuwa 图标及官网角色立绘保持一致。
+- 需要 macOS 14 或更新版本；通用二进制。可在设置中更新或安装 DMG。安装包沿用项目稳定本地签名，未使用 Apple Developer ID 签名或 Apple 公证。已在 Apple Silicon 上完成图标校验、打包及本机验证；Intel 实机与完整更新安装流程未全部重新验证。
+
 ## [1.4.1] - 2026-12-02
 
 ### English
