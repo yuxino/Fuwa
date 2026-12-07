@@ -188,6 +188,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let launchEvent = NSAppleEventManager.shared().currentAppleEvent
         let launchedAtLogin = launchEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue
             == keyAELaunchedAsLogInItem
+            || ProcessInfo.processInfo.arguments.contains(LaunchAtLoginController.launchedAtLoginArgument)
         if !launchedAtLogin { mainWindowController?.present() }
         privacyLifecycle.start()
 

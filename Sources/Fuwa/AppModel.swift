@@ -120,6 +120,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var isUpdatingRegionShortcut = false
     @Published private(set) var isCapturingRegion = false
     @Published private(set) var launchAtLoginState: FuwaLaunchAtLoginState
+    @Published private(set) var shouldOfferLoginItemsSettings: Bool
     @Published private(set) var screenRecordingPermission: FuwaPermissionState {
         didSet { onStatusPresentationChanged?() }
     }
@@ -170,6 +171,7 @@ final class AppModel: ObservableObject {
         self.regionCaptureShortcut = regionCaptureShortcut
         self.regionCaptureShortcutIsActive = regionCaptureShortcutIsActive
         self.launchAtLoginState = launchAtLoginState
+        self.shouldOfferLoginItemsSettings = launchAtLoginState == .requiresApproval
         self.screenRecordingPermission = screenRecordingPermission
         softwareUpdate = .idle(currentVersion: version)
         self.actions = actions
@@ -320,7 +322,15 @@ final class AppModel: ObservableObject {
     }
 
     func updateLaunchAtLoginState(_ state: FuwaLaunchAtLoginState) {
+        let wasRequiresApproval = launchAtLoginState == .requiresApproval
         launchAtLoginState = state
+        if state == .enabled {
+            shouldOfferLoginItemsSettings = false
+        } else if state == .requiresApproval {
+            shouldOfferLoginItemsSettings = true
+        } else if wasRequiresApproval {
+            shouldOfferLoginItemsSettings = false
+        }
     }
 
     func showPins() {
@@ -655,13 +665,24 @@ final class AppModel: ObservableObject {
                 let actualState = try await actions.updateLaunchAtLogin(enabled)
                 launchAtLoginState = actualState
                 if actualState == .requiresApproval {
+                    shouldOfferLoginItemsSettings = true
                     notice = FuwaNotice(
                         kind: .information,
                         message: copy.text(.launchAtLoginApproval)
                     )
+                } else {
+                    shouldOfferLoginItemsSettings = false
                 }
             } catch {
                 launchAtLoginState = previous
+                if let loginError = error as? LaunchAtLoginError {
+                    switch loginError {
+                    case .requiresApproval, .registrationFailed:
+                        shouldOfferLoginItemsSettings = true
+                    case .notInApplications:
+                        shouldOfferLoginItemsSettings = false
+                    }
+                }
                 presentError(error)
             }
         }

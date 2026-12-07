@@ -174,7 +174,7 @@ enum FuwaString: String, CaseIterable, Sendable {
     case permissionAttention
     case pinCountOne, pinCountMany
     case errorUnavailable, errorPinIntentUnavailable, errorShortcutStart, errorShortcutRegister
-    case errorLoginUnavailable, errorPinMissing, errorPinCancelled, errorPinLimit, errorRecordingRevoked
+    case errorLoginUnavailable, errorLoginRegistrationFailed, errorPinMissing, errorPinCancelled, errorPinLimit, errorRecordingRevoked
     case errorInventory, errorNoEligibleWindow, errorRecordingDenied, errorShareableContent
     case errorSourceClosed, errorNotShareable
     case errorPinState, errorCaptureStart, errorCaptureInterrupted, errorCaptureStopped

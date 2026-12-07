@@ -22,8 +22,12 @@ enum FuwaErrorMessage {
         }
         if let error = error as? LaunchAtLoginError {
             switch error {
-            case .requiresApproval: return copy.text(.launchAtLoginApproval)
-            case .serviceUnavailable: return copy.text(.errorLoginUnavailable)
+            case .requiresApproval:
+                return copy.text(.launchAtLoginApproval)
+            case .notInApplications:
+                return copy.text(.errorLoginUnavailable)
+            case .registrationFailed(_, let code):
+                return copy.formatted(.errorLoginRegistrationFailed, values: ["code": String(code)])
             }
         }
         if let error = error as? PinCoordinatorError {

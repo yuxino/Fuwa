@@ -438,6 +438,11 @@ struct SettingsView: View {
                     Spacer()
                     openLoginItemsButton
                 }
+            } else if model.shouldOfferLoginItemsSettings {
+                HStack {
+                    Spacer()
+                    openLoginItemsButton
+                }
             }
         }
     }
