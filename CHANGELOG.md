@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-07
+
+### English
+
+- Fixed Launch at Login failing on Macs where macOS reports `SMAppService.mainApp.status == .notFound` for the locally signed, unnotarized release build even when `Fuwa.app` is installed in `/Applications` or `~/Applications` (#35).
+- `LaunchAtLoginController` now tries `SMAppService.mainApp` first, logs the real `SMAppService` status and `NSError` domain/code via `OSLog`, and falls back to a user LaunchAgent (`~/Library/LaunchAgents/app.yuxino.fuwa.plist`, passing `--launched-at-login` so Fuwa starts quietly without popping its main window) when Fuwa is installed in `/Applications` or `~/Applications`.
+- Separated "move Fuwa to Applications" from system registration errors: when Launch at Login still cannot be updated for an installed copy, Fuwa reports the underlying error code in all seven languages and shows the **Open Login Items** button directly in Settings.
+- Added unit tests covering `SMAppService` fallback, Applications path validation, LaunchAgent plist generation/cleanup, and localized error reporting.
+- Requires macOS 14 or later; universal binary. Update from Settings or install the DMG. The package retains the project's stable local signature and is not Apple Developer ID signed or notarized. Automated tests, universal packaging, Sparkle framework-loading checks, and signature-pin verification were run on Apple Silicon; Intel hardware, an end-user login cycle on macOS 27.2.1, and a full updater installation were not revalidated.
+
+### 中文
+
+- 修复部分 Mac 上即使 `Fuwa.app` 已安装在 `/Applications` 或 `~/Applications`，仍因本地签名未公证导致 `SMAppService.mainApp.status == .notFound` 而无法开启“开机启动”的问题（#35）。
+- `LaunchAtLoginController` 现在优先尝试 `SMAppService.mainApp`，通过 `OSLog` 记录真实的 `SMAppService` 状态与 `NSError` domain/code；当系统拒绝注册且 Fuwa 已安装在 `/Applications` 或 `~/Applications` 时，自动回退到用户级 LaunchAgent（`~/Library/LaunchAgents/app.yuxino.fuwa.plist`，附带 `--launched-at-login` 参数以静默启动、不主动弹出主窗口）。
+- 区分“应用未放入应用程序目录”与“系统注册失败”：对已安装在应用程序目录中的副本，不再误报“请先移到应用程序文件夹”，而是在全部七种语言中展示真实错误码，并在设置页直接提供“打开登录项”按钮。
+- 补充单元测试，覆盖 `SMAppService` 回退、`Applications` 目录判定、LaunchAgent plist 生成与清理以及多语言错误提示。
+- 需要 macOS 14 或更新版本；通用二进制。可在设置中更新或安装 DMG。安装包沿用项目稳定本地签名，未使用 Apple Developer ID 签名或 Apple 公证。已在 Apple Silicon 上完成自动化测试、通用包构建、Sparkle 框架加载检查与签名钉校验；Intel 实机、macOS 27.2.1 完整重新登录自启周期及完整更新安装流程未全部重新验证。
+
 ## [1.4.2] - 2026-12-03
 
 ### English

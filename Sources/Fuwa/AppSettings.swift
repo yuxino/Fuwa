@@ -1,6 +1,5 @@
 import Foundation
 import FuwaCore
-import ServiceManagement
 
 @MainActor
 final class AppSettingsStore {
@@ -108,84 +107,5 @@ final class AppSettingsStore {
         var rates = defaults.dictionary(forKey: Key.applicationFrameRates) ?? [:]
         rates[bundleIdentifier] = frameRate.rawValue
         defaults.set(rates, forKey: Key.applicationFrameRates)
-    }
-}
-
-enum LaunchAtLoginError: LocalizedError {
-    case requiresApproval
-    case serviceUnavailable
-
-    var errorDescription: String? {
-        switch self {
-        case .requiresApproval:
-            "macOS needs you to approve Fuwa in System Settings → General → Login Items."
-        case .serviceUnavailable:
-            "Launch at Login is unavailable for this copy of Fuwa. Move Fuwa to Applications and try again."
-        }
-    }
-}
-
-enum FuwaLaunchAtLoginState: Equatable, Sendable {
-    case disabled
-    case enabled
-    case requiresApproval
-    case unavailable
-}
-
-@MainActor
-final class LaunchAtLoginController {
-    var state: FuwaLaunchAtLoginState {
-        switch SMAppService.mainApp.status {
-        case .notRegistered:
-            .disabled
-        case .enabled:
-            .enabled
-        case .requiresApproval:
-            .requiresApproval
-        case .notFound:
-            .unavailable
-        @unknown default:
-            .unavailable
-        }
-    }
-
-    @discardableResult
-    func setEnabled(_ enabled: Bool) throws -> FuwaLaunchAtLoginState {
-        let service = SMAppService.mainApp
-        if enabled {
-            switch service.status {
-            case .enabled:
-                return .enabled
-            case .requiresApproval:
-                return .requiresApproval
-            case .notFound:
-                throw LaunchAtLoginError.serviceUnavailable
-            case .notRegistered:
-                try service.register()
-            @unknown default:
-                throw LaunchAtLoginError.serviceUnavailable
-            }
-        } else {
-            switch service.status {
-            case .notRegistered:
-                return .disabled
-            case .notFound:
-                throw LaunchAtLoginError.serviceUnavailable
-            case .enabled, .requiresApproval:
-                try service.unregister()
-            @unknown default:
-                throw LaunchAtLoginError.serviceUnavailable
-            }
-        }
-
-        let refreshedState = state
-        if refreshedState == .unavailable {
-            throw LaunchAtLoginError.serviceUnavailable
-        }
-        return refreshedState
-    }
-
-    func openSettings() {
-        SMAppService.openSystemSettingsLoginItems()
     }
 }
