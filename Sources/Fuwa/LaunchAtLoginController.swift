@@ -126,6 +126,11 @@ struct LaunchAtLoginAgentStore {
             return false
         }
 
+        // A plist that names this executable but does not load at login must
+        // not show the setting as on. launchd ignores the agent when
+        // RunAtLoad is missing or false.
+        guard raw["RunAtLoad"] as? Bool == true else { return false }
+
         let resolvedConfiguredPath = normalizedPath(for: URL(fileURLWithPath: configuredExecutable))
         return resolvedConfiguredPath == currentExecutablePath
             && fileManager.isExecutableFile(atPath: resolvedConfiguredPath)

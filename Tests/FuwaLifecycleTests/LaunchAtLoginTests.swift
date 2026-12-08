@@ -266,6 +266,43 @@ struct LaunchAtLoginTests {
         #expect(!store.isInstalled)
     }
 
+    @Test func ignoresLaunchAgentThatWillNotLoadAtLogin() throws {
+        let sandbox = try makeSandbox()
+        defer { try? FileManager.default.removeItem(at: sandbox.root) }
+
+        let store = LaunchAtLoginAgentStore(
+            bundleURL: sandbox.appBundleURL,
+            executableURL: sandbox.executableURL,
+            bundleIdentifier: "app.yuxino.fuwa",
+            launchAgentsDirectory: sandbox.launchAgentsDirectory,
+            applicationsDirectories: [sandbox.applicationsDirectory]
+        )
+        try FileManager.default.createDirectory(
+            at: sandbox.launchAgentsDirectory,
+            withIntermediateDirectories: true
+        )
+        let executable = sandbox.executableURL.resolvingSymlinksInPath().standardizedFileURL.path
+        for runAtLoad in [false, nil] as [Bool?] {
+            var plist: [String: Any] = [
+                "Label": "app.yuxino.fuwa",
+                "ProgramArguments": [executable, LaunchAtLoginController.launchedAtLoginArgument],
+            ]
+            if let runAtLoad { plist["RunAtLoad"] = runAtLoad }
+            let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+            try data.write(to: store.plistURL)
+            #expect(!store.isInstalled)
+        }
+
+        let enabled: [String: Any] = [
+            "Label": "app.yuxino.fuwa",
+            "ProgramArguments": [executable, LaunchAtLoginController.launchedAtLoginArgument],
+            "RunAtLoad": true,
+        ]
+        let enabledData = try PropertyListSerialization.data(fromPropertyList: enabled, format: .xml, options: 0)
+        try enabledData.write(to: store.plistURL)
+        #expect(store.isInstalled)
+    }
+
     private struct Sandbox {
         let root: URL
         let applicationsDirectory: URL
