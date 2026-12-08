@@ -368,4 +368,14 @@ struct PresentationTests {
         #expect(FuwaLanguage.automatic(preferredLanguages: ["unsupported"]) == .english)
         #expect(FuwaLanguage.automatic(preferredLanguages: []) == .english)
     }
+
+    @Test func cropAndRegionCaptureLabelsStayDistinct() {
+        for language in FuwaLanguage.allCases {
+            let copy = FuwaCopy(language: language)
+            #expect(
+                copy.text(.chooseArea) != copy.text(.selectRegion),
+                "\(language) uses one label for cropping a picture and pinning a display region"
+            )
+        }
+    }
 }
