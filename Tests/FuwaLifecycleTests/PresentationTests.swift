@@ -361,7 +361,8 @@ struct PresentationTests {
         for (identifier, expected) in [("en-US", FuwaLanguage.english), ("zh-CN", .simplifiedChinese),
             ("zh-Hans-TW", .simplifiedChinese), ("zh-Hant-CN", .traditionalChinese),
             ("zh_TW", .traditionalChinese), ("zh-HK", .traditionalChinese), ("zh-MO", .traditionalChinese),
-            ("ja-JP", .japanese), ("ko-KR", .korean), ("fr-CA", .french), ("de-AT", .german)] {
+            ("ja-JP", .japanese), ("ko-KR", .korean), ("fr-CA", .french), ("de-AT", .german),
+            ("yue-Hant-HK", .traditionalChinese), ("yue-HK", .traditionalChinese)] {
             #expect(FuwaLanguage.automatic(preferredLanguages: [identifier]) == expected)
         }
         #expect(FuwaLanguage.automatic(preferredLanguages: ["es-ES", "de-DE"]) == .german)

@@ -42,6 +42,7 @@ enum FuwaLanguage: String, CaseIterable, Sendable {
             case "ko": return .korean
             case "fr": return .french
             case "de": return .german
+            case "yue": return .traditionalChinese
             default: continue
             }
         }
