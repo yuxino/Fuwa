@@ -20,13 +20,38 @@ public enum ReferencePlacementGeometry {
         let overlapCount = existingFrames.count(where: { overlaps($0, candidate) })
         guard overlapCount > 0 else { return candidate }
         let distance = step * CGFloat(min(overlapCount, 16))
-        let moved = CGRect(
-            x: candidate.minX + distance,
-            y: candidate.minY - distance,
-            width: candidate.width,
-            height: candidate.height
-        )
-        return clamped(moved, to: visibleFrame)
+        // Down-right keeps a new pin near the rectangle the user selected.
+        // At a screen corner that move clamps back onto the existing pin, so
+        // the two references stack with no visible offset. Try the other
+        // diagonals before accepting an exact stack.
+        let directions: [(CGFloat, CGFloat)] = [(1, -1), (-1, -1), (1, 1), (-1, 1)]
+        func landing(_ direction: (CGFloat, CGFloat)) -> CGRect {
+            clamped(
+                CGRect(
+                    x: candidate.minX + direction.0 * distance,
+                    y: candidate.minY + direction.1 * distance,
+                    width: candidate.width,
+                    height: candidate.height
+                ),
+                to: visibleFrame
+            )
+        }
+        let preferred = landing(directions[0])
+        if !matchesExistingFrame(preferred, existingFrames) { return preferred }
+        for direction in directions.dropFirst() {
+            let moved = landing(direction)
+            if !matchesExistingFrame(moved, existingFrames) { return moved }
+        }
+        return preferred
+    }
+
+    private static func matchesExistingFrame(_ frame: CGRect, _ existing: [CGRect]) -> Bool {
+        existing.contains { other in
+            abs(other.minX - frame.minX) < 0.5
+                && abs(other.minY - frame.minY) < 0.5
+                && abs(other.width - frame.width) < 0.5
+                && abs(other.height - frame.height) < 0.5
+        }
     }
 
     private static func overlaps(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
