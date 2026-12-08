@@ -95,4 +95,32 @@ func runRegionCaptureGeometryTests(runner: inout LogicTestRunner) {
     let nonRetina = LiveCaptureSizing.fittedDimensions(pointWidth: 320, pointHeight: 240, pointScale: 1)
     runner.expect(nonRetina == PixelDimensions(width: 320, height: 240),
                   "a non-Retina region captures one pixel per point")
+
+    let retinaBitmap = CGSize(width: 2_560, height: 1_440)
+    let pointSource = CGSize(width: 1_280, height: 720)
+    runner.expect(
+        CaptureReferenceGeometry.referencePointSize(bitmapPixelSize: retinaBitmap, sourcePointSize: pointSource) == pointSource,
+        "a paused Retina bitmap keeps the source point size as 100% scale"
+    )
+    let halfQuality = CGSize(width: 1_280, height: 720)
+    runner.expect(
+        CaptureReferenceGeometry.referencePointSize(bitmapPixelSize: halfQuality, sourcePointSize: pointSource) == pointSource,
+        "a lower-quality bitmap with the same aspect still uses the point size"
+    )
+    let drifted = CaptureReferenceGeometry.referencePointSize(
+        bitmapPixelSize: CGSize(width: 1_000, height: 400),
+        sourcePointSize: CGSize(width: 200, height: 200)
+    )
+    runner.expect(
+        drifted == CGSize(width: 200, height: 80),
+        "a bitmap whose aspect drifted keeps that aspect at the source point width"
+    )
+    runner.expect(
+        CaptureReferenceGeometry.referencePointSize(bitmapPixelSize: nil, sourcePointSize: pointSource) == pointSource,
+        "a missing frozen bitmap leaves the source point size unchanged"
+    )
+    runner.expect(
+        CaptureReferenceGeometry.referencePointSize(bitmapPixelSize: retinaBitmap, sourcePointSize: .zero) == retinaBitmap,
+        "an unusable source size falls back to the bitmap dimensions"
+    )
 }

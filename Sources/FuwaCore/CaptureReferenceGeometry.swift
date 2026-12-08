@@ -51,6 +51,28 @@ public enum CaptureReferenceGeometry {
         ))
     }
 
+    /// Point size that means 100% on the reference scale slider.
+    ///
+    /// A frozen bitmap is measured in pixels. Treating that pixel size as the
+    /// reference makes a Retina picture report about half its real scale, and
+    /// choosing 100% resizes the window to the bitmap's pixel width. The
+    /// captured area's point size stays the baseline. The bitmap only replaces
+    /// that baseline when its aspect ratio actually differs.
+    public static func referencePointSize(bitmapPixelSize: CGSize?, sourcePointSize: CGSize) -> CGSize {
+        func usable(_ size: CGSize) -> Bool {
+            size.width.isFinite && size.height.isFinite && size.width > 0 && size.height > 0
+        }
+        guard usable(sourcePointSize) else {
+            if let bitmapPixelSize, usable(bitmapPixelSize) { return bitmapPixelSize }
+            return sourcePointSize
+        }
+        guard let bitmapPixelSize, usable(bitmapPixelSize) else { return sourcePointSize }
+        let bitmapAspect = bitmapPixelSize.height / bitmapPixelSize.width
+        let sourceAspect = sourcePointSize.height / sourcePointSize.width
+        if abs(bitmapAspect - sourceAspect) <= 0.001 { return sourcePointSize }
+        return CGSize(width: sourcePointSize.width, height: sourcePointSize.width * bitmapAspect)
+    }
+
     public static func aspectFit(imageSize: CGSize, in bounds: CGRect) -> CGRect {
         guard imageSize.width > 0, imageSize.height > 0, bounds.width > 0, bounds.height > 0 else { return .zero }
         let scale = min(bounds.width / imageSize.width, bounds.height / imageSize.height)
