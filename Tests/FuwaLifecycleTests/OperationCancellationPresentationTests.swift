@@ -75,6 +75,18 @@ struct OperationCancellationPresentationTests {
         #expect(PinSession.startupCancellation(for: actualFailure, at: .stopping) == nil)
     }
 
+    @Test func pausingBeforeTheFirstFrameUsesTheMissingPictureMessage() {
+        for language in FuwaLanguage.allCases {
+            let copy = FuwaCopy(language: language)
+            let message = FuwaErrorMessage.localizedDescription(
+                for: PinSessionError.noCompleteFrame,
+                language: language
+            )
+            #expect(message == copy.text(.errorFrameMissing))
+            #expect(message != copy.text(.errorFreeze))
+        }
+    }
+
     @Test func actualResumeFailureStillReportsAnError() async {
         let model = AppModel(copy: FuwaCopy(language: .english))
         let pin = PinSnapshot(id: UUID(), sourceWindowID: 906, applicationName: "Preview",

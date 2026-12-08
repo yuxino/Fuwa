@@ -106,6 +106,7 @@ extension FuwaCopy {
         .errorPinState: "Der Zustand dieses Fensters hat sich geändert. Versuche es erneut.",
         .errorCaptureStart: "Die Aufnahme dieses Fensters konnte nicht gestartet werden.",
         .errorCaptureInterrupted: "Die Aufnahme wurde beim Start unterbrochen.",
+        .errorCaptureInterruptedKept: "Die Aufnahme wurde unterbrochen. Das letzte vollständige Bild bleibt erhalten.",
         .errorCaptureStopped: "Die Aufnahme wurde unterbrochen. Fuwa zeigt das Bild nicht mehr an.",
         .errorCaptureResume: "Live-Aktualisierung nicht möglich. Das pausierte Bild bleibt sichtbar.",
         .errorFreeze: "Das letzte Bild konnte nicht gespeichert werden.",

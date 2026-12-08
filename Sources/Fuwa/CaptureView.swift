@@ -21,11 +21,11 @@ enum FrozenFrameError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noCompleteFrame:
-            "尚未收到可以暂停的完整画面。"
+            "No complete picture is available to pause yet."
         case .imageConversionFailed(let status):
-            "无法读取最后一帧（VideoToolbox \(status)）。"
+            "Fuwa could not read the last frame (VideoToolbox \(status))."
         case .bitmapContextCreationFailed, .bitmapImageCreationFailed:
-            "无法保留当前画面。"
+            "Fuwa could not preserve the current picture."
         }
     }
 }

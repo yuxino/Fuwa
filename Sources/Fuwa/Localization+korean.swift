@@ -106,6 +106,7 @@ extension FuwaCopy {
         .errorPinState: "창 상태가 바뀌었습니다. 다시 시도하세요.",
         .errorCaptureStart: "창 캡처를 시작하지 못했습니다.",
         .errorCaptureInterrupted: "시작 중에 캡처가 중단되었습니다.",
+        .errorCaptureInterruptedKept: "캡처가 중단되었습니다. 마지막 완전한 프레임은 그대로 남아 있습니다.",
         .errorCaptureStopped: "캡처가 중단되어 해당 화면의 표시를 멈췄습니다.",
         .errorCaptureResume: "업데이트를 재개할 수 없습니다. 일시 정지된 화면은 계속 표시됩니다.",
         .errorFreeze: "마지막 화면을 보존하지 못했습니다.",

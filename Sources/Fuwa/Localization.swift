@@ -177,7 +177,7 @@ enum FuwaString: String, CaseIterable, Sendable {
     case errorLoginUnavailable, errorLoginRegistrationFailed, errorPinMissing, errorPinCancelled, errorPinLimit, errorRecordingRevoked
     case errorInventory, errorNoEligibleWindow, errorRecordingDenied, errorShareableContent
     case errorSourceClosed, errorNotShareable
-    case errorPinState, errorCaptureStart, errorCaptureInterrupted, errorCaptureStopped
+    case errorPinState, errorCaptureStart, errorCaptureInterrupted, errorCaptureInterruptedKept, errorCaptureStopped
     case errorCaptureResume, errorFreeze, errorFrameMissing, errorDisplayInventory, errorUnknown
     case selectRegion, regionShortcut, regionShortcutNote, regionOverlayInstructions
     case regionPin, regionDisplayTitle, cornerRadius, cornerRadiusHelp, referenceScale, referenceScaleHelp, alwaysOnTop, alwaysOnTopHelp
@@ -343,6 +343,7 @@ struct FuwaCopy: Sendable {
         .errorPinState: "This pinned window changed state. Try again.",
         .errorCaptureStart: "Fuwa could not start capturing this window.",
         .errorCaptureInterrupted: "Capture stopped while Fuwa was starting it.",
+        .errorCaptureInterruptedKept: "Capture was interrupted. The last complete frame is preserved.",
         .errorCaptureStopped: "Window capture stopped, so Fuwa stopped displaying that frame.",
         .errorCaptureResume: "Fuwa could not resume live updates. The paused picture is still visible.",
         .errorFreeze: "Fuwa could not preserve the last frame.",
@@ -458,6 +459,7 @@ struct FuwaCopy: Sendable {
         .errorPinState: "这个固定窗口的状态已经变化，请再试一次。",
         .errorCaptureStart: "Fuwa 无法开始捕获这个窗口。",
         .errorCaptureInterrupted: "捕获在启动过程中被中断。",
+        .errorCaptureInterruptedKept: "捕获被中断，已保留最后一帧完整画面。",
         .errorCaptureStopped: "窗口捕获已中断，Fuwa 已停止显示相关画面。",
         .errorCaptureResume: "暂时无法取消暂停，仍显示暂停时的画面。",
         .errorFreeze: "Fuwa 无法保留最后一帧画面。",

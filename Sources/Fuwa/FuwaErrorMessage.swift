@@ -58,6 +58,7 @@ enum FuwaErrorMessage {
             case .captureStartInterrupted: return copy.text(.errorCaptureInterrupted)
             case .captureFailed: return copy.text(.errorCaptureStopped)
             case .captureResumeTimedOut: return copy.text(.errorCaptureResume)
+            case .noCompleteFrame: return copy.text(.errorFrameMissing)
             case .freezeFailed: return copy.text(.errorFreeze)
             }
         }

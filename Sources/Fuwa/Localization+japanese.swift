@@ -106,6 +106,7 @@ extension FuwaCopy {
         .errorPinState: "ウィンドウの状態が変わりました。再度お試しください。",
         .errorCaptureStart: "ウィンドウのキャプチャを開始できませんでした。",
         .errorCaptureInterrupted: "開始中にキャプチャが中断されました。",
+        .errorCaptureInterruptedKept: "キャプチャが中断されました。最後の完全なフレームは残しています。",
         .errorCaptureStopped: "キャプチャが中断されたため、画像の表示を停止しました。",
         .errorCaptureResume: "更新を再開できませんでした。一時停止した映像は引き続き表示されます。",
         .errorFreeze: "最後の画像を保存できませんでした。",

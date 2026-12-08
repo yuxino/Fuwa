@@ -12,11 +12,11 @@ final class GlobalHotKey {
         var errorDescription: String? {
             switch self {
             case .installHandler(let status):
-                "无法安装快捷键事件处理器（\(status)）"
+                "Fuwa could not install the shortcut event handler (\(status))."
             case .registerHotKey(let status, let shortcut):
-                "无法注册 \(shortcut)（\(status)），可能与其他软件冲突"
+                "Fuwa could not register \(shortcut) (\(status)). It may conflict with another app."
             case .recordingInProgress:
-                "正在录制其他快捷键，已暂停快捷键注册"
+                "Shortcut recording is already in progress."
             }
         }
     }

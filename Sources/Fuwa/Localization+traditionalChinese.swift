@@ -106,6 +106,7 @@ extension FuwaCopy {
         .errorPinState: "這個固定視窗的狀態已經變化，請再試一次。",
         .errorCaptureStart: "Fuwa 無法開始擷取這個視窗。",
         .errorCaptureInterrupted: "擷取在啓動過程中被中斷。",
+        .errorCaptureInterruptedKept: "擷取被中斷，已保留最後一幀完整畫面。",
         .errorCaptureStopped: "視窗擷取已中斷，Fuwa 已停止顯示相關畫面。",
         .errorCaptureResume: "暫時無法取消暫停，仍顯示暫停時的畫面。",
         .errorFreeze: "Fuwa 無法保留最後一幀畫面。",
