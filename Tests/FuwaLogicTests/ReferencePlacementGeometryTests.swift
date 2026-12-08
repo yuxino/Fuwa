@@ -35,9 +35,12 @@ func runReferencePlacementGeometryTests(runner: inout LogicTestRunner) {
     let staggeredCorner = ReferencePlacementGeometry.staggeredFrame(
         corner, existingFrames: [corner], visibleFrame: visible)
     runner.expect(
-        staggeredCorner == CGRect(x: 1_520, y: 0, width: 400, height: 300)
-            || (staggeredCorner.maxX <= visible.maxX && staggeredCorner.minY >= visible.minY),
-        "a cascade at the screen corner stays clamped inside the visible frame"
+        staggeredCorner == CGRect(x: 1_496, y: 0, width: 400, height: 300),
+        "a corner cascade steps the other way instead of clamping onto the existing pin"
+    )
+    runner.expect(
+        staggeredCorner.maxX <= visible.maxX && staggeredCorner.minY >= visible.minY,
+        "the alternate corner cascade stays inside the visible frame"
     )
 
     let oversized = CGRect(x: -100, y: 900, width: 400, height: 300)
