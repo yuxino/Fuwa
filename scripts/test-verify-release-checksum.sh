@@ -48,4 +48,18 @@ expect_failure 'wrong recorded hash'
 printf '%s  %s\r\r\n' "$package_hash" "$package_name" > "$checksum_path"
 expect_failure 'more than one terminal carriage return'
 
+spaced_name="Fuwa 0.1.6.dmg"
+spaced_path="$fixture_dir/$spaced_name"
+printf 'Fuwa checksum parser fixture\n' > "$spaced_path"
+if command -v sha256sum >/dev/null 2>&1; then
+  spaced_hash="$(sha256sum "$spaced_path" | awk '{ print tolower($1) }')"
+else
+  spaced_hash="$(shasum -a 256 "$spaced_path" | awk '{ print tolower($1) }')"
+fi
+spaced_checksum="$fixture_dir/spaced.sha256"
+printf '%s  %s\n' "$spaced_hash" "$spaced_name" > "$spaced_checksum"
+bash "$verifier" "$spaced_path" "$spaced_checksum" "$spaced_hash"
+printf '%s *%s\n' "$spaced_hash" "$spaced_name" > "$spaced_checksum"
+bash "$verifier" "$spaced_path" "$spaced_checksum" "$spaced_hash"
+
 echo 'Release checksum parser tests passed.'
