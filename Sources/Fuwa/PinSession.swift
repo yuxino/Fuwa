@@ -1209,9 +1209,15 @@ final class PinSession {
     }
 
     private var presentationAspect: CGSize {
-        if case .frozen = state, let image = try? captureView?.makeFrozenImage() {
-            return CGSize(width: image.width, height: image.height)
-        }
+        let points = sourcePointSize
+        guard case .frozen = state, let image = try? captureView?.makeFrozenImage() else { return points }
+        return CaptureReferenceGeometry.referencePointSize(
+            bitmapPixelSize: CGSize(width: image.width, height: image.height),
+            sourcePointSize: points
+        )
+    }
+
+    private var sourcePointSize: CGSize {
         if let regionTarget {
             return regionTarget.region.rect.size
         }
