@@ -79,13 +79,13 @@ extension FuwaCopy {
             .openSourceApplication: "Quell-App öffnen",
             .openSourceApplicationHelp: "Holt die App hinter diesem Bild in den Vordergrund. Bei mehreren Fenstern entscheidet die App, welches angezeigt wird.",
             .hoverPreview: "Beim Darüberfahren vergrößern",
-            .hoverPreviewHelp: "Bewegen Sie den Mauszeiger über die Referenz, um eine größere Vorschau ohne Bedienung zu sehen. Sie folgt dem Live- oder Pausenzustand des Bildes. Bewegen Sie den Mauszeiger weg, um sie zu schließen.",
+            .hoverPreviewHelp: "Bewege den Mauszeiger über die Referenz, um eine größere Vorschau ohne Bedienung zu sehen. Sie folgt dem Live- oder Pausenzustand des Bildes. Bewege den Mauszeiger weg, um sie zu schließen.",
             .opacity: "Deckkraft",
-            .opacityHelp: "Machen Sie die Referenz transparent, um Ihre Arbeit darunter zu sehen. Beim Darüberfahren wird sie klar, danach gilt wieder der eingestellte Wert. Original und vergrößerte Vorschau bleiben unverändert.",
+            .opacityHelp: "Mache die Referenz transparent, um deine Arbeit darunter zu sehen. Beim Darüberfahren wird sie klar, danach gilt wieder der eingestellte Wert. Original und vergrößerte Vorschau bleiben unverändert.",
             .referenceSize: "Referenzgröße",
             .referenceSizeSmall: "Klein", .referenceSizeMedium: "Mittel", .referenceSizeLarge: "Groß",
             .holdToHide: "⌃⌥ gedrückt halten, um Bilder auszublenden",
-            .holdToHideNote: "Halten Sie Control und Option gleichzeitig gedrückt, um alle Bilder vorübergehend auszublenden. Lassen Sie eine Taste los, um die vorherige Sichtbarkeit wiederherzustellen. Andere Tastaturaktionen bleiben unverändert."
+            .holdToHideNote: "Halte Control und Option gleichzeitig gedrückt, um alle Bilder vorübergehend auszublenden. Lass eine Taste los, um die vorherige Sichtbarkeit wiederherzustellen. Andere Tastaturaktionen bleiben unverändert."
         ]
         }
     }

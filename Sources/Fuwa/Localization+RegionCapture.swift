@@ -20,8 +20,8 @@ extension FuwaCopy {
             .errorRegionSelectionInvalid: "The selected region is too small to capture."
         ]
         case .simplifiedChinese: [
-            .selectRegion: "选择区域",
-            .regionShortcut: "选择区域快捷键",
+            .selectRegion: "固定屏幕区域",
+            .regionShortcut: "固定屏幕区域快捷键",
             .regionShortcutNote: "按下此快捷键，在任意显示器上拖出矩形区域，并固定为实时参考窗。",
             .regionOverlayInstructions: "拖动选择 · 回车固定 · Esc 取消",
             .regionPin: "区域",
@@ -36,10 +36,10 @@ extension FuwaCopy {
             .errorRegionSelectionInvalid: "所选区域太小，无法捕获。"
         ]
         case .traditionalChinese: [
-            .selectRegion: "選擇區域",
-            .regionShortcut: "選擇區域快捷鍵",
+            .selectRegion: "釘選螢幕區域",
+            .regionShortcut: "釘選螢幕區域快捷鍵",
             .regionShortcutNote: "按下此快捷鍵，在任一顯示器上拖曳出矩形區域，並釘選為即時參考視窗。",
-            .regionOverlayInstructions: "拖曳選擇 · Return 釘選 · Esc 取消",
+            .regionOverlayInstructions: "拖曳選擇 · 換行鍵釘選 · Esc 取消",
             .regionPin: "區域",
             .regionDisplayTitle: "顯示器 {number}",
             .cornerRadius: "圓角",
@@ -55,7 +55,7 @@ extension FuwaCopy {
             .selectRegion: "領域を選択",
             .regionShortcut: "領域選択のショートカット",
             .regionShortcutNote: "このショートカットを押すと、任意のディスプレイ上で矩形をドラッグして、ライブ参考ウィンドウとして固定できます。",
-            .regionOverlayInstructions: "ドラッグで選択 · Return で固定 · Esc でキャンセル",
+            .regionOverlayInstructions: "ドラッグで選択 · リターンで固定 · Esc でキャンセル",
             .regionPin: "領域",
             .regionDisplayTitle: "ディスプレイ {number}",
             .cornerRadius: "角の丸み",
@@ -68,10 +68,10 @@ extension FuwaCopy {
             .errorRegionSelectionInvalid: "選択した領域が小さすぎてキャプチャできません。"
         ]
         case .korean: [
-            .selectRegion: "영역 선택",
-            .regionShortcut: "영역 선택 단축키",
+            .selectRegion: "화면 영역 고정",
+            .regionShortcut: "화면 영역 고정 단축키",
             .regionShortcutNote: "이 단축키를 누르면 아무 디스플레이에서나 사각형을 드래그해 실시간 참고 창으로 고정할 수 있습니다.",
-            .regionOverlayInstructions: "드래그로 선택 · Return으로 고정 · Esc로 취소",
+            .regionOverlayInstructions: "드래그로 선택 · 리턴으로 고정 · Esc로 취소",
             .regionPin: "영역",
             .regionDisplayTitle: "디스플레이 {number}",
             .cornerRadius: "모서리 둥글기",
@@ -102,16 +102,16 @@ extension FuwaCopy {
         case .german: [
             .selectRegion: "Bereich auswählen",
             .regionShortcut: "Kurzbefehl für Bereichsauswahl",
-            .regionShortcutNote: "Drücken Sie diesen Kurzbefehl, um auf einem beliebigen Display ein Rechteck zu ziehen und als Live-Referenz anzuheften.",
-            .regionOverlayInstructions: "Ziehen zum Auswählen · Return zum Anheften · Esc zum Abbrechen",
+            .regionShortcutNote: "Drücke diesen Kurzbefehl, um auf einem beliebigen Display ein Rechteck zu ziehen und es als Live-Referenz anzuheften.",
+            .regionOverlayInstructions: "Ziehen zum Auswählen · Zeilenschalter zum Anheften · Esc zum Abbrechen",
             .regionPin: "Bereich",
-            .regionDisplayTitle: "Display {number}",
+            .regionDisplayTitle: "Bildschirm {number}",
             .cornerRadius: "Eckenradius",
             .cornerRadiusHelp: "Rundet die Ecken dieses Referenzbilds ab.",
             .referenceScale: "Skalierung",
             .referenceScaleHelp: "Ändert die Größe des Spiegels, nicht den erfassten Inhalt.",
             .alwaysOnTop: "Immer im Vordergrund",
-            .alwaysOnTopHelp: "Hält dieses Bild über anderen Fenstern. Schalten Sie es aus, damit andere Fenster es verdecken können.",
+            .alwaysOnTopHelp: "Hält dieses Bild über anderen Fenstern. Schalte es aus, damit andere Fenster es verdecken können.",
             .errorRegionDisplayUnavailable: "Dieses Display ist nicht mehr verfügbar.",
             .errorRegionSelectionInvalid: "Der ausgewählte Bereich ist zu klein für die Aufnahme."
         ]
