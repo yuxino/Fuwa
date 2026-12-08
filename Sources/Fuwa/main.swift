@@ -10,20 +10,33 @@ let supportDirectory = try FileManager.default.url(
     create: true
 ).appendingPathComponent("Fuwa", isDirectory: true)
 try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+
+@discardableResult
+func activateOtherFuwa(requiresFinishedLaunch: Bool) -> Bool {
+    let bundleIdentifier = Bundle.main.bundleIdentifier ?? "app.yuxino.fuwa"
+    guard let existing = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
+        .first(where: { application in
+            application.processIdentifier != ProcessInfo.processInfo.processIdentifier
+                && !application.isTerminated
+                && (!requiresFinishedLaunch || application.isFinishedLaunching)
+        }) else {
+        return false
+    }
+    existing.activate(options: [])
+    return true
+}
+
 guard let instanceLock = try SingleInstanceLock(
     url: supportDirectory.appendingPathComponent("running.lock")
 ) else {
+    // The running copy already holds the lock. Bring it forward instead of
+    // quitting this launch with no visible change.
+    activateOtherFuwa(requiresFinishedLaunch: false)
     exit(0)
 }
 
 // Also respect an already-running older build that predates the lock.
-if let existing = NSRunningApplication.runningApplications(
-    withBundleIdentifier: Bundle.main.bundleIdentifier ?? "app.yuxino.fuwa"
-).first(where: {
-    $0.processIdentifier != ProcessInfo.processInfo.processIdentifier
-        && $0.isFinishedLaunching && !$0.isTerminated
-}) {
-    existing.activate(options: [])
+if activateOtherFuwa(requiresFinishedLaunch: true) {
     exit(0)
 }
 
