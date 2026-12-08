@@ -29,14 +29,19 @@ if [[ "$line_count" != "1" ]]; then
   exit 1
 fi
 
-read -r recorded_hash recorded_name < "$checksum_path"
-recorded_hash="$(printf '%s' "$recorded_hash" | tr '[:upper:]' '[:lower:]')"
-# Checksum files may use CRLF endings. Bash read removes LF but intentionally
-# retains CR, so remove exactly one terminal CR.
+# coreutils writes "HEX  name" or "HEX *name". The name may contain spaces,
+# so field splitting would keep only the first word and reject a valid record.
+record_line="$(awk 'NF { print; exit }' "$checksum_path")"
+# Checksum files may use CRLF endings. Remove exactly one terminal CR.
 # Any additional byte (including a second CR) remains and fails the exact-name
 # comparison below.
-recorded_name="${recorded_name%$'\r'}"
-recorded_name="${recorded_name#\*}"
+record_line="${record_line%$'\r'}"
+if [[ ! "$record_line" =~ ^([0-9a-fA-F]{64})[[:space:]][[:space:]\*](.*)$ ]]; then
+  echo "$checksum_path does not record the accepted package bytes." >&2
+  exit 1
+fi
+recorded_hash="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
+recorded_name="${BASH_REMATCH[2]}"
 if [[ "$recorded_hash" != "$accepted_hash" \
     || "$recorded_name" != "$package_name" ]]; then
   echo "$checksum_path does not record the accepted package bytes." >&2
