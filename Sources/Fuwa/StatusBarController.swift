@@ -86,7 +86,14 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             let row = NSMenuItem(title: shortened(notice.message), action: #selector(openNotice), keyEquivalent: "")
             row.target = self
             row.toolTip = notice.message
-            if notice.kind == .error { row.image = NSImage(systemSymbolName: "exclamationmark.circle", accessibilityDescription: nil) }
+            // The visible title is shortened to fit the menu. VoiceOver should
+            // hear the full notice, which the tooltip only exposes to pointer users.
+            if row.title != notice.message {
+                row.setAccessibilityLabel(notice.message)
+            }
+            if notice.kind == .error {
+                row.image = NSImage(systemSymbolName: "exclamationmark.circle", accessibilityDescription: "")
+            }
             menu.addItem(row)
             menu.addItem(.separator())
         } else if model.hasPermissionWarning {
