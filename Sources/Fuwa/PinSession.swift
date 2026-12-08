@@ -13,6 +13,7 @@ enum PinSessionError: LocalizedError {
     case captureStartInterrupted
     case captureFailed(String)
     case captureResumeTimedOut
+    case noCompleteFrame
     case freezeFailed(String)
 
     var errorDescription: String? {
@@ -27,6 +28,8 @@ enum PinSessionError: LocalizedError {
             "Window capture failed: \(message)"
         case .captureResumeTimedOut:
             "Fuwa could not resume live capture. The previous frozen frame is still visible."
+        case .noCompleteFrame:
+            "No complete picture is available to pause yet."
         case .freezeFailed(let message):
             "Fuwa could not preserve the last frame: \(message)"
         }
@@ -230,7 +233,7 @@ final class PinSession {
             throw PinSessionError.freezeFailed("The capture view is unavailable.")
         }
         if reason == .manual, snapshot.isAwaitingFreshFrame {
-            throw PinSessionError.freezeFailed(FrozenFrameError.noCompleteFrame.localizedDescription)
+            throw PinSessionError.noCompleteFrame
         }
         dismissCropSelection()
         dismissHoverPreview()
@@ -258,7 +261,7 @@ final class PinSession {
         showPresentation()
         try transition(.freeze(reason))
         errorMessage = reason == .captureInterrupted
-            ? "Capture was interrupted. The last complete frame is preserved."
+            ? interfaceCopy.text(.errorCaptureInterruptedKept)
             : nil
 
         let detachedCycle = detachCurrentCycle()
@@ -316,7 +319,7 @@ final class PinSession {
                 try? transition(.resumeFailed(previousFreezeReason))
                 await Self.stopCaptureCycle(detachedCycle)
             }
-            errorMessage = error.localizedDescription
+            errorMessage = userFacingMessage(for: error)
             notifyChange()
             throw error
         }
@@ -430,7 +433,7 @@ final class PinSession {
                     await self.markSourceUnavailable()
                 } else {
                     try? await self.freeze(reason: .captureInterrupted)
-                    self.errorMessage = error.localizedDescription
+                    self.errorMessage = userFacingMessage(for: error)
                     self.notifyChange()
                     self.onFailure?(error)
                 }
@@ -500,9 +503,9 @@ final class PinSession {
                 } else {
                     if state == .live, (try? captureView?.makeFrozenImage()) != nil {
                         try? await freeze(reason: .captureInterrupted)
-                        errorMessage = error.localizedDescription
+                        errorMessage = userFacingMessage(for: error)
                     } else {
-                        await failAndHide(reason: .captureFailed, message: error.localizedDescription)
+                        await failAndHide(reason: .captureFailed, message: userFacingMessage(for: error))
                     }
                 }
                 notifyChange()
@@ -585,7 +588,7 @@ final class PinSession {
         } catch {
             // Teardown must remain best-effort even if a future state is added
             // without an explicit stop edge.
-            errorMessage = error.localizedDescription
+            errorMessage = userFacingMessage(for: error)
         }
 
         hidePresentation()
@@ -652,7 +655,7 @@ final class PinSession {
             do {
                 try transition(.firstCompleteFrame)
             } catch {
-                errorMessage = error.localizedDescription
+                errorMessage = userFacingMessage(for: error)
                 onFailure?(error)
                 return
             }
@@ -840,13 +843,13 @@ final class PinSession {
                 try await freeze(reason: .captureInterrupted)
                 onFailure?(PinSessionError.captureResumeTimedOut)
             } catch {
-                await failAndHide(reason: .captureFailed, message: error.localizedDescription)
+                await failAndHide(reason: .captureFailed, message: userFacingMessage(for: error))
             }
             return
         }
 
         let message = previousFreezeReason == nil
-            ? "Window capture failed before the first complete frame arrived."
+            ? interfaceCopy.text(.errorCaptureStart)
             : nil
         await handleFirstFrameFailure(
             reason: .captureFailed,
@@ -869,7 +872,7 @@ final class PinSession {
         } catch {
             await failAndHide(
                 reason: .captureFailed,
-                message: error.localizedDescription
+                message: userFacingMessage(for: error)
             )
             return
         }
@@ -891,7 +894,7 @@ final class PinSession {
         if state == .starting {
             try? transition(.fail(.captureFailed))
         }
-        errorMessage = error.localizedDescription
+        errorMessage = userFacingMessage(for: error)
         hidePresentation()
         captureView?.clearAllPixels()
         let detachedCycle = detachCurrentCycle()
@@ -931,7 +934,7 @@ final class PinSession {
             } catch {
                 await failAndHide(
                     reason: .captureFailed,
-                    message: message.isEmpty ? error.localizedDescription : message
+                    message: message.isEmpty ? userFacingMessage(for: error) : message
                 )
             }
 
@@ -952,7 +955,7 @@ final class PinSession {
 
         switch state {
         case .starting:
-            let message = "The source window closed before the first frame arrived."
+            let message = interfaceCopy.text(.errorSourceClosed)
             await handleFirstFrameFailure(
                 reason: .sourceClosedBeforeFirstFrame,
                 message: message,
@@ -965,7 +968,7 @@ final class PinSession {
             } catch {
                 await failAndHide(
                     reason: .captureFailed,
-                    message: error.localizedDescription
+                    message: userFacingMessage(for: error)
                 )
             }
 
@@ -1480,7 +1483,7 @@ final class PinSession {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
-                self.errorMessage = error.localizedDescription
+                self.errorMessage = userFacingMessage(for: error)
                 self.notifyChange()
             }
         }
@@ -1568,6 +1571,23 @@ final class PinSession {
         configuration.capturesAudio = false
         configuration.ignoreShadowsSingleWindow = true
         return configuration
+    }
+
+    private var interfaceCopy: FuwaCopy {
+        presentationModel?.copy ?? FuwaCopy(language: .automatic())
+    }
+
+    /// Notices and pin rows go through FuwaCopy. System errors stay on the
+    /// localized description macOS already produced for this locale.
+    private func userFacingMessage(for error: Error) -> String {
+        switch error {
+        case is FuwaApplicationError, is GlobalHotKey.RegistrationError, is LaunchAtLoginError,
+             is PinCoordinatorError, is TargetResolutionError, is PinSessionError,
+             is FrozenFrameError, is WindowInventoryError:
+            return FuwaErrorMessage.localizedDescription(for: error, language: interfaceCopy.language)
+        default:
+            return error.localizedDescription
+        }
     }
 
     private func transition(_ event: PinEvent) throws {
