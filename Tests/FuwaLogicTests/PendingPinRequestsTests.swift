@@ -1,3 +1,5 @@
+import CoreGraphics
+import Foundation
 import FuwaCore
 
 func runPendingPinRequestsTests(runner: inout LogicTestRunner) {
@@ -71,4 +73,96 @@ func runPendingPinRequestsTests(runner: inout LogicTestRunner) {
         requests.reserve(windowID: 9, activeWindowIDs: [], maximumCount: 0) == .limitReached,
         "zero capacity admits no request"
     )
+
+    // Region pins share the same eight-slot limit as window pins.
+    requests.clear()
+    var activeRegionIDs = Set<UUID>()
+    for _ in 0..<8 {
+        guard let token = requests.reserveRegion(
+            activeWindowIDs: [],
+            activeRegionCount: activeRegionIDs.count,
+            maximumCount: 8
+        ) else {
+            runner.expect(false, "an empty region slot is admitted")
+            return
+        }
+        // The coordinator registers the session and releases its pending
+        // reservation in the same turn.
+        activeRegionIDs.insert(token)
+        requests.finish(regionToken: token)
+    }
+    runner.expect(
+        requests.reserve(windowID: 1, activeWindowIDs: [], activeRegionCount: activeRegionIDs.count,
+                         maximumCount: 8) == .limitReached,
+        "eight active region pins fill the shared limit for window pins"
+    )
+    runner.expect(
+        requests.reserveRegion(activeWindowIDs: [], activeRegionCount: activeRegionIDs.count,
+                               maximumCount: 8) == nil,
+        "eight active region pins fill the shared limit for region pins"
+    )
+
+    requests.clear()
+    var pendingRegionIDs = Set<UUID>()
+    for _ in 0..<8 {
+        guard let token = requests.reserveRegion(
+            activeWindowIDs: [], activeRegionCount: 0, maximumCount: 8
+        ) else {
+            runner.expect(false, "unresolved region requests reserve capacity before a session exists")
+            return
+        }
+        pendingRegionIDs.insert(token)
+    }
+    runner.expect(
+        requests.reserve(windowID: 1, activeWindowIDs: [], activeRegionCount: 0, maximumCount: 8)
+            == .limitReached,
+        "pending region reservations fill the shared limit for window pins"
+    )
+    runner.expect(
+        requests.reserveRegion(activeWindowIDs: [], activeRegionCount: 0, maximumCount: 8) == nil,
+        "pending region reservations fill the shared limit for region pins"
+    )
+    for token in pendingRegionIDs { requests.finish(regionToken: token) }
+    guard case .reserved = requests.reserve(
+        windowID: 1, activeWindowIDs: [], activeRegionCount: 0, maximumCount: 8
+    ) else {
+        runner.expect(false, "finishing a region reservation frees its slot")
+        return
+    }
+
+    requests.clear()
+    var mixedActiveWindows = Set<CGWindowID>()
+    for windowID in UInt32(1)...3 {
+        guard case .reserved(let token) = requests.reserve(
+            windowID: windowID, activeWindowIDs: mixedActiveWindows,
+            activeRegionCount: 3, maximumCount: 8
+        ) else {
+            runner.expect(false, "three window and three region pins leave room for two more")
+            return
+        }
+        mixedActiveWindows.insert(windowID)
+        requests.finish(windowID: windowID, token: token)
+    }
+    guard let fourthRegion = requests.reserveRegion(
+        activeWindowIDs: mixedActiveWindows, activeRegionCount: 3, maximumCount: 8
+    ) else {
+        runner.expect(false, "three active window pins and three active region pins leave room for a region")
+        return
+    }
+    guard case .reserved(let fourthWindowToken) = requests.reserve(
+        windowID: 4, activeWindowIDs: mixedActiveWindows,
+        activeRegionCount: 3, maximumCount: 8
+    ) else {
+        runner.expect(false, "three active window pins, three active region pins and one pending region leave room for a window")
+        return
+    }
+    // The fourth region session registers, while the fourth window request is
+    // still resolving.
+    requests.finish(regionToken: fourthRegion)
+    runner.expect(
+        requests.reserve(windowID: 5, activeWindowIDs: mixedActiveWindows,
+                         activeRegionCount: 4, maximumCount: 8) == .limitReached,
+        "four active window pins, four active region pins, and a pending window pin fill the limit"
+    )
+    requests.finish(windowID: 4, token: fourthWindowToken)
 }

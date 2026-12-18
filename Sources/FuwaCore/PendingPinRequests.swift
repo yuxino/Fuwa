@@ -1,8 +1,9 @@
 import CoreGraphics
 import Foundation
 
-/// Reservations survive suspension while a window is being resolved or started.
-/// A token scopes cleanup to its own request, even after clear-all and re-pin.
+/// Reservations survive suspension while a window or screen region is being
+/// resolved or started. A token scopes cleanup to its own request, even after
+/// clear-all and re-pin. Window and region pins share one capacity limit.
 public struct PendingPinRequests {
     public enum Admission: Equatable {
         case reserved(UUID)
@@ -10,32 +11,70 @@ public struct PendingPinRequests {
         case limitReached
     }
 
-    private var requests: [CGWindowID: UUID] = [:]
+    private var windowRequests: [CGWindowID: UUID] = [:]
+    private var regionRequests: Set<UUID> = []
 
     public init() {}
+
+    private func occupiedSlots(
+        activeWindowIDs: Set<CGWindowID>,
+        activeRegionCount: Int
+    ) -> Int {
+        // A starting window session is already in activeWindowIDs, but its
+        // request remains pending until startCapture returns. Count that
+        // window once, and count region sessions plus pending region requests
+        // alongside the window reservations.
+        activeWindowIDs.union(windowRequests.keys).count
+            + max(0, activeRegionCount)
+            + regionRequests.count
+    }
 
     public mutating func reserve(
         windowID: CGWindowID,
         activeWindowIDs: Set<CGWindowID>,
+        activeRegionCount: Int = 0,
         maximumCount: Int
     ) -> Admission {
-        guard requests[windowID] == nil else { return .duplicate }
-        // A starting session is already in activeWindowIDs, but its request
-        // remains pending until startCapture returns. Count that window once.
-        guard activeWindowIDs.union(requests.keys).count < maximumCount else {
+        guard windowRequests[windowID] == nil else { return .duplicate }
+        guard occupiedSlots(
+            activeWindowIDs: activeWindowIDs,
+            activeRegionCount: activeRegionCount
+        ) < maximumCount else {
             return .limitReached
         }
         let token = UUID()
-        requests[windowID] = token
+        windowRequests[windowID] = token
         return .reserved(token)
     }
 
+    /// Reserves one region-pin slot. Returns nil when the shared pin limit is full.
+    public mutating func reserveRegion(
+        activeWindowIDs: Set<CGWindowID>,
+        activeRegionCount: Int,
+        maximumCount: Int
+    ) -> UUID? {
+        guard occupiedSlots(
+            activeWindowIDs: activeWindowIDs,
+            activeRegionCount: activeRegionCount
+        ) < maximumCount else {
+            return nil
+        }
+        let token = UUID()
+        regionRequests.insert(token)
+        return token
+    }
+
     public mutating func finish(windowID: CGWindowID, token: UUID) {
-        guard requests[windowID] == token else { return }
-        requests.removeValue(forKey: windowID)
+        guard windowRequests[windowID] == token else { return }
+        windowRequests.removeValue(forKey: windowID)
+    }
+
+    public mutating func finish(regionToken: UUID) {
+        regionRequests.remove(regionToken)
     }
 
     public mutating func clear() {
-        requests.removeAll()
+        windowRequests.removeAll()
+        regionRequests.removeAll()
     }
 }

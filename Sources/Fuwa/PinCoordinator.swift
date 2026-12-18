@@ -45,7 +45,6 @@ final class PinCoordinator {
     private var sessionIDByWindowID: [CGWindowID: UUID] = [:]
     // Region pins have synthetic identities; they never enter sessionIDByWindowID.
     private var regionIDs = Set<UUID>()
-    private var pendingRegionAdds = 0
     private var insertionOrder: [UUID] = []
     private var pendingPinRequests = PendingPinRequests()
     private var pendingSessionOperations = Set<UUID>()
@@ -214,6 +213,7 @@ final class PinCoordinator {
         switch pendingPinRequests.reserve(
             windowID: intent.descriptor.id,
             activeWindowIDs: Set(sessionIDByWindowID.keys),
+            activeRegionCount: regionIDs.count,
             maximumCount: Self.maximumPinCount
         ) {
         case .reserved(let token):
@@ -284,11 +284,14 @@ final class PinCoordinator {
     }
 
     func addRegionPin(_ selection: RegionSelection) async throws {
-        guard pinCount + pendingRegionAdds < Self.maximumPinCount else {
+        guard let regionToken = pendingPinRequests.reserveRegion(
+            activeWindowIDs: Set(sessionIDByWindowID.keys),
+            activeRegionCount: regionIDs.count,
+            maximumCount: Self.maximumPinCount
+        ) else {
             throw PinCoordinatorError.pinLimitReached(maximum: Self.maximumPinCount)
         }
-        pendingRegionAdds += 1
-        defer { pendingRegionAdds -= 1 }
+        defer { pendingPinRequests.finish(regionToken: regionToken) }
 
         let requestedGeneration = operationGeneration
         let requestedVisibilityRevision = visibilityPolicy.globalVisibilityRevision
@@ -309,6 +312,9 @@ final class PinCoordinator {
         configureCallbacks(for: session)
         sessionsByID[session.id] = session
         regionIDs.insert(session.id)
+        // The session now occupies an active region slot. Release the pending
+        // reservation in the same turn so it is never counted twice.
+        pendingPinRequests.finish(regionToken: regionToken)
         insertionOrder.append(session.id)
         publishSnapshots()
 
