@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-12-19
+
+### English
+
+- Region pins now share the eight-picture limit with window pins, including requests that are still being resolved, so Fuwa can no longer exceed its limit after pinning screen regions or briefly reject a valid pin.
+- A paused Retina reference keeps its scale in points instead of jumping when the slider returns to 100%; new references at a screen corner try another diagonal instead of stacking exactly on an existing picture.
+- A LaunchAgent without `RunAtLoad` now shows Launch at Login as off, matching what launchd will do.
+- Crop and screen-region controls now have distinct labels in Simplified Chinese, Traditional Chinese, and Korean; leftover region-capture copy is localized (Return key, German informal wording, display titles).
+- Launching Fuwa a second time brings the running copy forward; the privacy policy now documents region capture and the login LaunchAgent.
+- VoiceOver reads the full menu-bar notice even when the visible title is shortened; pin and shortcut failures use the active language, and Cantonese (`yue`) falls back to Traditional Chinese.
+- The release checksum verifier accepts filenames containing spaces.
+- Requires macOS 14 or later; universal binary. Update from Settings or install the DMG. The package retains the project's stable local signature and is not Apple Developer ID signed or notarized. Automated tests, universal packaging, Sparkle framework-loading checks, and signature-pin verification were run on Apple Silicon; Intel hardware, native interactive acceptance, and a full updater installation were not revalidated.
+
+### 中文
+
+- 屏幕区域固定与窗口固定现在共用 8 个画面上限，进行中的请求也计入名额；修复固定多个区域后仍可继续固定窗口、或并发请求时误报上限的问题。
+- 修复 Retina 参考画面暂停后缩放比例按像素计算、导致滑杆回到 100% 时画面跳变的问题；屏幕边缘的新参考窗在首个方向被边缘抵消时会尝试其他对角线，避免与原画面完全重叠。
+- 缺少 `RunAtLoad` 的 LaunchAgent 现在会正确显示为未开启开机启动，与 launchd 的实际行为一致。
+- 简体中文、繁体中文和韩文的“裁剪画面”与“固定屏幕区域”标签现已区分；补全区域固定相关文案的本地化（回车键、德语非正式用语、显示器标题）。
+- 再次启动 Fuwa 会将正在运行的实例带到前台；隐私政策补充了区域固定与登录 LaunchAgent 的说明。
+- 菜单栏提示标题被截断时 VoiceOver 仍会朗读完整内容；固定与快捷键失败提示会跟随当前语言；粤语（`yue`）系统语言会回退到繁体中文。
+- 发布校验脚本现在支持文件名中包含空格的校验和文件。
+- 需要 macOS 14 或更新版本；通用二进制。可在设置中更新或安装 DMG。安装包沿用项目稳定本地签名，未使用 Apple Developer ID 签名或 Apple 公证。已在 Apple Silicon 上完成自动化测试、通用包构建、Sparkle 框架加载检查与签名钉校验；Intel 实机、原生交互验收及完整更新安装流程未重新验证。
+
 ## [1.4.3] - 2026-12-07
 
 ### English
