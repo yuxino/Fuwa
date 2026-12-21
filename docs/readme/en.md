@@ -50,4 +50,4 @@ Pull requests and AI-assisted contributions are welcome. See the [contribution g
 
 ---
 
-[Privacy](../privacy.md) · [Report an issue](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)
+[Privacy](../privacy.md) · [Report an issue](https://github.com/yuxino/fuwa/issues)

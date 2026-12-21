@@ -50,4 +50,4 @@ Les pull requests et les contributions assistées par IA sont les bienvenues. Co
 
 ---
 
-[Confidentialité](../privacy.md) · [Signaler un problème](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)
+[Confidentialité](../privacy.md) · [Signaler un problème](https://github.com/yuxino/fuwa/issues)

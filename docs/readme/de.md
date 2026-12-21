@@ -50,4 +50,4 @@ Pull Requests und KI-gestützte Beiträge sind willkommen. Weitere Informationen
 
 ---
 
-[Datenschutz](../privacy.md) · [Problem melden](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)
+[Datenschutz](../privacy.md) · [Problem melden](https://github.com/yuxino/fuwa/issues)

@@ -50,4 +50,4 @@
 
 ---
 
-[隱私說明](../privacy.md) · [問題回報](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)
+[隱私說明](../privacy.md) · [問題回報](https://github.com/yuxino/fuwa/issues)

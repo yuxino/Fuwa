@@ -50,4 +50,4 @@ PR과 AI 도구를 활용한 기여를 환영합니다. 자세한 내용은 [기
 
 ---
 
-[개인정보 보호](../privacy.md) · [문제 신고](https://github.com/yuxino/fuwa/issues) · [LINUX DO](https://linux.do)
+[개인정보 보호](../privacy.md) · [문제 신고](https://github.com/yuxino/fuwa/issues)
