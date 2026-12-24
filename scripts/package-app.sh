@@ -138,6 +138,7 @@ for FUWA_DEVELOPMENT_DIRECTORY in Headers PrivateHeaders Modules; do
 done
 cp "${FUWA_PROJECT_DIR}/Resources/Info.plist" "${FUWA_CONTENTS_DIR}/Info.plist"
 cp "${FUWA_PROJECT_DIR}/Resources/AppIcon.icns" "${FUWA_RESOURCES_DIR}/AppIcon.icns"
+cp "${FUWA_PROJECT_DIR}/Resources/FuwaPortrait.png" "${FUWA_RESOURCES_DIR}/FuwaPortrait.png"
 for FUWA_LOCALIZATION_DIR in "${FUWA_PROJECT_DIR}"/Resources/*.lproj; do
     cp -R "${FUWA_LOCALIZATION_DIR}" "${FUWA_RESOURCES_DIR}/${FUWA_LOCALIZATION_DIR:t}"
 done

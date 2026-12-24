@@ -9,47 +9,50 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                settingsGroup(copy.text(.general)) {
+            VStack(alignment: .leading, spacing: 16) {
+                settingsGroup(copy.text(.general), symbol: "globe") {
                     languageControls
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 8)
                 }
 
-                settingsGroup(copy.text(.keyboardShortcuts)) {
-                    pinShortcutControls
-                        .padding(.vertical, 10)
+                settingsGroup(copy.text(.keyboardShortcuts), symbol: "keyboard") {
+                    shortcut(.pin, title: .pinShortcutAction, help: .shortcutNote,
+                             active: model.shortcutIsActive)
+                        .padding(.vertical, 8)
                     rowDivider
-                    visibilityShortcutControls
-                        .padding(.vertical, 10)
+                    shortcut(.visibility, title: .visibilityShortcutAction, help: .visibilityShortcutNote,
+                             active: model.visibilityShortcutIsActive)
+                        .padding(.vertical, 8)
                     rowDivider
-                    regionShortcutControls
-                        .padding(.vertical, 10)
+                    shortcut(.regionCapture, title: .selectRegion, help: .regionShortcutNote,
+                             active: model.regionCaptureShortcutIsActive)
+                        .padding(.vertical, 8)
                     rowDivider
                     holdToHideControls
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 8)
                 }
 
-                settingsGroup(copy.text(.startupAndDock)) {
+                settingsGroup(copy.text(.startupAndDock), symbol: "dock.rectangle") {
                     launchAtLoginControls
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 8)
                     rowDivider
                     keepInDockControls
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 8)
                 }
 
-                settingsGroup(copy.text(.permissions)) {
+                settingsGroup(copy.text(.permissions), symbol: "lock.shield") {
                     PermissionSettingsRow(
                         title: copy.text(.screenRecording),
                         note: copy.text(.screenRecordingNote),
                         state: model.screenRecordingPermission,
                         copy: copy,
-                        openSettings: model.openScreenRecordingSettings
+                        openSettings: model.requestScreenRecordingPermission
                     )
                 }
 
-                settingsGroup(copy.text(.softwareUpdate)) {
+                settingsGroup(copy.text(.softwareUpdate), symbol: "arrow.down.circle") {
                     softwareUpdateControls
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 8)
                 }
 
                 rowDivider
@@ -78,54 +81,34 @@ struct SettingsView: View {
             .padding(.top, 18)
             .padding(.bottom, 20)
         }
+        .tint(FuwaAppearance.lavender)
         .scrollIndicators(.automatic)
         .fuwaDropdowns()
     }
 
-    private var pinShortcutControls: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                shortcutDescription
-                Spacer(minLength: 10)
-                ShortcutRecorder(model: model)
+    private func shortcut(_ purpose: ShortcutRecordingPurpose, title: FuwaString, help: FuwaString,
+                          active: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(copy.text(title))
+                    .font(FuwaTypography.settingTitle)
+                    .fixedSize(horizontal: false, vertical: true)
+                FuwaHelpIcon(title: copy.text(title), text: copy.text(help))
+                Spacer(minLength: 4)
+                // Keep a single recorder mounted when a longer prompt replaces
+                // the shortcut, so keyboard focus survives the layout change.
+                ShortcutRecorder(model: model, purpose: purpose)
                     .frame(maxWidth: 170, alignment: .trailing)
+                    .fixedSize(horizontal: true, vertical: true)
+                    .layoutPriority(1)
             }
-            VStack(alignment: .leading, spacing: 10) {
-                shortcutDescription
-                ShortcutRecorder(model: model)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    private var visibilityShortcutControls: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                visibilityShortcutDescription
-                Spacer(minLength: 10)
-                ShortcutRecorder(model: model, purpose: .visibility)
-                    .frame(maxWidth: 170, alignment: .trailing)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                visibilityShortcutDescription
-                ShortcutRecorder(model: model, purpose: .visibility)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    private var regionShortcutControls: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                regionShortcutDescription
-                Spacer(minLength: 10)
-                ShortcutRecorder(model: model, purpose: .regionCapture)
-                    .frame(maxWidth: 170, alignment: .trailing)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                regionShortcutDescription
-                ShortcutRecorder(model: model, purpose: .regionCapture)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            if !active {
+                Label(copy.text(purpose == .visibility ? .visibilityShortcutInactive : .shortcutInactive),
+                      systemImage: "exclamationmark.circle")
+                    .font(.caption)
+                    .foregroundStyle(FuwaAppearance.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
             }
         }
     }
@@ -373,53 +356,6 @@ struct SettingsView: View {
             .keyboardShortcut("q", modifiers: .command)
     }
 
-    private var shortcutDescription: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                Text(copy.text(.pinShortcut)).font(FuwaTypography.settingTitle)
-                FuwaHelpIcon(title: copy.text(.pinShortcut), text: copy.text(.shortcutNote))
-            }
-
-            if !model.shortcutIsActive {
-                Label(copy.text(.shortcutInactive), systemImage: "exclamationmark.circle")
-                    .font(.caption)
-                    .foregroundStyle(FuwaAppearance.warning)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    private var visibilityShortcutDescription: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                Text(copy.text(.visibilityShortcut)).font(FuwaTypography.settingTitle)
-                FuwaHelpIcon(title: copy.text(.visibilityShortcut), text: copy.text(.visibilityShortcutNote))
-            }
-            if !model.visibilityShortcutIsActive {
-                Label(copy.text(.visibilityShortcutInactive), systemImage: "exclamationmark.circle")
-                    .font(.caption).foregroundStyle(FuwaAppearance.warning)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    private var regionShortcutDescription: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                Text(copy.text(.regionShortcut)).font(FuwaTypography.settingTitle)
-                FuwaHelpIcon(title: copy.text(.regionShortcut), text: copy.text(.regionShortcutNote))
-            }
-            if !model.regionCaptureShortcutIsActive {
-                Label(copy.text(.shortcutInactive), systemImage: "exclamationmark.circle")
-                    .font(.caption).foregroundStyle(FuwaAppearance.warning)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
     private var launchAtLoginControls: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 12) {
@@ -471,17 +407,20 @@ struct SettingsView: View {
 
     private func settingsGroup<Content: View>(
         _ title: String,
+        symbol: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 10) {
+            HStack(spacing: 7) {
+                Image(systemName: symbol)
+                    .frame(width: 16)
+                    .accessibilityHidden(true)
                 Text(title)
-                    .font(FuwaTypography.sectionTitle)
-                    .foregroundStyle(FuwaAppearance.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                rowDivider
             }
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(FuwaAppearance.lavender)
             VStack(alignment: .leading, spacing: 0, content: content)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -517,7 +456,7 @@ private struct PermissionSettingsRow: View {
                 permissionControls
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 8)
         .accessibilityElement(children: .contain)
     }
 
@@ -530,7 +469,7 @@ private struct PermissionSettingsRow: View {
 
     private var permissionControls: some View {
         VStack(alignment: .trailing, spacing: 6) {
-            Label(copy.text(state == .granted ? .ready : .permissionNotEnabled),
+            Label(copy.text(state == .granted ? .ready : state == .unknown ? .permissionUnknown : .permissionNotEnabled),
                   systemImage: state == .granted ? "checkmark.circle" : "minus.circle")
                 .font(.caption)
                 .foregroundStyle(state == .granted ? FuwaAppearance.success : FuwaAppearance.warning)
@@ -538,13 +477,14 @@ private struct PermissionSettingsRow: View {
                 openSettingsButton
             }
         }
-        .fixedSize(horizontal: true, vertical: false)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var openSettingsButton: some View {
-        Button(copy.text(.openSettings), action: openSettings)
+        let label = copy.text(state == .unknown ? .allowScreenRecording : .openSettings)
+        return Button(label, action: openSettings)
             .buttonStyle(FuwaQuietButtonStyle())
-            .help(copy.text(.openSettings))
+            .help(label)
             .accessibilityHint(note)
     }
 }

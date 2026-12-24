@@ -1,21 +1,12 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="112" alt="Fuwa app icon">
+  <img src="../images/app-icon.png" width="96" alt="Fuwa app icon">
   <h1>Fuwa</h1>
-  <p>A free, open-source window pinning tool for Mac.<br>Press <code>⌥⌘P</code> to pin the current window’s picture on top.</p>
+  <p>Free, open-source window pinning for Mac. Press <code>⌥⌘P</code> in Terminal and watch the output as you code.</p>
+  <p>Pause a tutorial on a tricky step, or keep a reference image beside your canvas.</p>
   <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="Latest release"></a>
-    <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Total downloads"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="CI status on main"></a>
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT license"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2F%20Intel-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="Universal binary: Apple Silicon and Intel"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>Download Fuwa</strong></a>
-    · <a href="https://fuwa.yuxino.cn">Online demo</a>
-    · <a href="../floating-reference.md">User guide</a>
+    <a href="https://fuwa.yuxino.cn/en.html#playground"><strong>Pin a reference and sketch in your browser</strong></a>
+    · <a href="https://github.com/yuxino/fuwa/releases/latest">Download for Mac</a>
+    · <a href="../floating-reference.md#english">User guide</a>
   </p>
   <p>
     <a href="../../README.md">简体中文</a>
@@ -28,26 +19,31 @@
   </p>
 </div>
 
-![Fuwa browser demo: a reference image pinned above a drawing canvas](../images/readme-preview-en.webp)
-
-## Features
-
-- **Follow or place independently**: By default, the picture moves and resizes with the original window. Switch to Reference Window to move it yourself, drag its lower-right corner to resize it in proportion, or set 40–200% with the Scale slider in the controls panel. New references stagger automatically instead of stacking exactly on top of each other.
-- **Pin a screen region**: Press `⇧⌘R`, drag a rectangle on any display, and pin that part of the screen as a live reference. Return confirms, Escape cancels.
-- **Hover toolbar**: Point at a reference picture to reveal a capsule toolbar for playback, frame rate, opacity, corner radius, Spaces and always-on-top.
-- **Crop and click through**: Show only a selected area. Clicks pass through the pinned picture, so you can keep using the app underneath.
-- **Hide temporarily**: Press `⌥⇧⌘P` to hide or show all pictures without unpinning them.
+[![A pinned window in the Fuwa browser demo](../images/readme-preview-en.webp)](https://fuwa.yuxino.cn/en.html#playground)
 
 ## Install and use
 
-1. [Download Fuwa](https://github.com/yuxino/fuwa/releases/latest), open the `.dmg`, and drag Fuwa into Applications. Requires macOS 14 or later.
-2. Open Fuwa and allow Screen Recording when prompted. Window images are processed on your Mac and never uploaded.
-3. Bring the window you want to pin to the front and press `⌥⌘P`. To unpin it, point at the pinned picture and press the shortcut again.
+1. Download the DMG from [GitHub Releases](https://github.com/yuxino/fuwa/releases/latest), open it and drag Fuwa to Applications. Open Fuwa and allow **Screen Recording** in **Getting Started**. Reopen the guide with the question mark at the top right of Fuwa. Images stay on your Mac. No Accessibility permission is required.
+2. Bring Terminal forward and press `⌥⌘P`. Or open **Fuwa → Choose a Window** in the menu bar, search by app name or window title, use ↑ and ↓ to select a result and press Return.
+3. The live view follows its source and lets clicks through. Find Terminal in Fuwa’s list and click its **Reference Window** button with the picture-in-picture icon. Click the window title, use **Choose Area** to keep the last few lines and drag the view beside your editor.
+4. Click the lock in the list to let clicks pass through the reference. Unlock it in the list or menu bar to move it, resize it or double-click it to return to Terminal.
 
-To pin part of the screen instead of a whole window, press `⇧⌘R`, drag a rectangle, then press Return. You can also pick a window from Fuwa’s menu bar icon.
+## Default shortcuts
 
-Pull requests and AI-assisted contributions are welcome. See the [contribution guide](../../.github/CONTRIBUTING.md).
+| Shortcut | Action |
+| --- | --- |
+| `⌥⌘P` | Pin or unpin the active window. If the pointer is over a pinned view, unpin that view. |
+| `⇧⌘R` | Drag to select a region and use the arrows to adjust it, or press `⌘A` to select the entire display under the pointer. Press Return to confirm or Esc to cancel. |
+| `⌥⇧⌘P` | Hide or show all views. Paused views stay paused. |
+
+Click the gear at the top right of Fuwa to change all three shortcuts in **Settings**. Pin up to 8 windows and regions in total. Other windows can appear in a region as they move over it. Pausing holds a frame while the source app keeps running. Protected video may be blank.
+
+## Downloads and updates
+
+Requires macOS 14 or later on Apple silicon or Intel. Fuwa uses a local signing certificate. It has no Apple Developer ID signature or Apple notarization. If macOS blocks it, check the download source and the SHA-256 checksum for that release.
+
+Open **Settings → Check for Updates**, confirm the download and restart Fuwa when prompted. To roll back, quit Fuwa, download the earlier Mac DMG from [Releases](https://github.com/yuxino/fuwa/releases), verify its checksum and replace Fuwa in Applications.
 
 ---
 
-[Privacy](../privacy.md) · [Report an issue](https://github.com/yuxino/fuwa/issues)
+[Privacy](../privacy.md#english) · [Report an issue](https://github.com/yuxino/fuwa/issues) · [Contribute](../../.github/CONTRIBUTING.md) · [MIT license](../../LICENSE) · [CI](https://github.com/yuxino/fuwa/actions/workflows/ci.yml)

@@ -1,21 +1,12 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="112" alt="Fuwa-App-Symbol">
+  <img src="../images/app-icon.png" width="96" alt="Fuwa-App-Symbol">
   <h1>Fuwa</h1>
-  <p>Ein kostenloses Open-Source-Werkzeug zum Anheften von Fenstern auf dem Mac.<br>Drücke <code>⌥⌘P</code>, um das Bild des aktiven Fensters im Vordergrund anzuheften.</p>
+  <p>Kostenlose Open-Source-App zum Anheften von Fenstern auf dem Mac.<br>Drücke im Terminal <code>⌥⌘P</code>, um die Ausgabe beim Programmieren im Blick zu behalten.</p>
+  <p>Halte ein Tutorial an einer kniffligen Stelle an oder lege deine Vorlage neben die Zeichenfläche.</p>
   <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="Neueste Version"></a>
-    <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Downloads insgesamt"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="CI-Status auf main"></a>
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT-Lizenz"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2F%20Intel-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="Universal-Binary: Apple Silicon und Intel"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>Fuwa herunterladen</strong></a>
-    · <a href="https://fuwa.yuxino.cn">Online-Demo</a>
-    · <a href="../floating-reference.md">Anleitung</a>
+    <a href="https://fuwa.yuxino.cn/de.html#playground"><strong>Im Browser eine Vorlage anheften und zeichnen</strong></a>
+    · <a href="https://github.com/yuxino/fuwa/releases/latest">Für Mac laden</a>
+    · <a href="../floating-reference.md#english">Anleitung auf Englisch und Chinesisch</a>
   </p>
   <p>
     <a href="../../README.md">简体中文</a>
@@ -28,26 +19,31 @@
   </p>
 </div>
 
-![Fuwa-Browser-Demo: Ein Referenzbild ist über einer Zeichenfläche angeheftet](../images/readme-preview-de.webp)
-
-## Funktionen
-
-- **Folgen oder frei platzieren**: Standardmäßig bewegt sich das Bild mit dem Originalfenster und ändert mit ihm seine Größe. Wechsle zum Referenzfenster, um es selbst zu verschieben, es an der unteren rechten Ecke proportional zu skalieren oder im Steuerungsbereich mit dem Regler „Skalierung“ auf 40–200 % einzustellen. Neue Referenzen werden automatisch versetzt angeordnet, statt sich exakt zu überlagern.
-- **Bildschirmbereich anheften**: Drücke `⇧⌘R`, ziehe auf einem beliebigen Display ein Rechteck und hefte diesen Bildschirmbereich als Live-Referenz an. Return bestätigt, Escape bricht ab.
-- **Hover-Werkzeugleiste**: Zeige auf ein Referenzbild, um eine kapselförmige Leiste einzublenden: Wiedergabe/Pause, Bildrate, Deckkraft, Eckenradius, Spaces und immer im Vordergrund.
-- **Zuschneiden und durchklicken**: Zeige nur einen ausgewählten Ausschnitt. Klicks gehen durch das angeheftete Bild hindurch, sodass du die App darunter weiter bedienen kannst.
-- **Vorübergehend ausblenden**: Drücke `⌥⇧⌘P`, um alle Bilder aus- oder wieder einzublenden, ohne sie zu lösen.
+[![Angeheftetes Fenster in der Browserdemo von Fuwa](../images/readme-preview-de.webp)](https://fuwa.yuxino.cn/de.html#playground)
 
 ## Installation und Bedienung
 
-1. [Lade Fuwa herunter](https://github.com/yuxino/fuwa/releases/latest), öffne die `.dmg`-Datei und ziehe Fuwa in den Ordner „Programme“. Du benötigst macOS 14 oder neuer.
-2. Öffne Fuwa und erlaube die Bildschirmaufnahme, wenn du dazu aufgefordert wirst. Die Fensterbilder werden auf deinem Mac verarbeitet und nicht hochgeladen.
-3. Hole das gewünschte Fenster in den Vordergrund und drücke `⌥⌘P`. Zum Lösen bewegst du den Zeiger über das angeheftete Bild und drückst die Tastenkombination erneut.
+1. Lade die DMG-Datei von [GitHub Releases](https://github.com/yuxino/fuwa/releases/latest), öffne sie und ziehe Fuwa in den Ordner „Programme“. Öffne Fuwa und erlaube unter **Erste Schritte** die **Bildschirmaufnahme**. Über das Fragezeichen oben rechts öffnest du die Anleitung erneut. Die Bilder bleiben auf deinem Mac. Der Zugriff auf Bedienungshilfen ist nicht erforderlich.
+2. Hol das Terminal in den Vordergrund und drücke `⌥⌘P`. Über **Fuwa → Fenster auswählen** in der Menüleiste kannst du auch nach dem App-Namen oder Fenstertitel suchen. Wähle das Fenster mit ↑ und ↓ aus und drücke die Eingabetaste.
+3. Standardmäßig folgt das Bild dem Originalfenster und lässt Klicks durch. Klicke in der Terminal-Zeile der Fuwa-Liste auf **Referenzfenster** (Bild-in-Bild-Symbol). Klicke auf den Fenstertitel, schneide das Bild mit **Bereich wählen** auf die letzten Zeilen zu und ziehe es neben deinen Editor.
+4. Klicke in der Liste auf das Schloss, um die Inhalte darunter anzuklicken. Entsperre die Ansicht in der Liste oder Menüleiste. Jetzt kannst du sie verschieben, ihre Größe ändern oder per Doppelklick zum Terminal zurückkehren.
 
-Um einen Teil des Bildschirms statt eines ganzen Fensters anzuheften, drücke `⇧⌘R`, ziehe ein Rechteck und drücke Return. Du kannst das Fenster auch über das Fuwa-Symbol in der Menüleiste auswählen.
+## Standardkurzbefehle
 
-Pull Requests und KI-gestützte Beiträge sind willkommen. Weitere Informationen stehen im [Leitfaden für Beiträge](../../.github/CONTRIBUTING.md).
+| Kurzbefehl | Aktion |
+| --- | --- |
+| `⌥⌘P` | Das aktive Fenster anheften oder lösen. Liegt der Zeiger auf einer angehefteten Ansicht, wird diese gelöst. |
+| `⇧⌘R` | Ein Rechteck aufziehen und mit den Pfeiltasten verschieben oder mit `⌘A` den gesamten Bildschirm unter dem Zeiger auswählen. Mit der Eingabetaste bestätigen oder mit Esc abbrechen. |
+| `⌥⇧⌘P` | Alle Ansichten aus- oder einblenden. Angehaltene Bilder bleiben angehalten. |
+
+Über das Zahnrad oben rechts öffnest du die **Einstellungen** und kannst alle drei Kurzbefehle ändern. Insgesamt lassen sich bis zu 8 Fenster und Bereiche anheften. Schiebst du ein Fenster über einen ausgewählten Bereich, erscheint es im Bild. Bei einer Pause läuft die ursprüngliche App weiter. Geschützte Videos bleiben möglicherweise schwarz.
+
+## Download und Updates
+
+Fuwa läuft ab macOS 14 auf Macs mit Apple-Chip oder Intel-Prozessor. Die App ist mit einem lokalen Zertifikat signiert. Sie trägt keine Signatur mit einer Apple Developer ID und wurde von Apple nicht notarisiert. Falls macOS den Start blockiert, prüfe die Downloadquelle und die SHA-256-Prüfsumme dieser Version.
+
+Wähle **Einstellungen → Nach Updates suchen**, bestätige den Download und starte Fuwa nach Aufforderung neu. Um zu einer früheren Version zurückzukehren, beende Fuwa und lade die entsprechende Mac-DMG-Datei aus den [Releases](https://github.com/yuxino/fuwa/releases). Vergleiche die Prüfsumme und ersetze Fuwa im Ordner „Programme“.
 
 ---
 
-[Datenschutz](../privacy.md) · [Problem melden](https://github.com/yuxino/fuwa/issues)
+[Datenschutz](../privacy.md#english) · [Problem melden](https://github.com/yuxino/fuwa/issues) · [Mitwirken](../../.github/CONTRIBUTING.md) · [MIT-Lizenz](../../LICENSE) · [CI](https://github.com/yuxino/fuwa/actions/workflows/ci.yml)

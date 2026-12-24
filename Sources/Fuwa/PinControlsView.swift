@@ -22,6 +22,7 @@ extension PinSnapshot {
 
     func statusTitle(_ copy: FuwaCopy) -> String {
         var parts = [stateTitle(copy)]
+        if options.isLocked { parts.append(copy.text(.lockedReference)) }
         if isHidden { parts.append(copy.text(.hidden)) }
         if state == .live, !isAwaitingFreshFrame, options.notifiesWhenIdle, isIdle { parts.append(copy.text(.pictureIdle)) }
         return parts.joined(separator: " · ")
@@ -29,6 +30,7 @@ extension PinSnapshot {
 
     func statusText(_ copy: FuwaCopy) -> Text {
         var text = Text(stateTitle(copy)).foregroundColor(stateColor)
+        if options.isLocked { text = text + Text(" · \(copy.text(.lockedReference))").foregroundColor(FuwaAppearance.lavender) }
         if isHidden { text = text + Text(" · \(copy.text(.hidden))").foregroundColor(FuwaAppearance.secondaryText) }
         if state == .live, !isAwaitingFreshFrame, options.notifiesWhenIdle, isIdle {
             text = text + Text(" · \(copy.text(.pictureIdle))").foregroundColor(FuwaAppearance.secondaryText)
@@ -100,26 +102,20 @@ struct PinControlsView: View {
     var body: some View {
         if let pin = model.pins.first(where: { $0.id == pinID }) {
             VStack(alignment: .leading, spacing: 0) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center, spacing: 10) {
-                        windowDetails(pin)
-                        PinPlaybackButton(model: model, pin: pin)
-                        dismissButton
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .top, spacing: 8) {
-                            windowDetails(pin)
-                            dismissButton
-                        }
-                        PinPlaybackButton(model: model, pin: pin)
-                    }
+                HStack(spacing: 8) {
+                    windowDetails(pin)
+                    dismissButton
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
-                Divider().opacity(0.5).padding(.vertical, 12)
+                // Reserve 28 pt for panel insets, 10 above the tabs,
+                // 9 for the divider and its gap, and 8 above the actions.
                 PinReferenceOptionsView(model: model, pin: pin, section: $section,
-                    maximumHeight: max(24, maximumHeight - headerHeight - footerHeight - 74))
-                Divider().opacity(0.5).padding(.top, 12)
-                HStack {
+                    maximumHeight: max(24, maximumHeight - headerHeight - footerHeight - 55))
+                    .padding(.top, 10)
+                Divider().opacity(0.5).padding(.top, 8)
+                HStack(spacing: 8) {
+                    PinPlaybackButton(model: model, pin: pin)
+                    Spacer(minLength: 0)
                     Button { model.unpin(pin.id) } label: {
                         Label(model.copy.text(.unpin), systemImage: "pin.slash")
                     }
@@ -128,7 +124,6 @@ struct PinControlsView: View {
                     .disabled(model.busyPinIDs.contains(pin.id) || model.isClearingAll)
                     .help(model.copy.text(.removeExplanation))
                     .accessibilityHint(model.copy.text(.removeExplanation))
-                    Spacer(minLength: 0)
                 }
                 .padding(.top, 8)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footerHeight = $0 - 8 }
@@ -158,16 +153,18 @@ struct PinControlsView: View {
 
     private func windowDetails(_ pin: PinSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(pin.windowTitle).font(.callout.weight(.semibold))
+            Text(pin.windowTitle).font(.body.weight(.semibold))
                 .lineLimit(1).truncationMode(.middle)
                 .help(pin.windowTitle)
             HStack(spacing: 6) {
                 if pin.applicationName != pin.windowTitle {
                     Text(pin.applicationName)
-                        .font(.caption2).foregroundStyle(FuwaAppearance.secondaryText)
+                        .font(.caption).foregroundStyle(FuwaAppearance.secondaryText)
                         .lineLimit(1).truncationMode(.middle)
+                        .help(pin.applicationName)
                 }
                 pinStatus(pin)
+                    .layoutPriority(1)
                 if model.busyPinIDs.contains(pin.id) || pin.isAwaitingFreshFrame {
                     ProgressView().controlSize(.mini)
                         .accessibilityLabel(model.copy.text(.restoringPicture))
@@ -178,7 +175,7 @@ struct PinControlsView: View {
     }
     private func pinStatus(_ pin: PinSnapshot) -> some View {
         pin.statusText(model.copy)
-            .font(.caption2)
+            .font(.caption.weight(.medium))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel(pin.statusTitle(model.copy))
     }

@@ -52,6 +52,11 @@ struct OffscreenPresentationTests {
                 windowTitle: "A reference window with a long title for layout verification",
                 state: .live, errorMessage: nil, options: referenceOptions, isIdle: true)
             model.updatePins([reference, paused])
+            for width in [252, 160, 84] {
+                try save(PinHoverToolbarView(model: model, pinID: reference.id)
+                    .frame(width: CGFloat(width), height: 34),
+                    to: "\(output)/\(language)-hover-toolbar-\(width).png")
+            }
             try save(PinControlsView(model: model, pinID: reference.id).frame(width: PinOptionsPopoverLayout.preferredWidth), to: "\(output)/\(language)-reference-controls.png")
             try save(PinControlsView(model: model, pinID: reference.id, maximumHeight: 300)
                 .frame(width: 320).environment(\.dynamicTypeSize, .accessibility3),

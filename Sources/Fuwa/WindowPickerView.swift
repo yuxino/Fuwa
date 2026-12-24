@@ -36,6 +36,32 @@ struct FuwaWindowChoice: Identifiable, Sendable {
     }
 }
 
+/// Keep the keyboard target tied to the actual source identity as rows filter or refresh.
+struct WindowPickerResults {
+    let rows: [FuwaWindowChoice]
+    let pinned: Set<CGWindowID>
+    private let selectable: [CGWindowID]
+    private let selection: Int?
+
+    init(choices: [FuwaWindowChoice], query: String, pinned: Set<CGWindowID>, preferred: CGWindowID?) {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        rows = query.isEmpty ? choices : choices.filter {
+            "\($0.applicationName) \($0.title)".localizedStandardContains(query)
+        }
+        self.pinned = pinned
+        let available = rows.map(\.id).filter { !pinned.contains($0) }
+        selectable = available
+        selection = preferred.flatMap { available.firstIndex(of: $0) } ?? available.indices.first
+    }
+
+    var selectedID: CGWindowID? { selection.map { selectable[$0] } }
+
+    func moving(down: Bool) -> CGWindowID? {
+        guard let selection else { return nil }
+        return selectable[min(max(0, selection + (down ? 1 : -1)), selectable.count - 1)]
+    }
+}
+
 @MainActor
 struct WindowPickerView: View {
     @ObservedObject var model: AppModel
@@ -47,7 +73,7 @@ struct WindowPickerView: View {
     @ObservedObject private var thumbnails: WindowThumbnailController
     @State private var refreshTask: Task<Void, Never>?
     @State private var refreshRevision = UUID()
-    @FocusState private var searchFocused: Bool
+    @State private var preferredID: CGWindowID?
     private var copy: FuwaCopy { model.copy }
 
     init(model: AppModel) {
@@ -55,103 +81,182 @@ struct WindowPickerView: View {
         self.thumbnails = model.windowThumbnails
     }
 
-    private var filtered: [FuwaWindowChoice] {
-        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return choices.filter { query.isEmpty || "\($0.applicationName) \($0.title)".localizedCaseInsensitiveContains(query) }
+    private var results: WindowPickerResults {
+        WindowPickerResults(choices: choices, query: search, pinned: Set(model.pins.map(\.sourceWindowID)),
+                            preferred: preferredID)
     }
 
+    private var busy: Bool { model.isPinningFrontWindow || model.isClearingAll }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text(copy.text(.chooseWindow)).font(.title3.weight(.semibold))
-                Spacer()
-                Button(copy.text(.cancel)) { stopPickerWork(); dismiss() }
-                    .keyboardShortcut(.cancelAction)
+        let results = results
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(spacing: 12) {
+                HStack(spacing: 12) {
+                    Text(copy.text(.chooseWindow))
+                        .font(.title3.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    if results.selectedID != nil {
+                        Text(copy.text(.pickerKeyboardHelp))
+                            .font(.callout).foregroundStyle(FuwaAppearance.secondaryText)
+                    }
+                }
+                HStack(spacing: 8) {
+                    WindowSearchField(
+                        prompt: copy.text(.searchWindows), hint: copy.text(.pickerKeyboardHelp),
+                        text: $search, move: { preferredID = self.results.moving(down: $0) },
+                        submit: pinSelection, cancel: cancel
+                    )
+                    .frame(height: 30)
+                    FuwaIconButton(symbol: "arrow.clockwise", label: copy.text(.refreshWindows),
+                                   isBusy: loading, action: refresh)
+                        .keyboardShortcut("r", modifiers: .command)
+                        .help("\(copy.text(.refreshWindows))  ⌘R")
+                }
             }
-            TextField(copy.text(.searchWindows), text: $search)
-                .textFieldStyle(.roundedBorder)
-                .focused($searchFocused)
+            .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 10)
             if loading {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityLabel(copy.text(.refreshWindows))
             } else if let error {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(error).foregroundStyle(.secondary)
+                VStack(spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle").font(.title2)
+                        .foregroundStyle(FuwaAppearance.warning)
+                        .accessibilityHidden(true)
+                    Text(error).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                     if model.screenRecordingPermission != .granted {
-                        Button(copy.text(.openSettings), action: model.openScreenRecordingSettings)
+                        Button(copy.text(model.screenRecordingPermission == .unknown ? .allowScreenRecording : .openSettings),
+                               action: model.requestScreenRecordingPermission)
+                            .buttonStyle(FuwaPrimaryButtonStyle(expands: false))
                     }
                     Button(copy.text(.refreshWindows), action: refresh)
+                        .buttonStyle(FuwaQuietButtonStyle())
                 }
-                .frame(maxHeight: .infinity, alignment: .top)
+                .padding(.horizontal, 24)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if results.rows.isEmpty {
+                Label(copy.text(.noWindowsFound), systemImage: "magnifyingglass")
+                    .foregroundStyle(FuwaAppearance.secondaryText)
+                    .padding(.horizontal, 24)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(filtered) { choice in
-                            let pinned = model.pins.contains { $0.sourceWindowID == choice.id }
-                            Button {
-                                stopPickerWork()
-                                model.pinWindow(choice)
-                                dismiss()
-                            } label: {
-                                HStack(spacing: 12) {
-                                    ZStack {
-                                        FuwaApplicationIcon(bundleIdentifier: choice.bundleIdentifier, applicationName: choice.applicationName, size: 24)
-                                        WindowThumbnailView(controller: thumbnails, descriptor: choice.intent.descriptor)
-                                    }
-                                    .frame(width: 96, height: 60)
-                                    .background(FuwaAppearance.sidebar)
-                                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(FuwaAppearance.border))
-                                    .accessibilityHidden(true)
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(choice.title).font(.body.weight(.medium)).lineLimit(1)
-                                        Text(choice.applicationName).font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: pinned ? "checkmark" : "plus")
-                                }
-                                .padding(.vertical, 12)
-                                .padding(.horizontal, 10)
-                                .contentShape(Rectangle())
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: 2) {
+                            ForEach(results.rows) { choice in
+                                row(choice, pinned: results.pinned.contains(choice.id),
+                                    selected: results.selectedID == choice.id)
                             }
-                            .buttonStyle(FuwaRowButtonStyle(selected: pinned))
-                            .accessibilityAddTraits(pinned ? .isSelected : [])
-                            .disabled(pinned || model.isPinningFrontWindow || model.isClearingAll)
-                            .onAppear { thumbnails.request(choice.intent.descriptor) }
-                            .onDisappear { thumbnails.release(choice.intent.descriptor) }
-                            Divider()
                         }
-                        if filtered.isEmpty {
-                            Text(copy.text(.noWindowsFound)).foregroundStyle(.secondary).padding(.vertical, 24)
-                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
                     }
-                }
-                HStack {
-                    Button {
-                        stopPickerWork()
-                        dismiss()
-                        model.beginRegionCapture()
-                    } label: {
-                        Label(copy.text(.selectRegion), systemImage: "rectangle.dashed")
+                    .onChange(of: results.selectedID, initial: true) { _, selected in
+                        if let selected { proxy.scrollTo(selected) }
                     }
-                    .disabled(model.isPinningFrontWindow || model.isClearingAll || model.isCapturingRegion)
-                    .help(copy.text(.regionShortcutNote))
-                    Spacer()
-                    Button(copy.text(.refreshWindows), action: refresh)
                 }
             }
+            Divider()
+            HStack(spacing: 8) {
+                Button(action: model.beginRegionCapture) {
+                    Label(copy.text(.selectRegion), systemImage: "rectangle.dashed")
+                }
+                .buttonStyle(FuwaPlainButtonStyle())
+                .disabled(busy || model.isCapturingRegion)
+                .help(copy.text(.regionShortcutNote))
+                if model.regionCaptureShortcutIsActive {
+                    FuwaKeyCaps(shortcut: model.regionCaptureShortcut)
+                }
+                Spacer()
+                Button(copy.text(.cancel), action: cancel)
+                    .buttonStyle(FuwaQuietButtonStyle())
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(.horizontal, 18).padding(.vertical, 12)
         }
-        .padding(24)
-        .frame(width: 480, height: 400)
+        .frame(width: 532, height: 436)
         .fuwaLightSurface()
         .onAppear {
-            searchFocused = true
             thumbnails.start()
             refresh()
         }
         .onDisappear(perform: stopPickerWork)
         .onChange(of: thumbnails.privacyInvalidated) { _, invalidated in
-            if invalidated { stopPickerWork(); dismiss() }
+            if invalidated { cancel() }
         }
+        .onChange(of: model.screenRecordingPermission) { _, permission in
+            if permission == .granted, error != nil { refresh() }
+        }
+    }
+
+    private func row(_ choice: FuwaWindowChoice, pinned: Bool, selected: Bool) -> some View {
+        let content = HStack(spacing: 12) {
+            ZStack {
+                FuwaApplicationIcon(bundleIdentifier: choice.bundleIdentifier, applicationName: choice.applicationName, size: 24)
+                WindowThumbnailView(controller: thumbnails, descriptor: choice.intent.descriptor)
+            }
+            .frame(width: 80, height: 50)
+            .background(FuwaAppearance.sidebar)
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(FuwaAppearance.border))
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(choice.title).font(.body.weight(.medium)).lineLimit(1).truncationMode(.middle)
+                if choice.title != choice.applicationName {
+                    Text(choice.applicationName).font(.callout)
+                        .foregroundStyle(FuwaAppearance.secondaryText).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 4)
+            if pinned {
+                Label(copy.text(.pickerPinned), systemImage: "checkmark")
+                    .foregroundStyle(FuwaAppearance.success).fixedSize()
+            } else if selected {
+                HStack(spacing: 6) {
+                    Text(copy.text(.pickerPin))
+                    Image(systemName: "return").accessibilityHidden(true)
+                }
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(FuwaAppearance.lavender).fixedSize()
+            } else {
+                Image(systemName: "pin").foregroundStyle(FuwaAppearance.secondaryText)
+                    .accessibilityLabel(copy.text(.pickerPin))
+            }
+        }
+        .padding(.vertical, 8).padding(.leading, 8).padding(.trailing, 14)
+        .contentShape(Rectangle())
+        return Group {
+            if pinned {
+                content.accessibilityElement(children: .combine)
+            } else {
+                Button { pin(choice) } label: { content }
+                    .buttonStyle(FuwaRowButtonStyle(selected: selected))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .disabled(busy)
+            }
+        }
+        .help(choice.title)
+        .onAppear { thumbnails.request(choice.intent.descriptor) }
+        .onDisappear { thumbnails.release(choice.intent.descriptor) }
+    }
+
+    private func pinSelection() {
+        let results = results
+        if let choice = results.rows.first(where: { $0.id == results.selectedID }) { pin(choice) }
+    }
+
+    private func pin(_ choice: FuwaWindowChoice) {
+        guard thumbnails.isActive, !busy, !model.pins.contains(where: { $0.sourceWindowID == choice.id }) else { return }
+        stopPickerWork()
+        model.pinWindow(choice)
+        dismiss()
+    }
+
+    private func cancel() {
+        stopPickerWork()
+        dismiss()
     }
 
     private func refresh() {
@@ -182,5 +287,70 @@ struct WindowPickerView: View {
         refreshTask = nil
         thumbnails.stop()
         choices = []
+    }
+}
+
+/// Intercept only the field editor's navigation commands. The input method
+/// gets first use of arrows and Return while composing Chinese or Japanese.
+struct WindowSearchField: NSViewRepresentable {
+    let prompt: String
+    let hint: String
+    @Binding var text: String
+    let move: (Bool) -> Void
+    let submit: () -> Void
+    let cancel: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(field: self) }
+
+    func makeNSView(context: Context) -> NSSearchField {
+        let field = PickerSearchField()
+        field.controlSize = .large
+        field.setAccessibilityIdentifier("window-picker-search")
+        field.delegate = context.coordinator
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return field
+    }
+
+    func updateNSView(_ field: NSSearchField, context: Context) {
+        context.coordinator.field = self
+        field.placeholderString = prompt
+        field.setAccessibilityLabel(prompt)
+        field.setAccessibilityHelp(hint)
+        if field.stringValue != text, field.currentEditor() == nil { field.stringValue = text }
+    }
+
+    private final class PickerSearchField: NSSearchField {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            window?.initialFirstResponder = self
+            window?.makeFirstResponder(self)
+            // A sheet can still be attaching when AppKit calls this hook.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let window = self.window,
+                      window.firstResponder === window || window.firstResponder == nil else { return }
+                window.makeFirstResponder(self)
+            }
+        }
+    }
+
+    @MainActor final class Coordinator: NSObject, NSSearchFieldDelegate {
+        var field: WindowSearchField
+        init(field: WindowSearchField) { self.field = field }
+
+        func controlTextDidChange(_ notification: Notification) {
+            if let control = notification.object as? NSSearchField { field.text = control.stringValue }
+        }
+
+        func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+            guard !textView.hasMarkedText() else { return false }
+            switch commandSelector {
+            case #selector(NSResponder.moveDown(_:)): field.move(true)
+            case #selector(NSResponder.moveUp(_:)): field.move(false)
+            case #selector(NSResponder.insertNewline(_:)): field.submit()
+            case #selector(NSResponder.cancelOperation(_:)): field.cancel()
+            default: return false
+            }
+            return true
+        }
     }
 }

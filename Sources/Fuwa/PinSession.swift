@@ -348,7 +348,10 @@ final class PinSession {
         }
         // Cropping is an independent reference workflow; the source-following
         // overlay always covers the source's complete bounds.
-        if updated.presentationMode == .followSource { updated.captureRegion = nil }
+        if updated.presentationMode == .followSource {
+            updated.captureRegion = nil
+            updated.isLocked = false
+        }
         guard updated != options else { return }
         let previous = options
         options = updated
@@ -358,7 +361,7 @@ final class PinSession {
             updatePresentationBehavior()
             updatePanelFrame(to: descriptor.bounds)
         }
-        if previous.opacity != options.opacity { updatePresentationBehavior() }
+        if previous.opacity != options.opacity || previous.isLocked != options.isLocked { updatePresentationBehavior() }
         if previous.cornerRadius != options.cornerRadius || previous.alwaysOnTop != options.alwaysOnTop {
             updatePresentationBehavior()
         }
@@ -1246,18 +1249,19 @@ final class PinSession {
         } else if !reference && wasReference {
             referenceFrame = panel.frame
         }
-        panel.ignoresMouseEvents = !reference
+        panel.ignoresMouseEvents = !options.acceptsReferenceInput
         panel.level = options.alwaysOnTop ? .floating : .normal
         captureView.referenceOpacity = options.opacity
-        panel.isMovable = reference
-        panel.isMovableByWindowBackground = reference
+        panel.isMovable = options.acceptsReferenceInput
+        panel.isMovableByWindowBackground = options.acceptsReferenceInput
+        captureView.referenceLocked = options.isLocked
         captureView.isReferencePresentation = reference
         captureView.cornerRadius = CGFloat(options.referenceCornerRadius)
-        if !reference { captureView.setHoverToolbarVisible(false) }
+        if !options.acceptsReferenceInput { dismissHoverToolbar() }
         captureView.referenceHoverEnabled = panel.isVisible && !suppression.isSuppressed
         captureView.referenceAspect = presentationAspect
         let copy = presentationModel?.copy ?? FuwaCopy(language: .automatic())
-        captureView.toolTip = reference ? copy.text(.referenceInstructions) : nil
+        captureView.toolTip = options.acceptsReferenceInput ? copy.text(.referenceInstructions) : nil
         captureView.controlsTitle = copy.text(.showControls)
         captureView.sourceApplicationTitle = copy.text(.openSourceApplication)
         captureView.sourceApplicationHelp = copy.text(.openSourceApplicationHelp)
@@ -1287,7 +1291,7 @@ final class PinSession {
     }
 
     private var canShowHoverPreview: Bool {
-        options.presentationMode == .reference && options.previewsOnHover
+        options.acceptsReferenceInput && options.previewsOnHover
             && !suppression.isSuppressed && panel?.isVisible == true
             && captureView?.isReferenceInteracting != true
             && controlsPanel?.isVisible != true && cropPanel == nil
@@ -1303,7 +1307,7 @@ final class PinSession {
     }
 
     private var canShowHoverToolbar: Bool {
-        options.presentationMode == .reference && !suppression.isSuppressed
+        options.acceptsReferenceInput && !suppression.isSuppressed
             && panel?.isVisible == true
             && captureView?.isReferenceInteracting != true
             && controlsPanel?.isVisible != true && cropPanel == nil

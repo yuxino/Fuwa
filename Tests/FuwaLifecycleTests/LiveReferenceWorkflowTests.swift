@@ -98,6 +98,14 @@ struct LiveReferenceWorkflowTests {
             #expect(luminance(try view.makeFrozenImage()) > 0.85)
             let panel = try #require(Mirror(reflecting: session).descendant("panel") as? NSPanel)
             #expect(!panel.ignoresMouseEvents)
+            options.isLocked = true
+            session.setOptions(options)
+            #expect(panel.ignoresMouseEvents && !panel.isMovable)
+            #expect(view.referenceLocked && !view.isReferenceHovered && !view.isHoverToolbarVisible)
+            #expect(session.snapshot.options.captureRegion == region)
+            options.isLocked = false
+            session.setOptions(options)
+            #expect(!panel.ignoresMouseEvents && panel.isMovable && !view.referenceLocked)
             let independent = panel.frame.offsetBy(dx: 100, dy: 40)
             panel.setFrame(independent, display: true)
             fixture.setFrame(fixture.frame.offsetBy(dx: 30, dy: 20), display: true)

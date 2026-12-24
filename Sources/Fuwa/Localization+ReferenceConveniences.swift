@@ -4,6 +4,8 @@ extension FuwaCopy {
     static func referenceConvenienceTranslations(_ language: FuwaLanguage) -> [FuwaString: String] {
         switch language {
         case .english: [
+            .lockReference: "Lock & pass clicks through", .unlockReference: "Unlock reference", .lockedReference: "Locked",
+            .lockReferenceHelp: "Clicks go to the app underneath. Dragging and hover controls are off until you unlock the view in Fuwa or the menu bar.",
             .openSourceApplication: "Open Source App",
             .openSourceApplicationHelp: "Bring the app behind this picture to the front. If it has several windows, the app chooses which one appears.",
             .hoverPreview: "Enlarge on hover",
@@ -16,30 +18,36 @@ extension FuwaCopy {
             .holdToHideNote: "Hold Control and Option together to hide all pictures temporarily. Release either key to restore their visibility. Other keyboard actions remain unchanged."
         ]
         case .simplifiedChinese: [
-            .openSourceApplication: "打开来源应用",
-            .openSourceApplicationHelp: "将这幅画面的来源应用切到前台。如果应用有多个窗口，由应用决定显示哪个窗口。",
+            .lockReference: "锁定并允许点击穿透", .unlockReference: "解锁参考窗", .lockedReference: "已锁定",
+            .lockReferenceHelp: "锁定后，点击会穿透到下方的应用。要重新拖动参考窗或使用悬停工具栏，请在置顶列表或菜单栏中解锁。",
+            .openSourceApplication: "切回来源应用",
+            .openSourceApplicationHelp: "切回提供画面的应用。如果它有多个窗口，由应用决定显示哪一个。",
             .hoverPreview: "悬停时放大预览",
-            .hoverPreviewHelp: "将鼠标放在参考窗上，查看更大的只读预览。预览跟随画面的播放或暂停状态，移开鼠标即可收起。",
+            .hoverPreviewHelp: "把指针移到未锁定的参考窗上可放大预览，移开后收起。预览不能直接操作，会跟着参考窗一起暂停或更新。",
             .opacity: "不透明度",
-            .opacityHelp: "降低参考窗的不透明度，便于查看下方的工作内容。鼠标移入时恢复清晰，移开后回到设定值。不会改变原窗口或放大预览。",
+            .opacityHelp: "调低不透明度可看清下方的内容。参考窗未锁定时，移入指针会暂时恢复完全不透明。原窗口和放大预览不受影响。",
             .referenceSize: "参考窗大小",
             .referenceSizeSmall: "小", .referenceSizeMedium: "中", .referenceSizeLarge: "大",
-            .holdToHide: "按住 ⌃⌥ 暂时隐藏画面",
-            .holdToHideNote: "同时按住 Control 和 Option 暂时隐藏所有画面，松开任一键后恢复原来的显示状态。不会拦截其他键盘操作。"
+            .holdToHide: "按住 ⌃⌥ 暂时隐藏浮窗",
+            .holdToHideNote: "只按住 Control 和 Option 时隐藏全部浮窗，松开任一键即可恢复原来的显示状态。不会拦截其他按键。"
         ]
         case .traditionalChinese: [
-            .openSourceApplication: "開啟來源應用程式",
-            .openSourceApplicationHelp: "將這幅畫面的來源應用程式切到前景。如果有多個視窗，由應用程式決定顯示哪個視窗。",
+            .lockReference: "鎖定並允許點按穿透", .unlockReference: "解鎖參考視窗", .lockedReference: "已鎖定",
+            .lockReferenceHelp: "鎖定後可直接點按下方的 App。若要再次拖曳參考視窗或使用浮動工具列，請在置頂清單或選單列解鎖。",
+            .openSourceApplication: "切回來源 App",
+            .openSourceApplicationHelp: "切回提供畫面的 App。若有多個視窗，由 App 決定顯示哪一個。",
             .hoverPreview: "停留時放大預覽",
-            .hoverPreviewHelp: "將滑鼠停在參考視窗上，查看更大的唯讀預覽。預覽會跟隨畫面的播放或暫停狀態，移開滑鼠即可收起。",
+            .hoverPreviewHelp: "將指標移到未鎖定的參考視窗上即可放大預覽，移開後收起。預覽無法直接操作，會跟著參考視窗一起暫停或更新。",
             .opacity: "不透明度",
-            .opacityHelp: "降低參考視窗的不透明度，以便查看下方的工作內容。滑鼠移入時恢復清晰，移開後回到設定值。不會改變原視窗或放大預覽。",
+            .opacityHelp: "調低不透明度可看清下方的內容。參考視窗未鎖定時，移入指標會暫時恢復完全不透明。原視窗和放大預覽不受影響。",
             .referenceSize: "參考視窗大小",
             .referenceSizeSmall: "小", .referenceSizeMedium: "中", .referenceSizeLarge: "大",
-            .holdToHide: "按住 ⌃⌥ 暫時隱藏畫面",
-            .holdToHideNote: "同時按住 Control 和 Option 暫時隱藏所有畫面，放開任一鍵後恢復原本的顯示狀態。不會攔截其他鍵盤操作。"
+            .holdToHide: "按住 ⌃⌥ 暫時隱藏浮窗",
+            .holdToHideNote: "只按住 Control 和 Option 時會隱藏所有浮窗，放開任一鍵即可恢復原本的顯示狀態。不會攔截其他按鍵。"
         ]
         case .japanese: [
+            .lockReference: "固定してクリックを透過", .unlockReference: "ロックを解除", .lockedReference: "ロック中",
+            .lockReferenceHelp: "下のアプリをクリックできます。移動やホバー操作を使うには、Fuwa またはメニューバーでロックを解除します。",
             .openSourceApplication: "元のアプリを開く",
             .openSourceApplicationHelp: "この映像の元のアプリを最前面に表示します。複数のウィンドウがある場合、どれを表示するかはアプリが決めます。",
             .hoverPreview: "ポインタを重ねて拡大",
@@ -52,6 +60,8 @@ extension FuwaCopy {
             .holdToHideNote: "Control と Option を同時に押している間、すべての映像を一時的に隠します。どちらかを離すと元の表示状態に戻ります。ほかのキー操作は妨げません。"
         ]
         case .korean: [
+            .lockReference: "잠그고 클릭 통과", .unlockReference: "참고 창 잠금 해제", .lockedReference: "잠김",
+            .lockReferenceHelp: "아래에 있는 앱을 클릭할 수 있습니다. 창을 움직이거나 도구 막대를 사용하려면 Fuwa 창이나 메뉴 막대에서 잠금을 해제하세요.",
             .openSourceApplication: "원본 앱 열기",
             .openSourceApplicationHelp: "이 화면의 원본 앱을 앞으로 가져옵니다. 창이 여러 개면 어떤 창을 표시할지는 앱에서 결정합니다.",
             .hoverPreview: "마우스를 올리면 확대",
@@ -64,6 +74,8 @@ extension FuwaCopy {
             .holdToHideNote: "Control과 Option을 함께 누르면 모든 화면을 잠시 숨깁니다. 둘 중 하나를 놓으면 이전 표시 상태로 돌아갑니다. 다른 키보드 동작은 차단하지 않습니다."
         ]
         case .french: [
+            .lockReference: "Verrouiller et laisser passer les clics", .unlockReference: "Déverrouiller la vue", .lockedReference: "Verrouillée",
+            .lockReferenceHelp: "Les clics atteignent l’app en dessous. Déverrouillez la vue dans Fuwa ou dans la barre des menus pour la déplacer ou utiliser les commandes au survol.",
             .openSourceApplication: "Ouvrir l’app source",
             .openSourceApplicationHelp: "Place l’app à l’origine de cette image au premier plan. Si elle a plusieurs fenêtres, l’app choisit celle à afficher.",
             .hoverPreview: "Agrandir au survol",
@@ -76,6 +88,8 @@ extension FuwaCopy {
             .holdToHideNote: "Maintenez Contrôle et Option ensemble pour masquer temporairement toutes les images. Relâchez l’une des touches pour rétablir leur visibilité. Les autres actions du clavier restent disponibles."
         ]
         case .german: [
+            .lockReference: "Sperren und Klicks durchlassen", .unlockReference: "Referenz entsperren", .lockedReference: "Gesperrt",
+            .lockReferenceHelp: "Klicks erreichen die App darunter. Entsperre die Ansicht in Fuwa oder in der Menüleiste, um sie zu verschieben oder die Schwebesteuerung zu nutzen.",
             .openSourceApplication: "Quell-App öffnen",
             .openSourceApplicationHelp: "Holt die App hinter diesem Bild in den Vordergrund. Bei mehreren Fenstern entscheidet die App, welches angezeigt wird.",
             .hoverPreview: "Beim Darüberfahren vergrößern",

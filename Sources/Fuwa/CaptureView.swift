@@ -49,8 +49,7 @@ final class CaptureView: NSView {
                 resetReferenceHover()
                 setHoverToolbarVisible(false)
             }
-            referenceHandleLayer.isHidden = !isReferencePresentation
-            referenceHandleBackgroundLayer.isHidden = !isReferencePresentation
+            updateReferenceHandle()
             referenceBorderLayer.isHidden = !isReferencePresentation
             layer?.backgroundColor = isReferencePresentation ? NSColor.windowBackgroundColor.cgColor : NSColor.clear.cgColor
             window?.invalidateCursorRects(for: self)
@@ -59,6 +58,24 @@ final class CaptureView: NSView {
             needsLayout = true
         }
     }
+    var referenceLocked = false {
+        didSet {
+            guard oldValue != referenceLocked else { return }
+            if referenceLocked {
+                resetReferenceHover()
+                setHoverToolbarVisible(false)
+            }
+            updateReferenceHandle()
+            window?.invalidateCursorRects(for: self)
+            updateTrackingAreas()
+        }
+    }
+
+    private func updateReferenceHandle() {
+        referenceHandleLayer.isHidden = !isReferencePresentation || referenceLocked
+        referenceHandleBackgroundLayer.isHidden = !isReferencePresentation || referenceLocked
+    }
+
     var referenceOpacity: CGFloat = 1 {
         didSet { updateReferenceOpacity() }
     }
@@ -195,7 +212,7 @@ final class CaptureView: NSView {
 
     func setHoverToolbarVisible(_ visible: Bool) {
         guard let hoverToolbar else { return }
-        let visible = visible && isReferencePresentation
+        let visible = visible && isReferencePresentation && !referenceLocked
         guard visible != isHoverToolbarVisible else { return }
         isHoverToolbarVisible = visible
         if visible {
@@ -236,7 +253,7 @@ final class CaptureView: NSView {
         super.updateTrackingAreas()
         if let referenceTrackingArea { removeTrackingArea(referenceTrackingArea) }
         referenceTrackingArea = nil
-        guard isReferencePresentation else { return }
+        guard isReferencePresentation, !referenceLocked else { return }
         let area = NSTrackingArea(rect: .zero,
             options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect, .enabledDuringMouseDrag], owner: self)
         addTrackingArea(area)
@@ -261,7 +278,7 @@ final class CaptureView: NSView {
     }
 
     private func setReferenceHovered(_ hovering: Bool, notifyEvenIfUnchanged: Bool = false) {
-        let hovering = hovering && isReferencePresentation && referenceHoverEnabled
+        let hovering = hovering && isReferencePresentation && !referenceLocked && referenceHoverEnabled
         let changed = hovering != isReferenceHovered
         isReferenceHovered = hovering
         updateReferenceOpacity()
@@ -278,7 +295,7 @@ final class CaptureView: NSView {
     }
 
     override func resetCursorRects() {
-        guard isReferencePresentation else { return }
+        guard isReferencePresentation, !referenceLocked else { return }
         addCursorRect(bounds, cursor: .openHand)
         let resizeCursor: NSCursor
         if #available(macOS 15, *) { resizeCursor = .frameResize(position: .bottomRight, directions: .all) }
@@ -287,7 +304,7 @@ final class CaptureView: NSView {
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
-        guard isReferencePresentation, onRequestControls != nil else { return nil }
+        guard isReferencePresentation, !referenceLocked, onRequestControls != nil else { return nil }
         onReferenceInteraction?()
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -328,7 +345,7 @@ final class CaptureView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard isReferencePresentation, let window else { return }
+        guard isReferencePresentation, !referenceLocked, let window else { return }
         onReferenceInteraction?()
         isReferenceInteracting = true
         if event.modifierFlags.contains(.control), let menu = menu(for: event) {

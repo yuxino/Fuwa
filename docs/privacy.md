@@ -1,107 +1,79 @@
 # Fuwa Privacy Policy
 
-Last updated: December 8, 2026
+[English](#english) · [中文](#中文)
 
-Fuwa is a local-first macOS utility with no analytics, advertising, telemetry, or user account system. It makes network requests only after you explicitly choose `Check for Updates`: Fuwa retrieves its public signed update feed and, if you approve an available update, its package from GitHub Releases. These requests do not include window pixels, window metadata, filenames, shortcut settings, or other Fuwa content.
+## English
 
-## Data Fuwa processes
+Updated December 24, 2026
 
-On macOS, when you choose or pin a window, or pin a screen region, Fuwa uses Apple's ScreenCaptureKit and window-list APIs to process:
+Fuwa processes window and screen images on your Mac. It never uploads them or saves them to a file. There are no user accounts, ads, analytics SDKs or telemetry. The app contacts GitHub for updates when you ask it to.
 
-- small preview images of windows shown in the window picker, pixels from windows you pin, and pixels from a display rectangle you drag and pin;
-- the source window's identifier, owning process, title, bounds, and capture state as needed to select and manage that pin;
-- for a region pin, the display identifier and the rectangle you selected, so Fuwa can keep capturing that part of the screen;
-- a temporary WindowServer and ScreenCaptureKit inventory of visible and live windows, including identifiers, owning processes and apps, bundle identifiers, bounds, layer, alpha, and capture availability, so Fuwa can distinguish the intended front window from overlays and keep a live source aligned;
-- your configured shortcuts and local preferences described below.
+### Permissions and capture
 
-A region pin shows whatever is visible inside the rectangle you selected, which can include more than one window. Window pixels, region pixels, and window metadata are used only on your computer to provide the requested feature. Fuwa does not transmit them. Fuwa does not record audio, keystrokes, clicks, or clipboard contents.
+Fuwa uses **Screen Recording** to show thumbnails in the window picker and display the windows, screen regions or whole displays you pin. You can choose to grant access in Getting Started, the main window, the picker or Settings. Fuwa also asks when you first try to pin a window or region if it has never requested access. Launching Fuwa alone does not request access. After a previous request, Fuwa directs you to System Settings.
 
-If you enable hold-to-hide, Fuwa checks the current modifier-key state while pins exist. It does not store a history of key presses or intercept keyboard events.
+Fuwa does not request Accessibility, camera, microphone, Input Monitoring, Automation, Contacts, Location or Photos access. It does not record audio, keystrokes, clicks or clipboard contents. If you turn on hold-to-hide, Fuwa checks which modifier keys are down while pins exist. It neither saves a history of key presses nor intercepts those keyboard events.
 
-## Storage and retention
+The window picker and live views use ScreenCaptureKit and macOS window-list APIs. Fuwa processes the following data locally.
 
-- On macOS, live frames are held only as needed to render a pin. A paused pin keeps its last complete frame in memory and never writes it to disk.
-- Window-picker thumbnails are held only in memory, up to 24 images of at most 256 × 160 pixels. Leaving a row, refreshing or closing the picker clears the corresponding images. Lock, sleep, user switching, quitting, or detected Screen Recording revocation also clears them.
-- Hover previews reuse the pin's captured picture, without starting another capture stream or saving a separate image to disk.
-- Window inventories are transient snapshots. Fuwa does not persist or log them.
-- Unpinning clears any retained frame.
-- Locking the screen, sleeping the computer, switching users, or quitting Fuwa stops active mirroring immediately. On macOS, Screen Recording revocation also clears captured pixels when detected.
-- Picture quality is kept in memory for the current pin only. Newly pinned windows start at original quality.
-- Language, Dock visibility, pin, hide/show, and region-capture shortcuts, the hold-to-hide setting, and whether you have seen the guide or already been asked for Screen Recording permission are stored locally in system preferences. Selected frame rates are remembered by source app bundle identifier. The launch-at-login preference uses the macOS login-item service.
-- If macOS cannot register that login item, Fuwa may write a user LaunchAgent at `~/Library/LaunchAgents/app.yuxino.fuwa.plist`. The plist contains the path of the Fuwa executable and the `--launched-at-login` argument so the app can start quietly. It does not contain window pixels, titles, or shortcuts. Turning Launch at Login off removes the plist.
+- **Window selection and tracking.** Temporary snapshots include window identifiers and titles, owning processes and applications, bundle identifiers, bounds, layer, opacity and capture availability. Fuwa uses them to identify the active window, distinguish overlays and keep the view aligned. It does not save or log this inventory.
+- **Window pins.** Fuwa reads frames from the window you choose. A crop follows that window. Switching to a reference or locking its position uses the same Screen Recording permission. Clicks on a locked reference pass through to the window underneath. Fuwa does not forward input to the source app.
+- **Screen regions and whole displays.** Fuwa uses the display identifier and selected rectangle. While selecting a region, `⌘A` selects the whole display under the pointer. Capture of that selection starts only after you press Return. Esc cancels. Check for private content before confirming. New windows and notifications can also appear in that area during capture. To keep a specific window in view, pin that window and crop it.
 
-Fuwa does not restore third-party window content after a privacy boundary. The updater may store a verified package temporarily while installing it and removes or replaces that staging data through the native Sparkle lifecycle. macOS may create diagnostic reports according to your system settings; Fuwa does not collect or transmit those reports.
+### What remains in memory
 
-## Permissions
+- Live frames are held as needed for display. A paused view keeps its last frame in memory. Closing the source window can leave the last frame visible. Unpin the view to clear it.
+- Hover previews reuse the same capture stream. The picker retains at most 24 thumbnails of up to 256 × 160 pixels each. Removing a row from the active list releases its thumbnail. Refreshing or closing the picker clears the cache.
+- Locking the screen, putting the display or Mac to sleep, switching users or quitting Fuwa stops mirroring and clears captured pictures and thumbnails. Detecting revoked Screen Recording access also clears them. Fuwa does not restore the views automatically.
 
-### Screen Recording
+### Preferences on your Mac
 
-Required to show window-picker thumbnails, capture windows you pin, and capture a screen region you pin. Fuwa requests it when you choose to allow it in Getting Started or first attempt to pin a window or region, not automatically at launch. After a previous request, Fuwa directs you to System Settings to manage the permission.
+System preferences store the language, Dock visibility, three shortcuts, hold-to-hide setting, whether you have seen the guide and whether Fuwa has requested Screen Recording. Frame rates are remembered by source app bundle identifier. Picture quality applies only to the current pin and starts at 100% for new pins.
 
-Fuwa does not request Accessibility, camera, microphone, Input Monitoring, Automation, Contacts, Location, or Photos access.
+Launch at Login uses the macOS login-item service. If registration fails, Fuwa may write a LaunchAgent at `~/Library/LaunchAgents/app.yuxino.fuwa.plist`. It includes the executable path and `--launched-at-login` argument, with no window images, titles or shortcuts. Turning off Launch at Login removes that file.
 
-## Third parties
+### Updates and external services
 
-Fuwa contains no analytics SDKs. GitHub serves the public update feeds and packages; as with an ordinary HTTPS download, GitHub receives network metadata such as your IP address and request headers under its own privacy terms. Apple provides the macOS permission and launch-at-login services, governed by your operating-system settings and platform policies.
+**Check for Updates** retrieves a signed update feed from GitHub Releases. If you approve the download, Sparkle retrieves the package and temporarily stages it for verification and installation. You decide when to restart. These requests do not include captured content, window titles, filenames, shortcut choices or other Fuwa preferences. Opening a release page launches your browser.
 
-## Changes
+GitHub receives ordinary network information such as your IP address and request headers under its own privacy terms. Apple provides macOS permissions and login services. macOS may create diagnostic reports according to your system settings. Fuwa does not collect or send them.
 
-Material changes to this policy will be recorded in the repository and reflected by the date above.
-
-## Questions
-
-Open a discussion or issue in the [Fuwa repository](https://github.com/yuxino/fuwa) for privacy questions. Do not include sensitive window content or private information in a public issue.
+Material changes to this policy are recorded here with a new date. For general questions, [open an issue](https://github.com/yuxino/fuwa/issues) without private content. For a possible disclosure of window content, follow the [security reporting instructions](../.github/SECURITY.md).
 
 ## 中文
 
-最后更新：2026年12月8日
+更新于 2026 年 12 月 24 日
 
-Fuwa 是本地优先的 macOS 工具，没有分析、广告、遥测或用户账号。只有在你明确选择「检查更新」之后，Fuwa 才会联网：它会获取公开的签名更新源，并在你同意安装可用更新时从 GitHub Releases 下载安装包。这些请求不包含窗口画面、窗口元数据、文件名、快捷键设置或其他 Fuwa 内容。
+Fuwa 在你的 Mac 上处理窗口和屏幕画面，不会上传或存成文件。应用没有用户账号、广告、分析 SDK 或遥测。只有在你主动检查更新时，Fuwa 才会连接 GitHub 获取更新信息。
 
-### Fuwa 处理的数据
+### 权限和画面来源
 
-在 macOS 上，当你选择或固定一个窗口，或固定一块屏幕区域时，Fuwa 使用 Apple 的 ScreenCaptureKit 和窗口列表 API 处理：
+选窗缩略图、置顶窗口、屏幕区域和整块显示器都需要「屏幕录制」权限。你可以在「使用指南」、主窗口、选窗列表或「设置」里授权。如果此前没有请求过权限，首次置顶窗口或区域时也会提示授权。单独启动 Fuwa 不会弹出授权请求。之前已经请求过的权限，Fuwa 会引导你到系统设置中管理。
 
-- 窗口选择器里的小预览图、你固定的窗口画面，以及你拖选并固定的显示器矩形里的画面；
-- 为选择和管理该固定项所需的来源窗口标识、所属进程、标题、边界和捕获状态；
-- 区域固定所需的显示器标识和你选中的矩形，以便继续捕获屏幕上的这一块；
-- 一份临时的 WindowServer 与 ScreenCaptureKit 清单，包含可见和正在活动的窗口的标识、所属进程和应用、Bundle Identifier、边界、层级、透明度和是否可捕获，用来区分目标前台窗口与叠层，并让实时来源保持对齐；
-- 下文所述的快捷键和本地偏好。
+Fuwa 不会请求辅助功能、相机、麦克风、输入监控、自动化、通讯录、定位或照片权限，也不记录音频、按键、点击或剪贴板内容。如果开启了「按住 ⌃⌥ 暂时隐藏浮窗」，有置顶项时 Fuwa 会检查当前按下了哪些修饰键。它不会保存按键历史或拦截这些按键。
 
-区域固定会显示你选中矩形里可见的内容，其中可能不止一个窗口。窗口画面、区域画面和窗口元数据只在你的电脑上用于完成你请求的功能。Fuwa 不会上传它们。Fuwa 不录制音频、按键、点击或剪贴板内容。
+Fuwa 通过 ScreenCaptureKit 和 macOS 窗口列表接口，在本机处理以下数据。
 
-如果开启按住隐藏，Fuwa 会在存在固定项时读取当前修饰键状态。它不保存按键历史，也不拦截键盘事件。
+- **选窗和跟踪**。临时窗口清单包含窗口标识和标题、所属进程和应用、应用标识、窗口位置和大小、层级、不透明度及能否捕捉等信息。Fuwa 据此识别当前窗口、区分叠加层并对齐画面。窗口清单不会保存或写入日志。
+- **置顶窗口**。Fuwa 读取你选择的窗口画面。裁剪范围会跟随该窗口。切换到独立参考窗或锁定参考窗都沿用「屏幕录制」权限。锁定后，点击会穿透到下方窗口。Fuwa 不会向来源应用转发输入。
+- **置顶屏幕区域或整屏**。Fuwa 使用显示器标识和选区位置。框选时按 `⌘A` 会选中指针所在的整块屏幕。按回车确认后才开始捕捉所选区域，按 Esc 可取消。确认前请先检查画面中的私人内容。捕捉期间，出现在该区域的新窗口和通知也可能进入画面。如果只想跟踪某个窗口，建议先置顶该窗口，再裁剪画面。
 
-### 存储与保留
+### 内存中的画面
 
-- 在 macOS 上，实时画面只在渲染固定项所需的时间内留在内存中。暂停的固定项把最后一帧完整画面留在内存里，不会写入磁盘。
-- 窗口选择器缩略图只保存在内存中，最多 24 张，每张不超过 256 × 160 像素。离开某一行、刷新或关闭选择器会清除对应图像。锁屏、睡眠、切换用户、退出，或检测到屏幕录制权限被撤销时也会清除。
-- 悬停预览复用固定项已捕获的画面，不会另开捕获流，也不会把单独的图像存到磁盘。
-- 窗口清单是临时快照。Fuwa 不保存也不记录它们。
-- 取消固定会清除保留的画面。
-- 锁屏、电脑睡眠、切换用户或退出 Fuwa 会立即停止正在进行的镜像。在 macOS 上，检测到屏幕录制权限被撤销时也会清除已捕获的像素。
-- 画面清晰度只保存在当前固定项的内存中。新固定的窗口从原始清晰度开始。
-- 语言、程序坞可见性、固定、显示／隐藏和区域捕获快捷键、按住隐藏设置，以及是否已看过使用指南或已请求过屏幕录制权限，都保存在本机系统偏好中。所选帧率按来源应用的 Bundle Identifier 记住。开机启动偏好使用 macOS 登录项服务。
-- 如果 macOS 无法注册该登录项，Fuwa 可能会在 `~/Library/LaunchAgents/app.yuxino.fuwa.plist` 写入用户级 LaunchAgent。这个 plist 包含 Fuwa 可执行文件的路径和 `--launched-at-login` 参数，以便安静启动。它不包含窗口画面、标题或快捷键。关闭开机启动会删除该 plist。
+- 实时画面按显示需要保留。暂停时，最后一帧会留在内存里。关闭原窗口后，最后一帧仍可能可见。取消置顶即可清除。
+- 悬停预览复用已有的捕捉数据。选窗列表最多在内存中保留 24 张缩略图，每张最大 256 × 160 像素。某行从当前列表移除时，对应的缩略图会释放。刷新或关闭列表会清空缓存。
+- 锁屏、显示器或电脑睡眠、切换用户或退出 Fuwa 时，应用会停止捕捉并清除画面和缩略图。检测到录屏权限被撤销时也会清除。之后不会自动恢复这些画面。
 
-经过隐私边界后，Fuwa 不会恢复第三方窗口内容。更新程序在安装期间可能临时保存已校验的安装包，并按 Sparkle 的原生流程删除或替换这些暂存数据。macOS 可能按你的系统设置生成诊断报告；Fuwa 不收集也不发送这些报告。
+### 本机偏好设置
 
-### 权限
+系统偏好设置会记录语言、是否显示 Dock 图标、三组快捷键、是否启用按住隐藏、是否看过使用指南，以及 Fuwa 是否请求过录屏权限。帧率按来源应用标识记忆。画面清晰度只对当前浮窗有效，新浮窗默认使用 100%。
 
-#### 屏幕录制
+登录时启动使用 macOS 的登录项服务。注册失败时，Fuwa 可能会在 `~/Library/LaunchAgents/app.yuxino.fuwa.plist` 写入启动配置。文件包含可执行文件路径和 `--launched-at-login` 参数，不含窗口画面、标题或快捷键。关闭登录时启动后，Fuwa 会移除该文件。
 
-用于显示窗口选择器缩略图、捕获你固定的窗口，以及捕获你固定的屏幕区域。Fuwa 在你于使用指南中选择允许，或第一次尝试固定窗口或区域时才请求该权限，不会在启动时自动请求。已经请求过之后，Fuwa 会引导你到系统设置中管理该权限。
+### 更新与外部服务
 
-Fuwa 不请求辅助功能、相机、麦克风、输入监视、自动化、通讯录、定位或照片权限。
+点击「检查更新」后，Fuwa 会从 GitHub Releases 获取带签名的更新信息。你同意下载后，Sparkle 才会下载安装包并临时存放在本机，以便验证和安装。何时重启由你决定。请求中不包含画面、窗口标题、文件名、快捷键或其他 Fuwa 偏好设置。选择查看发布页会打开浏览器。
 
-### 第三方
+GitHub 会收到 IP 地址、请求头等常规网络信息，按其隐私条款处理。Apple 提供 macOS 权限和登录项服务。macOS 可能根据系统设置生成诊断报告，Fuwa 不收集或发送这些报告。
 
-Fuwa 不包含分析 SDK。GitHub 提供公开的更新源和安装包；与普通的 HTTPS 下载一样，GitHub 会按其自身隐私条款收到你的 IP 地址和请求头等网络元数据。Apple 提供 macOS 权限和登录项服务，受你的操作系统设置和平台政策约束。
-
-### 变更
-
-本说明的实质性变更会记录在仓库中，并反映在上方日期。
-
-### 问题
-
-隐私问题请在 [Fuwa 仓库](https://github.com/yuxino/fuwa) 开讨论或 issue。请不要在公开 issue 中包含敏感的窗口内容或私人信息。
+本说明如有实质变更，会在此记录并更新日期。一般问题可通过 [GitHub Issues](https://github.com/yuxino/fuwa/issues) 反馈，请勿附上私人内容。如果涉及窗口内容泄露，请按[安全报告说明](../.github/SECURITY.md)私下联系。

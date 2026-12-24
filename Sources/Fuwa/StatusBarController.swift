@@ -44,13 +44,17 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         guard let button = statusItem?.button else { return }
         let hasPins = !model.pins.isEmpty
         let attention = model.notice?.kind == .error || model.hasPermissionWarning
-        let image = NSImage(systemSymbolName: attention ? "exclamationmark.circle" : hasPins ? "pin.fill" : "pin",
+        let symbol = hasPins && model.arePinsHidden ? "eye.slash" : hasPins ? "pin.fill" : "pin"
+        let image = NSImage(systemSymbolName: attention ? "exclamationmark.circle" : symbol,
                             accessibilityDescription: model.statusItemAccessibilityLabel)
         image?.isTemplate = true
         button.image = image
         button.title = hasPins ? " \(model.pins.count)" : ""
         button.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
         button.toolTip = model.notice?.message ?? "\(model.copy.text(.appName)) · \(model.shortcutIsActive ? model.shortcut.displayString : model.copy.text(.shortcutInactive))"
+        if hasPins && model.arePinsHidden && model.notice == nil {
+            button.toolTip = model.copy.text(.pinsHiddenNote)
+        }
         button.setAccessibilityLabel(model.statusItemAccessibilityLabel)
         button.setAccessibilityHelp(model.copy.text(.appTagline))
     }
@@ -63,6 +67,25 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             let item = NSMenuItem(title: model.copy.text(key), action: selector, keyEquivalent: "")
             item.target = self
             item.isEnabled = enabled
+            let symbol: String? = switch key {
+            case .pinFrontWindow: "pin"
+            case .chooseWindow: "macwindow.badge.plus"
+            case .selectRegion: "rectangle.dashed"
+            case .hideAllPins: "eye.slash"
+            case .showAllPins: "eye"
+            case .freeze: "pause"
+            case .resume: "play"
+            case .unpin, .clearAll: "pin.slash"
+            case .lockReference: "lock"
+            case .unlockReference: "lock.open"
+            case .settings: "gearshape"
+            case .gettingStarted: "questionmark.circle"
+            case .showControls: "slider.horizontal.3"
+            case .referenceWindow: "pip.enter"
+            case .followOriginal: "pip.exit"
+            default: nil
+            }
+            if let symbol { item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) }
             item.representedObject = id
             item.identifier = NSUserInterfaceItemIdentifier(key.rawValue)
             return item
@@ -105,7 +128,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         if model.shortcutIsActive { pin.title += "  \(model.shortcut.displayString)" }
         pin.toolTip = model.shortcutIsActive ? model.shortcut.displayString : model.copy.text(.shortcutInactive)
         menu.addItem(pin)
-        let choose = item(.chooseWindow, #selector(chooseWindow), enabled: !model.isPinningFrontWindow && !model.isClearingAll)
+        let choose = item(.chooseWindow, #selector(chooseWindow),
+                          enabled: !model.isPinningFrontWindow && !model.isClearingAll && !model.isCapturingRegion)
         choose.title += "…"
         menu.addItem(choose)
         let region = item(.selectRegion, #selector(selectRegion),
@@ -141,6 +165,9 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             let title = "\(pin.applicationName) — \(pin.windowTitle)"
             let row = NSMenuItem(title: shortened(title), action: nil, keyEquivalent: "")
             row.toolTip = title
+            let symbol = pin.isHidden ? "eye.slash" : pin.options.isLocked ? "lock.fill" :
+                pin.canResume ? "pause.fill" : pin.isRegionPin ? "rectangle.dashed" : "macwindow"
+            row.image = NSImage(systemSymbolName: symbol, accessibilityDescription: pin.statusTitle(model.copy))
             let submenu = NSMenu()
             submenu.autoenablesItems = false
             submenu.addItem(heading(pin.statusTitle(model.copy)))
@@ -153,6 +180,16 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             }
             if pin.canResume { submenu.addItem(item(.resume, #selector(resume(_:)), enabled: available, id: pin.id)) }
             submenu.addItem(.separator())
+            if !pin.isRegionPin && pin.options.captureRegion == nil {
+                submenu.addItem(item(pin.options.presentationMode == .reference ? .followOriginal : .referenceWindow,
+                                   #selector(toggleReferenceMode(_:)), enabled: available && pin.canShowControls, id: pin.id))
+            }
+            if pin.options.presentationMode == .reference {
+                let lock = item(pin.options.isLocked ? .unlockReference : .lockReference,
+                                #selector(toggleReferenceLock(_:)), enabled: available && pin.canShowControls, id: pin.id)
+                lock.toolTip = model.copy.text(.lockReferenceHelp)
+                submenu.addItem(lock)
+            }
             let onTop = item(.alwaysOnTop, #selector(toggleAlwaysOnTop(_:)), enabled: available, id: pin.id)
             onTop.state = pin.options.alwaysOnTop ? .on : .off
             onTop.toolTip = model.copy.text(.alwaysOnTopHelp)
@@ -216,6 +253,14 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func pause(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.freeze(id) } }
     @objc private func resume(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.resume(id) } }
     @objc private func unpin(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.unpin(id) } }
+    @objc private func toggleReferenceMode(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? UUID { model.toggleReferenceMode(id) }
+    }
+
+    @objc private func toggleReferenceLock(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? UUID { model.toggleReferenceLock(id) }
+    }
+
     @objc private func toggleAlwaysOnTop(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? UUID,
               let pin = model.pins.first(where: { $0.id == id }) else { return }

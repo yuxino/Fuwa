@@ -11,12 +11,12 @@ extension FuwaCopy {
         case .simplifiedChinese: [
             .keyboardShortcuts: "快捷键",
             .startupAndDock: "启动与 Dock",
-            .errorLoginRegistrationFailed: "macOS 无法更新开机启动（{code}）。请在“系统设置 → 通用 → 登录项”中管理 Fuwa。"
+            .errorLoginRegistrationFailed: "无法更改「登录时启动」设置（{code}）。请前往「系统设置 → 通用 → 登录项」管理 Fuwa。"
         ]
         case .traditionalChinese: [
-            .keyboardShortcuts: "快捷鍵",
+            .keyboardShortcuts: "快速鍵",
             .startupAndDock: "啟動與 Dock",
-            .errorLoginRegistrationFailed: "macOS 無法更新登入時啟動（{code}）。請在“系統設定 → 通用 → 登錄項”中管理 Fuwa。"
+            .errorLoginRegistrationFailed: "無法更改「登入時啟動」設定（{code}）。請前往「系統設定 → 一般 → 登入項目」管理 Fuwa。"
         ]
         case .japanese: [
             .keyboardShortcuts: "キーボードショートカット",

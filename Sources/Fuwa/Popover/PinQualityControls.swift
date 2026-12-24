@@ -32,7 +32,8 @@ struct PinQualityControls: View {
                     }
                 }
             ), in: Double(CaptureQuality.minimumPercentage)...100)
-            .tint(FuwaAppearance.ink)
+            .controlSize(.small)
+            .tint(FuwaAppearance.lavender)
             .disabled(!canAdjust)
             .accessibilityLabel(copy.text(.captureQuality))
             .accessibilityValue(copy.captureQualityLabel(pin.captureQuality))

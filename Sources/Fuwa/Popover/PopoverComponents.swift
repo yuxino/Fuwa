@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 import SwiftUI
 
 struct FuwaPrimaryButtonStyle: ButtonStyle {
@@ -16,7 +17,7 @@ struct FuwaPrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, compact ? 10 : 14)
             .background {
                 RoundedRectangle(cornerRadius: compact ? 7 : 9, style: .continuous)
-                    .fill(FuwaAppearance.ink)
+                    .fill(FuwaAppearance.lavender)
             }
             .opacity(opacity(isPressed: configuration.isPressed))
             .contentShape(Rectangle())
@@ -26,7 +27,7 @@ struct FuwaPrimaryButtonStyle: ButtonStyle {
 
     private func opacity(isPressed: Bool) -> Double {
         guard isEnabled else { return 0.35 }
-        return isPressed ? 0.64 : (isHovered ? 0.82 : 1)
+        return isPressed ? 0.78 : (isHovered ? 0.91 : 1)
     }
 }
 
@@ -50,10 +51,10 @@ private struct FuwaButtonFeedback: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .background(Color.primary.opacity(fillOpacity), in: RoundedRectangle(cornerRadius: 7))
+            .background((selected ? FuwaAppearance.lavender : Color.primary).opacity(fillOpacity), in: RoundedRectangle(cornerRadius: 7))
             .overlay {
                 RoundedRectangle(cornerRadius: 7)
-                    .strokeBorder(Color.primary.opacity(isEnabled && (isHovered || isPressed || selected) ? 0.22 : 0), lineWidth: 1)
+                    .strokeBorder((selected ? FuwaAppearance.lavender : Color.primary).opacity(isEnabled && (isHovered || isPressed || selected) ? 0.22 : 0), lineWidth: 1)
             }
             .contentShape(RoundedRectangle(cornerRadius: 7))
             .opacity(isEnabled ? 1 : 0.35)
@@ -224,27 +225,22 @@ struct FuwaApplicationIcon: View {
     }
 
     private var icon: NSImage {
-        if
-            let bundleIdentifier,
-            let applicationURL = NSWorkspace.shared.urlForApplication(
-                withBundleIdentifier: bundleIdentifier
-            )
-        {
-            return NSWorkspace.shared.icon(forFile: applicationURL.path)
+        let workspace = NSWorkspace.shared
+        let running = workspace.runningApplications.first {
+            if let bundleIdentifier { return $0.bundleIdentifier == bundleIdentifier }
+            return $0.localizedName == applicationName
         }
-
-        if
-            let runningIcon = NSWorkspace.shared.runningApplications
-                .first(where: { $0.localizedName == applicationName })?
-                .icon
-        {
-            return runningIcon
+        let url = running?.bundleURL ?? bundleIdentifier.flatMap { workspace.urlForApplication(withBundleIdentifier: $0) }
+        // Helper processes and unsigned test apps can return a generic
+        // “unavailable app” icon from Launch Services. Use an actual window glyph.
+        if let url, let bundle = Bundle(url: url),
+           bundle.object(forInfoDictionaryKey: "CFBundleIconFile") != nil ||
+           bundle.object(forInfoDictionaryKey: "CFBundleIconName") != nil ||
+           bundle.url(forResource: "Assets", withExtension: "car") != nil {
+            return running?.icon ?? workspace.icon(forFile: url.path)
         }
-
-        return NSImage(
-            systemSymbolName: "macwindow",
-            accessibilityDescription: applicationName
-        ) ?? NSImage(size: NSSize(width: 30, height: 30))
+        return NSImage(systemSymbolName: "macwindow", accessibilityDescription: applicationName)
+            ?? workspace.icon(for: .application)
     }
 }
 
@@ -254,7 +250,7 @@ struct FuwaPermissionLabel: View {
 
     var body: some View {
         Label(title, systemImage: symbol)
-            .font(.caption.weight(.medium))
+            .font(.callout.weight(.medium))
             .foregroundStyle(state == .denied ? FuwaAppearance.warning : Color.secondary)
             .accessibilityLabel(title)
     }

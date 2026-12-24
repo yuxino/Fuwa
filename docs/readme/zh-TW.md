@@ -1,21 +1,12 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="112" alt="Fuwa 應用程式圖示">
+  <img src="../images/app-icon.png" width="96" alt="Fuwa 應用程式圖示">
   <h1>Fuwa</h1>
-  <p>免費開源的 Mac 視窗置頂工具。<br>按 <code>⌥⌘P</code>，把目前視窗的畫面固定在最前面。</p>
+  <p>免費開源的 Mac 視窗置頂工具。在終端機按 <code>⌥⌘P</code>，切回編輯器也能看見最新輸出。</p>
+  <p>跟著教學操作時，讓畫面停在關鍵步驟。畫圖時，把參考圖放在畫布旁邊。</p>
   <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="最新版本"></a>
-    <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="總下載量"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main 分支 CI 狀態"></a>
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT 授權條款"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2F%20Intel-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="通用二進位：Apple Silicon 和 Intel"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>下載 Fuwa</strong></a>
-    · <a href="https://fuwa.yuxino.cn">線上示範</a>
-    · <a href="../floating-reference.md">使用說明</a>
+    <a href="https://fuwa.yuxino.cn/zh-Hant.html#playground"><strong>試著把參考圖置頂，再畫幾筆</strong></a>
+    · <a href="https://github.com/yuxino/fuwa/releases/latest">下載 Mac 版</a>
+    · <a href="../floating-reference.md#中文">使用指南</a>
   </p>
   <p>
     <a href="../../README.md">简体中文</a>
@@ -28,26 +19,31 @@
   </p>
 </div>
 
-![Fuwa 網頁示範：參考圖視窗置頂在畫板上方](../images/readme-preview-zh-TW.webp)
-
-## 功能
-
-- **跟隨或獨立擺放**：預設跟隨原視窗移動和縮放；切換到「獨立參考視窗」後，可以自由拖動；拖曳右下角控點等比例調整大小，或在控制面板用「縮放」滑桿設為 40–200%。新增的參考視窗會自動錯開擺放，不會完全疊在一起。
-- **區域置頂**：按 `⇧⌘R` 在任一顯示器上拖曳出矩形，把這塊螢幕區域固定為即時參考視窗；Return 確認，Esc 取消。
-- **懸停工具列**：滑鼠移到參考畫面上即出現膠囊工具列，可暫停／播放、調整影格率、不透明度、圓角、跨空間與永遠置頂。
-- **裁剪與點擊穿透**：可以只顯示選取的區域；點擊可穿透置頂畫面，繼續操作下方的 App。
-- **暫時隱藏**：按 `⌥⇧⌘P` 隱藏或顯示全部畫面，不必取消固定。
+[![Fuwa 網頁示範中的置頂視窗](../images/readme-preview-zh-TW.webp)](https://fuwa.yuxino.cn/zh-Hant.html#playground)
 
 ## 安裝與使用
 
-1. [下載 Fuwa](https://github.com/yuxino/fuwa/releases/latest)，打開 `.dmg`，把 Fuwa 拖進「應用程式」。需要 macOS 14 或以上版本。
-2. 打開 Fuwa，依提示允許「螢幕錄製」。視窗畫面只在這台 Mac 上處理，不會上傳。
-3. 切到要固定的視窗，按 `⌥⌘P`。把游標移到置頂畫面上，再按一次即可取消。
+1. 從 [GitHub Releases](https://github.com/yuxino/fuwa/releases/latest) 下載 DMG，開啟後將 Fuwa 拖入「應用程式」。開啟 Fuwa，在「使用指南」中允許「螢幕錄製」。點按主視窗右上角的問號，隨時可以再看指南。無須輔助使用權限，畫面只在本機處理。
+2. 切換到終端機，按 `⌥⌘P`。也可以從選單列的 Fuwa →「選擇視窗」搜尋 App 名稱或視窗標題，按 ↑ ↓ 選擇，再按 Return 置頂。
+3. 浮窗預設會跟隨原視窗，仍可點按下方的內容。在 Fuwa 的置頂清單中，找到終端機那一列，點按子母畫面按鈕「獨立參考視窗」。點按視窗標題，選擇「裁切畫面」，只留下最後幾行，再把參考視窗拖到編輯器旁。
+4. 點按同一列的鎖頭，就能直接操作參考視窗下方的 App。在清單或選單列解除鎖定後，可以拖曳、縮放，也可以按兩下參考視窗回到終端機。
 
-想固定螢幕上的某塊區域而不是整個視窗時，按 `⇧⌘R` 拖選後按 Return。也可以點選單列裡的 Fuwa 圖示，選擇要固定的視窗。
+## 預設快速鍵
 
-歡迎提交 PR，也歡迎使用 AI 輔助貢獻。詳見[貢獻指南](../../.github/CONTRIBUTING.md)。
+| 快速鍵 | 操作 |
+| --- | --- |
+| `⌥⌘P` | 置頂目前的視窗或取消置頂。指標停在浮窗上時，取消該浮窗的置頂。 |
+| `⇧⌘R` | 拖曳框選螢幕區域，用方向鍵微調位置。也可按 `⌘A` 選取指標所在的整個螢幕。按 Return 確認或 Esc 取消。 |
+| `⌥⇧⌘P` | 隱藏或顯示所有浮窗，保留暫停狀態。 |
+
+點按主視窗右上角的齒輪，開啟「設定」即可更改這三組快速鍵。視窗與區域合計最多置頂 8 個。螢幕區域也會顯示移入選取範圍的其他視窗。暫停畫面時原本的 App 繼續執行。受保護的影片可能無法顯示。
+
+## 安裝檔與更新
+
+需要 macOS 14 或以上版本，支援 Apple 晶片與 Intel。Fuwa 使用本機憑證簽署，未使用 Apple Developer ID，也未經 Apple 公證。若系統阻擋開啟，請先核對下載來源和同版本的 SHA-256 校驗值。
+
+在「設定」中按「檢查更新」，確認下載後依提示重新啟動 Fuwa。要還原舊版，請結束 Fuwa，從[歷次版本](https://github.com/yuxino/fuwa/releases)下載並核對舊版 DMG，再取代「應用程式」中的 Fuwa。
 
 ---
 
-[隱私說明](../privacy.md) · [問題回報](https://github.com/yuxino/fuwa/issues)
+[隱私權說明](../privacy.md#中文) · [回報問題](https://github.com/yuxino/fuwa/issues) · [參與貢獻](../../.github/CONTRIBUTING.md) · [MIT 授權條款](../../LICENSE) · [CI](https://github.com/yuxino/fuwa/actions/workflows/ci.yml)

@@ -17,24 +17,24 @@ struct PinRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 14) {
-                    windowDetails.frame(minWidth: 160, maxWidth: .infinity)
+                HStack(spacing: 6) {
+                    windowDetails.frame(minWidth: 142, maxWidth: .infinity)
                     actions
                 }
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 10) {
                     windowDetails
                     HStack { Spacer(minLength: 0); actions }
                 }
             }
             if let message = pin.errorMessage, !message.isEmpty {
                 Text(message)
-                    .font(.caption)
+                    .font(.callout)
                     .foregroundStyle(pin.stateColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, detailsIndent)
             }
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(pin.applicationName), \(pin.windowTitle), \(pin.statusTitle(copy))")
         .background {
@@ -54,29 +54,40 @@ struct PinRowView: View {
 
     private var windowDetails: some View {
         HStack(spacing: 10) {
-            FuwaApplicationIcon(
-                bundleIdentifier: pin.bundleIdentifier,
-                applicationName: pin.applicationName,
-                size: 28
-            )
+            if pin.isRegionPin {
+                Image(systemName: "rectangle.dashed")
+                    .font(.title2).foregroundStyle(FuwaAppearance.lavender)
+                    .frame(width: 38, height: 38)
+                    .background(FuwaAppearance.wash, in: RoundedRectangle(cornerRadius: 9))
+                    .accessibilityHidden(true)
+            } else {
+                FuwaApplicationIcon(bundleIdentifier: pin.bundleIdentifier,
+                                    applicationName: pin.applicationName, size: 38)
+            }
             VStack(alignment: .leading, spacing: 4) {
                 Button { isShowingOptions = true } label: {
-                    Text(pin.windowTitle)
-                        .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
-                        .contentShape(Rectangle())
+                    HStack(spacing: 5) {
+                        Text(pin.windowTitle.isEmpty ? pin.applicationName : pin.windowTitle)
+                        if pin.canShowControls {
+                            Image(systemName: "chevron.down").font(.caption2)
+                                .foregroundStyle(FuwaAppearance.secondaryText).accessibilityHidden(true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(FuwaRowButtonStyle())
                 .fuwaLinkCursor()
                 .disabled(!pin.canShowControls)
                 .accessibilityHint(copy.text(.pinOptions))
-                .font(.callout.weight(.medium))
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
+                .font(.body.weight(.semibold))
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 .truncationMode(.middle)
                 .help("\(copy.text(.pinOptions)): \(pin.windowTitle)")
-                (Text(pin.windowTitle == pin.applicationName ? "" : "\(pin.applicationName) · ")
+                (Text(pin.windowTitle.hasPrefix(pin.applicationName) ? "" : "\(pin.applicationName) · ")
                     .foregroundColor(FuwaAppearance.secondaryText)
                  + pin.statusText(copy))
-                    .font(.caption)
+                    .font(.callout)
                     .foregroundStyle(pin.stateColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -85,14 +96,30 @@ struct PinRowView: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 8) {
-            PinPlaybackButton(model: model, pin: pin)
-            FuwaIconButton(symbol: "gearshape", label: copy.text(.pinOptions), isBusy: isBusy) {
-                isShowingOptions = true
+        HStack(spacing: 4) {
+            if !pin.isRegionPin && pin.options.captureRegion == nil {
+                let reference = pin.options.presentationMode == .reference
+                let label = copy.text(reference ? .followOriginal : .referenceWindow)
+                Button { model.toggleReferenceMode(pin.id) } label: {
+                    Label(label, systemImage: reference ? "pip.exit" : "pip.enter")
+                        .fixedSize()
+                }
+                .buttonStyle(FuwaQuietButtonStyle())
+                .disabled(!pin.canShowControls || isBusy)
+                .help(copy.text(.presentationModeHelp))
+                .accessibilityIdentifier("toggle-reference-mode")
             }
-            .disabled(!pin.canShowControls || isBusy)
-            .help(copy.text(.pinOptionsNote))
-            .accessibilityHint(copy.text(.pinOptionsNote))
+            PinPlaybackButton(model: model, pin: pin)
+            if pin.options.presentationMode == .reference {
+                FuwaIconButton(symbol: pin.options.isLocked ? "lock.fill" : "lock.open",
+                               label: copy.text(pin.options.isLocked ? .unlockReference : .lockReference)) {
+                    model.toggleReferenceLock(pin.id)
+                }
+                .disabled(!pin.canShowControls || isBusy)
+                .foregroundStyle(pin.options.isLocked ? FuwaAppearance.lavender : FuwaAppearance.ink)
+                .accessibilityHint(copy.text(.lockReferenceHelp))
+                .accessibilityIdentifier("toggle-reference-lock")
+            }
             FuwaIconButton(symbol: "pin.slash", label: copy.text(.unpin), isBusy: isBusy) {
                 model.unpin(pin.id)
             }

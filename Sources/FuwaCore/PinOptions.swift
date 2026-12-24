@@ -46,6 +46,9 @@ public struct PinOptions: Codable, Equatable, Sendable {
         didSet { opacity = Self.sanitizedOpacity(opacity) }
     }
     public var previewsOnHover: Bool = false
+    /// An independent picture can be locked for tracing or working underneath.
+    public var isLocked = false
+    public var acceptsReferenceInput: Bool { presentationMode == .reference && !isLocked }
     public var cornerRadius: Double = 12 {
         didSet { cornerRadius = Self.sanitizedCornerRadius(cornerRadius) }
     }
@@ -62,7 +65,7 @@ public struct PinOptions: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case presentationMode, captureRegion, spaceScope, applicationScopeBundleIdentifier
         case frameRate, reducesFrameRateWhenIdle, notifiesWhenIdle, opacity, previewsOnHover
-        case cornerRadius, alwaysOnTop
+        case cornerRadius, alwaysOnTop, isLocked
     }
 
     public init(from decoder: any Decoder) throws {
@@ -75,6 +78,7 @@ public struct PinOptions: Codable, Equatable, Sendable {
         reducesFrameRateWhenIdle = try values.decodeIfPresent(Bool.self, forKey: .reducesFrameRateWhenIdle) ?? true
         notifiesWhenIdle = try values.decodeIfPresent(Bool.self, forKey: .notifiesWhenIdle) ?? false
         opacity = Self.sanitizedOpacity(try values.decodeIfPresent(Double.self, forKey: .opacity) ?? 1)
+        isLocked = try values.decodeIfPresent(Bool.self, forKey: .isLocked) ?? false
         previewsOnHover = try values.decodeIfPresent(Bool.self, forKey: .previewsOnHover) ?? false
         cornerRadius = Self.sanitizedCornerRadius(try values.decodeIfPresent(Double.self, forKey: .cornerRadius) ?? 12)
         alwaysOnTop = try values.decodeIfPresent(Bool.self, forKey: .alwaysOnTop) ?? true

@@ -42,7 +42,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let requestedShortcut = settingsStore.shortcut
         let hotKey = GlobalHotKey { [weak self] in
-            self?.handleGlobalShortcut()
+            guard let self, !isTerminating, !regionOverlay.handleGlobalShortcut(self.hotKey?.currentShortcut) else { return }
+            handleGlobalShortcut()
         }
         self.hotKey = hotKey
 
@@ -64,7 +65,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let visibilityHotKey = GlobalHotKey(identifier: 2) { [weak self] in
-            guard let self, !isTerminating else { return }
+            guard let self, !isTerminating,
+                  !regionOverlay.handleGlobalShortcut(self.visibilityHotKey?.currentShortcut) else { return }
             self.model?.togglePinsVisibility()
         }
         self.visibilityHotKey = visibilityHotKey
@@ -86,7 +88,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let regionHotKey = GlobalHotKey(identifier: 3) { [weak self] in
-            guard let self, !isTerminating else { return }
+            guard let self, !isTerminating,
+                  !regionOverlay.handleGlobalShortcut(self.regionHotKey?.currentShortcut) else { return }
             self.model?.beginRegionCapture()
         }
         self.regionHotKey = regionHotKey
@@ -254,7 +257,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         visibilityHotKey?.stop()
         regionHotKey?.stop()
         regionOverlay.dismiss()
-        model?.setRegionCaptureOverlayActive(false)
+        model?.invalidateCaptureRequests()
         holdToHideController.stop()
         privacyLifecycle.stop()
         pinCoordinator.clearAllImmediately()
@@ -425,20 +428,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            do {
-                // Keep the original decision when the task runs: a vanished pin
-                // is a no-op, never an invitation to pin the window behind it.
-                guard !isTerminating else { return }
-                switch intent {
-                case .unpin(let id): await pinCoordinator.unpin(id)
-                case .toggle(let target): try await toggle(target)
-                }
-            } catch PinCoordinatorError.operationCancelled {
-                return
-            } catch {
-                model?.report(error)
+        model?.enqueueCapture { [weak self] in
+            // A vanished pin is a no-op, never an invitation to pin the window behind it.
+            guard let self, !isTerminating else { return }
+            switch intent {
+            case .unpin(let id): await pinCoordinator.unpin(id)
+            case .toggle(let target): try await toggle(target)
             }
         }
     }
@@ -466,30 +461,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func toggle(_ intent: TargetIntentSnapshot) async throws {
-        // A shortcut task may have been queued before shutdown began.
-        guard !isTerminating else { throw PinCoordinatorError.operationCancelled }
-        do {
+        guard !isTerminating, let model else { throw PinCoordinatorError.operationCancelled }
+        try await model.captureWithPermissionRetry(request: requestCapturePermission) {
             try await pinCoordinator.toggle(intent)
-        } catch TargetResolutionError.screenRecordingPermissionDenied {
-            let requestAction = SystemPermissionRequestPolicy.action(
-                hasRequestedBefore: settingsStore.didRequestScreenRecording
-            )
-            var shouldRetryOriginalIntent = false
-            if requestAction == .requestSystemPrompt {
-                settingsStore.didRequestScreenRecording = true
-                let requestReturnedGranted = CGRequestScreenCaptureAccess()
-                shouldRetryOriginalIntent = SystemPermissionRequestPolicy.shouldRetryAfterRequest(
-                    requestReturnedGranted: requestReturnedGranted,
-                    preflightGranted: CGPreflightScreenCaptureAccess()
-                )
-            }
-            refreshPermissions()
-            if shouldRetryOriginalIntent {
-                try await pinCoordinator.toggle(intent)
-                return
-            }
-            throw TargetResolutionError.screenRecordingPermissionDenied
         }
+    }
+
+    private func requestCapturePermission() -> Bool {
+        defer { refreshPermissions() }
+        guard SystemPermissionRequestPolicy.action(
+            hasRequestedBefore: settingsStore.didRequestScreenRecording
+        ) == .requestSystemPrompt else { return false }
+        settingsStore.didRequestScreenRecording = true
+        let granted = CGRequestScreenCaptureAccess()
+        return SystemPermissionRequestPolicy.shouldRetryAfterRequest(
+            requestReturnedGranted: granted, preflightGranted: CGPreflightScreenCaptureAccess()
+        )
     }
 
     private func beginRegionCapture() {
@@ -499,15 +486,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         regionOverlay.begin(
             copy: model.copy,
             onConfirm: { [weak self, weak model] selection in
-                model?.setRegionCaptureOverlayActive(false)
-                Task { @MainActor [weak self] in
+                guard let model else { return }
+                model.setRegionCaptureOverlayActive(false)
+                model.enqueueCapture { [weak self] in
                     guard let self, !isTerminating else { return }
-                    do {
-                        try await addRegionPin(selection)
-                    } catch PinCoordinatorError.operationCancelled {
-                        return
-                    } catch {
-                        self.model?.report(error)
+                    try await model.captureWithPermissionRetry(request: requestCapturePermission) {
+                        try await pinCoordinator.addRegionPin(selection)
                     }
                 }
             },
@@ -515,32 +499,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 model?.setRegionCaptureOverlayActive(false)
             }
         )
-    }
-
-    private func addRegionPin(_ selection: RegionSelection) async throws {
-        guard !isTerminating else { throw PinCoordinatorError.operationCancelled }
-        do {
-            try await pinCoordinator.addRegionPin(selection)
-        } catch TargetResolutionError.screenRecordingPermissionDenied {
-            let requestAction = SystemPermissionRequestPolicy.action(
-                hasRequestedBefore: settingsStore.didRequestScreenRecording
-            )
-            var shouldRetryOriginalSelection = false
-            if requestAction == .requestSystemPrompt {
-                settingsStore.didRequestScreenRecording = true
-                let requestReturnedGranted = CGRequestScreenCaptureAccess()
-                shouldRetryOriginalSelection = SystemPermissionRequestPolicy.shouldRetryAfterRequest(
-                    requestReturnedGranted: requestReturnedGranted,
-                    preflightGranted: CGPreflightScreenCaptureAccess()
-                )
-            }
-            refreshPermissions()
-            if shouldRetryOriginalSelection {
-                try await pinCoordinator.addRegionPin(selection)
-                return
-            }
-            throw TargetResolutionError.screenRecordingPermissionDenied
-        }
     }
 
     private func configureCoordinatorCallbacks(model: AppModel) {
@@ -570,7 +528,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         privacyLifecycle.onPrivacyBoundary = { [weak self] _ in
             self?.discardMenuIntent()
             self?.regionOverlay.dismiss()
-            self?.model?.setRegionCaptureOverlayActive(false)
+            self?.model?.invalidateCaptureRequests()
             self?.pinCoordinator.clearAllImmediately()
         }
         privacyLifecycle.onEnvironmentRefresh = { [weak self] in
@@ -615,7 +573,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .applicationName: "Fuwa",
             .applicationVersion: Self.version,
             .credits: NSAttributedString(
-                string: "A quiet, local window pin for macOS.\nMIT License · github.com/yuxino/fuwa"
+                string: "\(model?.copy.text(.appTagline) ?? "Fuwa")\nMIT · github.com/yuxino/fuwa"
             )
         ])
     }

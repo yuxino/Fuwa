@@ -68,7 +68,9 @@ struct PinReferenceOptionsView: View {
                 ForEach(PinOptionsSection.allCases) { item in
                     Button { section = item } label: {
                         Text(copy.text(item.titleKey))
-                            .font(.caption.weight(section == item ? .semibold : .medium))
+                            .font(.callout.weight(section == item ? .semibold : .medium))
+                            .foregroundStyle(section == item ? FuwaAppearance.lavender : FuwaAppearance.secondaryText)
+                            .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, minHeight: 28)
                     }
@@ -97,6 +99,7 @@ struct PinReferenceOptionsView: View {
             }
             .frame(maxHeight: max(0, maximumHeight - tabsHeight - 12))
         }
+        .tint(FuwaAppearance.lavender)
         .onAppear(perform: refreshApplications)
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
             refreshApplications()
@@ -121,7 +124,7 @@ struct PinReferenceOptionsView: View {
     }
 
     private var pictureOptions: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             if !pin.isRegionPin {
                 optionRow(title: .presentationMode, help: .presentationModeHelp) {
                     HStack(spacing: 5) {
@@ -160,66 +163,29 @@ struct PinReferenceOptionsView: View {
     }
 
     private var visibilityOptions: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 6) {
             if pin.options.presentationMode == .reference {
-                HStack(spacing: 6) {
-                    Text(copy.text(.opacity)).font(.caption.weight(.medium))
-                    FuwaHelpIcon(title: copy.text(.opacity), text: copy.text(.opacityHelp))
-                    Slider(value: Binding(
-                        get: { pin.options.opacity },
-                        set: { value in change { $0.opacity = value } }
-                    ), in: 0.2...1, step: 0.05)
-                    .controlSize(.small)
-                    .accessibilityLabel(copy.text(.opacity))
-                    .accessibilityHint(copy.text(.opacityHelp))
-                    .help(copy.text(.opacityHelp))
-                    .accessibilityValue(opacityTitle)
-                    .accessibilityIdentifier("pin-reference-opacity")
-                    .frame(minWidth: 64)
-                    Text(opacityTitle).font(.caption).monospacedDigit()
-                        .foregroundStyle(FuwaAppearance.secondaryText)
-                        .frame(minWidth: 32, alignment: .trailing)
+                Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 6) {
+                    sliderRow(.opacity, help: .opacityHelp, display: opacityTitle,
+                              value: Binding(get: { pin.options.opacity }, set: { value in change { $0.opacity = value } }),
+                              range: 0.2...1, step: 0.05, identifier: "pin-reference-opacity")
+                    sliderRow(.cornerRadius, help: .cornerRadiusHelp, display: cornerRadiusTitle,
+                              value: Binding(get: { pin.options.cornerRadius }, set: { value in change { $0.cornerRadius = value } }),
+                              range: 0...24, step: 1, identifier: "pin-reference-corner-radius")
+                    sliderRow(.referenceScale, help: .referenceScaleHelp, display: scaleTitle,
+                              value: Binding(get: { pin.referenceScale ?? 1 }, set: { model.setReferenceScale($0, for: pin.id) }),
+                              range: 0.4...2, step: 0.05, identifier: "pin-reference-scale")
                 }
-                HStack(spacing: 6) {
-                    Text(copy.text(.cornerRadius)).font(.caption.weight(.medium))
-                    FuwaHelpIcon(title: copy.text(.cornerRadius), text: copy.text(.cornerRadiusHelp))
-                    Slider(value: Binding(
-                        get: { pin.options.cornerRadius },
-                        set: { value in change { $0.cornerRadius = value } }
-                    ), in: 0...24, step: 1)
-                    .controlSize(.small)
-                    .accessibilityLabel(copy.text(.cornerRadius))
-                    .accessibilityHint(copy.text(.cornerRadiusHelp))
-                    .help(copy.text(.cornerRadiusHelp))
-                    .accessibilityValue(cornerRadiusTitle)
-                    .accessibilityIdentifier("pin-reference-corner-radius")
-                    .frame(minWidth: 64)
-                    Text(cornerRadiusTitle).font(.caption).monospacedDigit()
-                        .foregroundStyle(FuwaAppearance.secondaryText)
-                        .frame(minWidth: 32, alignment: .trailing)
-                }
-                HStack(spacing: 6) {
-                    Text(copy.text(.referenceScale)).font(.caption.weight(.medium))
-                    FuwaHelpIcon(title: copy.text(.referenceScale), text: copy.text(.referenceScaleHelp))
-                    Slider(value: Binding(
-                        get: { pin.referenceScale ?? 1 },
-                        set: { value in model.setReferenceScale(value, for: pin.id) }
-                    ), in: 0.4...2, step: 0.05)
-                    .controlSize(.small)
-                    .accessibilityLabel(copy.text(.referenceScale))
-                    .accessibilityHint(copy.text(.referenceScaleHelp))
-                    .help(copy.text(.referenceScaleHelp))
-                    .accessibilityValue(scaleTitle)
-                    .accessibilityIdentifier("pin-reference-scale")
-                    .frame(minWidth: 64)
-                    Text(scaleTitle).font(.caption).monospacedDigit()
-                        .foregroundStyle(FuwaAppearance.secondaryText)
-                        .frame(minWidth: 32, alignment: .trailing)
-                }
+                helpToggle(.lockReference, help: .lockReferenceHelp, isOn: Binding(
+                    get: { pin.options.isLocked },
+                    set: { value in change { $0.isLocked = value } }
+                ))
+                .accessibilityIdentifier("pin-reference-lock")
                 helpToggle(.hoverPreview, help: .hoverPreviewHelp, isOn: Binding(
                     get: { pin.options.previewsOnHover },
                     set: { value in change { $0.previewsOnHover = value } }
                 ))
+                .disabled(pin.options.isLocked)
                 .accessibilityIdentifier("pin-reference-hover-preview")
                 Divider().opacity(0.5)
             }
@@ -233,13 +199,11 @@ struct PinReferenceOptionsView: View {
                     }
                 }
             }
-            Divider().opacity(0.5)
             helpToggle(.alwaysOnTop, help: .alwaysOnTopHelp, isOn: Binding(
                 get: { pin.options.alwaysOnTop },
                 set: { value in change { $0.alwaysOnTop = value } }
             ))
             .accessibilityIdentifier("pin-always-on-top")
-            Divider().opacity(0.5)
             VStack(alignment: .leading, spacing: 7) {
                 helpToggle(.onlyWhenAppActive, help: .applicationScopeHelp, isOn: Binding(
                     get: { pin.options.applicationScopeBundleIdentifier != nil },
@@ -262,6 +226,29 @@ struct PinReferenceOptionsView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func sliderRow(_ title: FuwaString, help: FuwaString, display: String, value: Binding<Double>,
+                           range: ClosedRange<Double>, step: Double, identifier: String) -> some View {
+        GridRow {
+            Text(copy.text(title))
+                .font(.caption.weight(.medium))
+                .fixedSize(horizontal: false, vertical: true)
+            FuwaHelpIcon(title: copy.text(title), text: copy.text(help))
+            Slider(value: value, in: range, step: step)
+                .controlSize(.small)
+                .accessibilityLabel(copy.text(title))
+                .accessibilityHint(copy.text(help))
+                .help(copy.text(help))
+                .accessibilityValue(display)
+                .accessibilityIdentifier(identifier)
+                .frame(minWidth: 64)
+            Text(display)
+                .font(.caption).monospacedDigit()
+                .foregroundStyle(FuwaAppearance.secondaryText)
+                .frame(minWidth: 34, alignment: .trailing)
+                .accessibilityHidden(true)
         }
     }
 
@@ -398,7 +385,8 @@ struct PinReferenceOptionsView: View {
 
     private func selectableChoice(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.caption.weight(selected ? .semibold : .regular)).monospacedDigit()
+            Text(title).font(.callout.weight(selected ? .semibold : .regular)).monospacedDigit()
+                .foregroundStyle(selected ? FuwaAppearance.lavender : FuwaAppearance.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 6).padding(.vertical, 7)
@@ -406,7 +394,9 @@ struct PinReferenceOptionsView: View {
         }
         .buttonStyle(FuwaRowButtonStyle(selected: selected))
         .fuwaLinkCursor()
-        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(FuwaAppearance.border.opacity(selected ? 1 : 0.6)))
+        .overlay(RoundedRectangle(cornerRadius: 7)
+            .strokeBorder(selected ? FuwaAppearance.lavender.opacity(0.55) : FuwaAppearance.border.opacity(0.65))
+            .allowsHitTesting(false))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

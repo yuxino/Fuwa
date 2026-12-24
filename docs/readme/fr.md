@@ -1,21 +1,12 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="112" alt="Icône de Fuwa">
+  <img src="../images/app-icon.png" width="96" alt="Icône de Fuwa">
   <h1>Fuwa</h1>
-  <p>Un outil libre et gratuit pour épingler des fenêtres sur Mac.<br>Appuyez sur <code>⌥⌘P</code> pour épingler l’image de la fenêtre active au premier plan.</p>
+  <p>Une app libre et gratuite pour épingler des fenêtres sur Mac.<br>Dans Terminal, appuyez sur <code>⌥⌘P</code> pour suivre la sortie de vos commandes pendant que vous codez.</p>
+  <p>Figez un tutoriel sur une étape délicate ou gardez un modèle à côté de votre dessin.</p>
   <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="Dernière version"></a>
-    <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="Téléchargements au total"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="État de la CI sur main"></a>
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="Licence MIT"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2F%20Intel-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="Binaire universel : Apple Silicon et Intel"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>Télécharger Fuwa</strong></a>
-    · <a href="https://fuwa.yuxino.cn">Démo en ligne</a>
-    · <a href="../floating-reference.md">Guide d’utilisation</a>
+    <a href="https://fuwa.yuxino.cn/fr.html#playground"><strong>Épingler un modèle et dessiner dans le navigateur</strong></a>
+    · <a href="https://github.com/yuxino/fuwa/releases/latest">Télécharger pour Mac</a>
+    · <a href="../floating-reference.md#english">Guide en anglais et en chinois</a>
   </p>
   <p>
     <a href="../../README.md">简体中文</a>
@@ -28,26 +19,31 @@
   </p>
 </div>
 
-![Démo Fuwa dans le navigateur : une image de référence épinglée au-dessus d’un canevas de dessin](../images/readme-preview-fr.webp)
-
-## Fonctionnalités
-
-- **Suivre la fenêtre ou placer l’image librement** : par défaut, l’image se déplace et se redimensionne avec la fenêtre d’origine. Passez en fenêtre de référence pour la déplacer vous-même, la redimensionner proportionnellement en faisant glisser son coin inférieur droit, ou régler 40–200 % avec le curseur Échelle du panneau de réglages. Les nouvelles références se décalent automatiquement au lieu de se superposer exactement.
-- **Épingler une zone de l’écran** : appuyez sur `⇧⌘R`, faites glisser un rectangle sur n’importe quel écran et épinglez cette partie de l’écran comme référence en direct. Return confirme, Escape annule.
-- **Barre d’outils au survol** : pointez une image de référence pour révéler une barre capsule : lecture/pause, fréquence d’images, opacité, rayon des coins, Spaces et toujours au premier plan.
-- **Recadrer et cliquer au travers** : affichez seulement une zone sélectionnée. Les clics traversent l’image épinglée pour que vous puissiez utiliser l’app en dessous.
-- **Masquer temporairement** : appuyez sur `⌥⇧⌘P` pour masquer ou réafficher toutes les images sans les détacher.
+[![Fenêtre épinglée dans la démo en ligne de Fuwa](../images/readme-preview-fr.webp)](https://fuwa.yuxino.cn/fr.html#playground)
 
 ## Installation et utilisation
 
-1. [Téléchargez Fuwa](https://github.com/yuxino/fuwa/releases/latest), ouvrez le fichier `.dmg` et faites glisser Fuwa dans le dossier Applications. Nécessite macOS 14 ou une version ultérieure.
-2. Ouvrez Fuwa et autorisez l’enregistrement de l’écran lorsque l’app vous le demande. Les images des fenêtres sont traitées sur votre Mac et ne sont jamais envoyées en ligne.
-3. Placez la fenêtre à épingler au premier plan et appuyez sur `⌥⌘P`. Pour la détacher, placez le pointeur sur l’image épinglée et appuyez à nouveau sur ce raccourci.
+1. Téléchargez le DMG sur [GitHub Releases](https://github.com/yuxino/fuwa/releases/latest), ouvrez-le et faites glisser Fuwa dans Applications. Ouvrez Fuwa et autorisez l’**enregistrement de l’écran** dans **Premiers pas**. Le point d’interrogation en haut à droite permet de rouvrir ce guide. Les images restent sur votre Mac. Aucune autorisation d’accessibilité n’est requise.
+2. Placez Terminal au premier plan et appuyez sur `⌥⌘P`. Vous pouvez aussi ouvrir **Fuwa → Choisir une fenêtre** dans la barre des menus, chercher le nom de l’app ou le titre de la fenêtre, puis sélectionner le résultat avec ↑ et ↓ et appuyer sur Retour.
+3. Par défaut, la vue suit la fenêtre d’origine et laisse passer les clics. Dans la liste de Fuwa, repérez la ligne de Terminal et cliquez sur **Fenêtre de référence** (icône d’incrustation). Cliquez sur le titre de la fenêtre, puis sur **Choisir une zone**. Sélectionnez les dernières lignes et faites glisser la vue à côté de votre éditeur.
+4. Cliquez sur le cadenas dans la liste pour laisser passer les clics. Déverrouillez la vue dans la liste ou la barre des menus pour la déplacer, la redimensionner ou revenir à Terminal par un double-clic.
 
-Pour épingler une partie de l’écran plutôt qu’une fenêtre entière, appuyez sur `⇧⌘R`, faites glisser un rectangle puis appuyez sur Return. Vous pouvez aussi choisir une fenêtre depuis l’icône Fuwa dans la barre des menus.
+## Raccourcis par défaut
 
-Les pull requests et les contributions assistées par IA sont les bienvenues. Consultez le [guide de contribution](../../.github/CONTRIBUTING.md).
+| Raccourci | Action |
+| --- | --- |
+| `⌥⌘P` | Épingler ou détacher la fenêtre active. Si le pointeur survole une vue épinglée, le raccourci détache cette vue. |
+| `⇧⌘R` | Tracer une zone et la déplacer avec les flèches, ou appuyer sur `⌘A` pour sélectionner tout l’écran où se trouve le pointeur. Confirmer avec Retour ou annuler avec Échap. |
+| `⌥⇧⌘P` | Masquer ou réafficher toutes les vues en conservant les pauses. |
+
+Cliquez sur la roue dentée en haut à droite pour modifier les trois raccourcis dans **Réglages**. Vous pouvez épingler jusqu’à 8 vues, fenêtres et zones confondues. Les fenêtres qui passent sur une zone apparaissent dans la vue. La pause fige l’image pendant que l’app d’origine continue de fonctionner. Les vidéos protégées peuvent rester noires.
+
+## Téléchargement et mises à jour
+
+Fuwa fonctionne sous macOS 14 ou version ultérieure, sur Mac à puce Apple ou à processeur Intel. L’app est signée avec un certificat local. Elle n’a ni signature Apple Developer ID ni notarisation Apple. Si macOS bloque son ouverture, vérifiez la provenance du fichier et sa somme de contrôle SHA-256 pour cette version.
+
+Ouvrez **Réglages → Rechercher une mise à jour**, confirmez le téléchargement et redémarrez Fuwa à l’invite. Pour revenir en arrière, quittez Fuwa et téléchargez le DMG Mac de la [version souhaitée](https://github.com/yuxino/fuwa/releases). Vérifiez sa somme de contrôle avant de remplacer Fuwa dans Applications.
 
 ---
 
-[Confidentialité](../privacy.md) · [Signaler un problème](https://github.com/yuxino/fuwa/issues)
+[Confidentialité](../privacy.md#english) · [Signaler un problème](https://github.com/yuxino/fuwa/issues) · [Contribuer](../../.github/CONTRIBUTING.md) · [Licence MIT](../../LICENSE) · [CI](https://github.com/yuxino/fuwa/actions/workflows/ci.yml)

@@ -1,21 +1,12 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="112" alt="Fuwa 앱 아이콘">
+  <img src="../images/app-icon.png" width="96" alt="Fuwa 앱 아이콘">
   <h1>Fuwa</h1>
-  <p>Mac용 무료 오픈 소스 창 고정 도구입니다.<br><code>⌥⌘P</code>를 눌러 현재 창의 화면을 맨 앞에 고정하세요.</p>
+  <p>Mac에서 창을 맨 위에 고정하는 무료 오픈 소스 앱입니다.<br>터미널에서 <code>⌥⌘P</code>를 누르면 코드를 작성하면서 실행 결과를 볼 수 있습니다.</p>
+  <p>설명 영상을 필요한 장면에서 멈추거나 참고 이미지를 캔버스 옆에 두고 그려 보세요.</p>
   <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="최신 버전"></a>
-    <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="총 다운로드 수"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main 브랜치 CI 상태"></a>
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT 라이선스"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2F%20Intel-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="유니버설 바이너리: Apple Silicon 및 Intel"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>Fuwa 다운로드</strong></a>
-    · <a href="https://fuwa.yuxino.cn">온라인 데모</a>
-    · <a href="../floating-reference.md">사용 안내</a>
+    <a href="https://fuwa.yuxino.cn/ko.html#playground"><strong>브라우저에서 참고 이미지를 고정하고 그려 보기</strong></a>
+    · <a href="https://github.com/yuxino/fuwa/releases/latest">Mac용 다운로드</a>
+    · <a href="../floating-reference.md#english">사용 안내(영어·중국어)</a>
   </p>
   <p>
     <a href="../../README.md">简体中文</a>
@@ -28,26 +19,31 @@
   </p>
 </div>
 
-![Fuwa 브라우저 데모: 캔버스 위에 참고 이미지 창을 고정한 모습](../images/readme-preview-ko.webp)
-
-## 기능
-
-- **원래 창에 맞추거나 따로 배치**: 기본적으로 고정된 화면은 원래 창의 이동과 크기 변경을 따라갑니다. ‘독립 참고 창’으로 전환하면 직접 옮길 수 있고, 오른쪽 아래 모서리를 드래그해 비율을 유지한 채 크기를 바꾸거나 제어 패널의 ‘크기 조절’ 슬라이더로 40–200%를 지정할 수 있습니다. 새 참고 창은 자동으로 어긋나게 배치되어 완전히 겹치지 않습니다.
-- **화면 영역 고정**: `⇧⌘R`를 누른 뒤 아무 디스플레이에서나 사각형을 드래그하면 해당 화면 영역을 실시간 참고 창으로 고정할 수 있습니다. Return으로 확인, Esc로 취소.
-- **호버 도구 모음**: 참고 화면 위에 포인터를 올리면 캡슐형 도구 모음이 나타나 재생/일시정지, 프레임 속도, 불투명도, 모서리 둥글기, Space, 항상 위에를 조절할 수 있습니다.
-- **영역 선택과 클릭 통과**: 필요한 영역만 표시할 수 있습니다. 고정된 화면은 클릭이 통과하므로 아래 앱을 계속 사용할 수 있습니다.
-- **일시적으로 숨기기**: `⌥⇧⌘P`를 눌러 모든 화면을 숨기거나 다시 표시할 수 있습니다. 고정을 해제할 필요가 없습니다.
+[![Fuwa 웹 데모에서 맨 위에 고정한 창](../images/readme-preview-ko.webp)](https://fuwa.yuxino.cn/ko.html#playground)
 
 ## 설치 및 사용
 
-1. [Fuwa를 다운로드](https://github.com/yuxino/fuwa/releases/latest)한 뒤 `.dmg` 파일을 열고 Fuwa를 응용 프로그램 폴더로 드래그하세요. macOS 14 이상이 필요합니다.
-2. Fuwa를 열고 안내에 따라 ‘화면 기록’을 허용하세요. 창 화면은 이 Mac에서만 처리되며 업로드되지 않습니다.
-3. 고정할 창을 맨 앞으로 가져와 `⌥⌘P`를 누르세요. 해제하려면 고정된 화면 위에 포인터를 놓고 같은 단축키를 다시 누르세요.
+1. [GitHub Releases](https://github.com/yuxino/fuwa/releases/latest)에서 DMG를 다운로드해 열고 Fuwa를 응용 프로그램 폴더로 드래그하세요. Fuwa를 열고 **사용 안내**에서 **화면 기록**을 허용하세요. 오른쪽 위의 물음표를 클릭하면 사용 안내를 다시 볼 수 있습니다. 화면은 Mac에서만 처리하며 손쉬운 사용 권한은 필요 없습니다.
+2. 터미널을 맨 앞으로 가져와 `⌥⌘P`를 누르세요. 메뉴 막대의 **Fuwa → 창 선택**에서 앱 이름이나 창 제목으로 검색한 뒤 ↑와 ↓로 창을 선택하고 Return을 눌러 고정할 수도 있습니다.
+3. 기본 설정에서는 원래 창을 따라가며 아래 창을 클릭할 수 있습니다. Fuwa 목록의 터미널 항목에서 화면 속 화면 아이콘이 있는 **독립 참고 창** 버튼을 누르세요. 창 제목을 클릭한 다음 **화면 자르기**로 로그의 마지막 몇 줄만 남기고 편집기 옆으로 옮기세요.
+4. 목록의 자물쇠를 누르면 참고 창 아래에 있는 창을 클릭할 수 있습니다. 목록이나 메뉴 막대에서 잠금을 해제하면 이동하거나 크기를 바꾸고, 이중 클릭해 터미널로 돌아갈 수 있습니다.
 
-창 전체가 아니라 화면의 일부만 고정하려면 `⇧⌘R`로 드래그한 뒤 Return을 누르세요. 메뉴 막대의 Fuwa 아이콘을 눌러 고정할 창을 고를 수도 있습니다.
+## 기본 단축키
 
-PR과 AI 도구를 활용한 기여를 환영합니다. 자세한 내용은 [기여 가이드](../../.github/CONTRIBUTING.md)를 확인하세요.
+| 단축키 | 동작 |
+| --- | --- |
+| `⌥⌘P` | 사용 중인 창을 고정하거나 해제합니다. 포인터가 고정된 화면 위에 있으면 해당 화면의 고정을 해제합니다. |
+| `⇧⌘R` | 드래그해 영역을 선택하고 방향키로 위치를 조정합니다. `⌘A`로 포인터가 있는 디스플레이 전체를 선택할 수도 있습니다. Return으로 확정하거나 Esc로 취소합니다. |
+| `⌥⇧⌘P` | 모든 화면을 숨기거나 다시 표시합니다. 일시 정지 상태는 유지됩니다. |
+
+오른쪽 위 톱니바퀴를 클릭해 **설정**을 열면 단축키 세 개를 모두 변경할 수 있습니다. 창과 화면 영역을 합쳐 최대 8개까지 고정할 수 있습니다. 선택한 영역 위로 다른 창이 이동하면 그 창도 보입니다. 고정한 화면을 일시 정지해도 원래 앱은 계속 실행됩니다. 보호된 동영상은 표시되지 않을 수 있습니다.
+
+## 다운로드 및 업데이트
+
+macOS 14 이상이 설치된 Apple Silicon 및 Intel Mac에서 사용할 수 있습니다. Fuwa는 로컬 인증서로 서명했으며 Apple Developer ID 서명이나 Apple 공증을 받지 않았습니다. macOS가 실행을 차단하면 먼저 다운로드 출처와 해당 버전의 SHA-256 체크섬을 확인하세요.
+
+**설정 → 업데이트 확인**에서 다운로드를 승인한 뒤 안내에 따라 Fuwa를 다시 시작하세요. 이전 버전으로 돌아가려면 Fuwa를 종료하고 [릴리스 목록](https://github.com/yuxino/fuwa/releases)에서 원하는 Mac용 DMG를 다운로드하세요. 체크섬을 확인한 뒤 응용 프로그램 폴더의 Fuwa를 교체하세요.
 
 ---
 
-[개인정보 보호](../privacy.md) · [문제 신고](https://github.com/yuxino/fuwa/issues)
+[개인정보 처리방침](../privacy.md#english) · [문제 신고](https://github.com/yuxino/fuwa/issues) · [기여하기](../../.github/CONTRIBUTING.md) · [MIT 라이선스](../../LICENSE) · [CI](https://github.com/yuxino/fuwa/actions/workflows/ci.yml)

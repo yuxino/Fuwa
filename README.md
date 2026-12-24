@@ -1,21 +1,12 @@
 <div align="center">
-  <img src="docs/images/app-icon.png" width="112" alt="Fuwa 应用图标">
+  <img src="docs/images/app-icon.png" width="96" alt="Fuwa 应用图标">
   <h1>Fuwa</h1>
-  <p>免费开源的 Mac 窗口置顶工具。<br>按 <code>⌥⌘P</code>，把当前窗口的画面固定在最前面。</p>
+  <p>免费开源的 Mac 窗口置顶工具。在终端按 <code>⌥⌘P</code>，切回编辑器也能看到新日志。</p>
+  <p>跟教程时，把画面停在关键一步。画图时，把参考图放到画布旁边。</p>
   <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="最新版本"></a>
-    <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="总下载量"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main 分支 CI 状态"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT 许可证"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2F%20Intel-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="通用二进制：Apple Silicon 和 Intel"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>下载 Fuwa</strong></a>
-    · <a href="https://fuwa.yuxino.cn">在线演示</a>
-    · <a href="docs/floating-reference.md">使用说明</a>
+    <a href="https://fuwa.yuxino.cn/?lang=zh-Hans#playground"><strong>试试把参考图置顶，再画几笔</strong></a>
+    · <a href="https://github.com/yuxino/fuwa/releases/latest">下载 Mac 版</a>
+    · <a href="docs/floating-reference.md#中文">使用指南</a>
   </p>
   <p>
     <strong>简体中文</strong>
@@ -28,26 +19,31 @@
   </p>
 </div>
 
-![Fuwa 网页演示：参考图窗口置顶在画板上方](docs/images/readme-preview-zh-CN.webp)
-
-## 功能
-
-- **跟随或独立摆放**：默认跟随原窗口移动和缩放；切换到「独立参考窗」后，可以自由拖动；拖右下角手柄等比调整大小，或在控件面板用「缩放」滑杆设为 40–200%。新参考窗自动错开摆放，不会完全叠在一起。
-- **区域置顶**：按 `⇧⌘R` 在任意显示器上拖出矩形，把这块屏幕区域固定为实时参考窗；回车确认，Esc 取消。
-- **悬停工具栏**：鼠标移到参考画面上即出现胶囊工具栏，可暂停／播放、调帧率、不透明度、圆角、跨空间与始终置顶。
-- **裁剪与点击穿透**：可以只显示选中的区域；点击可穿透置顶画面，继续操作下面的应用。
-- **临时隐藏**：按 `⌥⇧⌘P` 隐藏或显示全部画面，不必取消置顶。
+[![Fuwa 网页演示中的置顶窗口](docs/images/readme-preview-zh-CN.webp)](https://fuwa.yuxino.cn/?lang=zh-Hans#playground)
 
 ## 安装与使用
 
-1. [下载 Fuwa](https://github.com/yuxino/fuwa/releases/latest)，打开 `.dmg`，把 Fuwa 拖进「应用程序」。需要 macOS 14 或更高版本。
-2. 打开 Fuwa，按提示允许「屏幕录制」。窗口画面只在这台 Mac 上处理，不会上传。
-3. 切到要置顶的窗口，按 `⌥⌘P`。把鼠标移到置顶画面上，再按一次即可取消。
+1. 从 [GitHub Releases](https://github.com/yuxino/fuwa/releases/latest) 下载 DMG，打开后把 Fuwa 拖进「应用程序」。打开 Fuwa，在「使用指南」中允许「屏幕录制」。点主窗口右上角的问号，随时可以重看指南。无需辅助功能权限，画面只在本机处理。
+2. 切到终端，按 `⌥⌘P`。也可以点菜单栏的 Fuwa →「选择窗口」，搜索应用名或窗口标题，用 ↑ ↓ 选择，回车置顶。
+3. 浮窗默认跟随原窗口，点击会穿透到下方。在 Fuwa 的置顶列表里，点终端那一行的画中画按钮「独立参考窗」。点窗口标题，选「裁剪画面」，留下最后几行，再把参考窗拖到编辑器旁。
+4. 点同一行的锁，就能直接点击参考窗下方的应用。在列表或菜单栏解锁后，可以拖动、缩放，也可以双击参考窗回到终端。
 
-想固定屏幕上的某块区域而不是整个窗口时，按 `⇧⌘R` 拖选后回车。也可以点菜单栏里的 Fuwa 图标，选择要置顶的窗口。
+## 默认快捷键
 
-欢迎提交 PR，也欢迎使用 AI 辅助贡献。详见[贡献指南](.github/CONTRIBUTING.md)。
+| 快捷键 | 操作 |
+| --- | --- |
+| `⌥⌘P` | 置顶或取消置顶当前窗口。指针在浮窗上时，取消该浮窗的置顶。 |
+| `⇧⌘R` | 拖动框选屏幕区域，方向键微调位置。也可按 `⌘A` 选中指针所在的整块屏幕。回车确认，Esc 取消。 |
+| `⌥⇧⌘P` | 隐藏或显示全部浮窗，保留暂停状态。 |
+
+点主窗口右上角的齿轮，进入「设置」即可更改这三组快捷键。窗口和区域合计最多置顶 8 个。移入选区的其他窗口也可能出现在画面里。暂停浮窗画面时，原应用照常运行。受保护的视频可能无法显示。
+
+## 安装包与更新
+
+需要 macOS 14 或更高版本，支持 Apple 芯片和 Intel。应用使用本地证书签名，未使用 Apple Developer ID，也未经过 Apple 公证。若系统拦截，请先核对下载来源和对应版本的 SHA-256 校验值。
+
+在「设置」里点「检查更新」，确认下载，按提示重启 Fuwa。需要回退时，退出 Fuwa，从[历史版本](https://github.com/yuxino/fuwa/releases)下载并核对旧版 DMG，再替换「应用程序」中的 Fuwa。
 
 ---
 
-[隐私说明](docs/privacy.md) · [问题反馈](https://github.com/yuxino/fuwa/issues)
+[隐私说明](docs/privacy.md#中文) · [反馈问题](https://github.com/yuxino/fuwa/issues) · [参与贡献](.github/CONTRIBUTING.md) · [MIT 许可](LICENSE) · [CI](https://github.com/yuxino/fuwa/actions/workflows/ci.yml)

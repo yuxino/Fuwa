@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-24
+
+### English
+
+- Keep a terminal log in view while you edit. Press ⌥⌘P in Terminal, then choose Reference Window in Fuwa to move the picture on its own. Lock it to click through to the editor. Unlock it from the list or menu bar.
+- Fuwa now fits a single pin in a compact window and grows with your list. You can resize it yourself. The new icon, first-run guide, settings and controls share the same design in seven languages.
+- Press ⌘O in the pin list to find a window by title or app. Use ↑ and ↓ to choose, Return to pin, ⌘R to refresh and Esc to cancel. Already pinned windows are skipped.
+- Press ⇧⌘R to select a screen region. Nudge the selection with the arrow keys or press ⌘A for the display under the pointer. Press Return to confirm. Anything covering the selected area can appear in the picture.
+- Switching to region selection closes the window picker. Locking the Mac, putting it to sleep or switching users invalidates queued capture requests. Paused and locked states remain visible when you hide the pictures.
+- Requires macOS 14 or later. Update in Settings or install the universal DMG. Fuwa uses the same local signing certificate as 1.4.4. It has no Apple Developer ID signature or Apple notarization.
+- Tested on Apple silicon with automated checks, interactive window and region pinning and a virtual second display. Intel hardware, a physical second display, first-time permission prompts and a real lock/sleep cycle were not tested. The live 1.4.4 update requires the published feed.
+
+### 中文
+
+- 写代码时，给终端日志留一角。在终端按 ⌥⌘P，再点 Fuwa 列表里的「独立参考窗」，就能单独移动日志画面。锁定后可直接点击下方的编辑器，在列表或菜单栏都能解锁。
+- 只置顶一个窗口时，Fuwa 会收成小窗。置顶更多画面，列表会跟着长高，也可以自己调整大小。新版图标、使用指南、设置和浮窗控件支持七种语言。
+- 在置顶列表按 ⌘O，输入应用名或窗口标题，用 ↑ ↓ 选择，回车置顶。按 ⌘R 刷新，Esc 取消。键盘选择会跳过已置顶的窗口。
+- 按 ⇧⌘R 框选屏幕区域，用方向键微调。按 ⌘A 可选中指针所在的整块屏幕，回车确认。其他窗口如果盖住选区，也会出现在浮窗里。
+- 从窗口选择器切换到框选时，选择器会自动收起。锁屏、睡眠或切换用户时，会取消排队中的捕捉请求。隐藏浮窗后，仍能在列表中看清暂停和锁定状态。
+- 需要 macOS 14 或更高版本。可从设置中更新，也可安装通用 DMG。沿用 1.4.4 的本地签名证书，未使用 Apple Developer ID 签名，未经过 Apple 公证。
+- 已在 Apple 芯片 Mac 上完成自动化检查、窗口和区域置顶交互、虚拟副屏测试。未在 Intel 实机、实体副屏、首次授权弹窗及真实锁屏或睡眠场景下验证。从 1.4.4 在线升级需要本版更新源发布后才能验证。
+
 ## [1.4.4] - 2026-12-19
 
 ### English

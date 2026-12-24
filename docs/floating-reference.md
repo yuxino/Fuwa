@@ -1,163 +1,93 @@
-# Floating references / 参考窗口
+# Fuwa user guide · 窗口置顶使用指南
 
-Reference workflows in Fuwa 1.4.0 / Fuwa 1.4.0 参考窗使用说明。
+[English](#english) · [中文](#中文)
 
 ## English
 
-Pin a window as usual with `⌥⌘P`. The default view follows its original window
-and lets clicks pass through. Open its controls from the gear in Fuwa's list or
-from the window's menu-bar submenu.
-Since 1.2.1, pointing at a visible floating picture and pressing the pin
-shortcut removes that picture; elsewhere the shortcut still targets the window
-you are using.
-The controls group choices into **Picture**, **Visibility** and **Performance**;
-playback and group navigation remain visible when the options need scrolling.
+### Pin a window
 
-- Choose **Reference Window** to move and resize the picture independently.
-  Drag the picture to move it and use the lower-right handle to resize. This
-  controls the reference, without moving or typing into its source.
-  Right-click the reference to open its controls.
-- Use **Choose Area** while the picture is live and visible. Drag over the
-  captured picture to select a region; Escape cancels. Use Full Window returns to the
-  full picture. The selection remains relative to the source window.
-  After changing the area or restoring a hidden picture, wait for fresh pixels
-  before pausing or selecting another area. Pausing, hiding or changing its
-  picture settings cancels any open area selector.
-- **Select Region** pins part of a display instead of a window. Press `⇧⌘R`
-  (changeable in Settings) to dim every display, then drag a rectangle on any
-  of them. Releasing the mouse keeps the marquee; Return pins the region as a
-  live reference, Escape or a click without dragging cancels. The mirror opens
-  exactly over the selected rectangle; drag it elsewhere to rearrange without
-  changing the captured region. The region keeps
-  following its display rather than a window, and marks its source unavailable
-  if that display disappears. Region references cannot use Choose Area.
-- **Hide All Pictures** temporarily conceals references. **Show All Pictures**
-  restores them, preserving manual pause choices. The default shortcut is
-  `⌥⇧⌘P`; change it separately from the pin shortcut in Settings. Unpin All
-  removes references instead. Adding a new pin reveals the group.
-- Choose all Spaces or the Space containing the reference. Application rules
-  let you show it only while a selected working app is active. Opening Fuwa's
-  controls retains the last working-app context. Global show still respects
-  application rules.
-- Frame Rate is remembered for new pins from the same source app. Idle reduction
-  lowers capture to 1 fps after no significant sampled picture change is detected
-  for about 15 seconds; detected changes restore the selected rate. This is a
-  picture heuristic, not an application progress signal.
-- **Show “Picture unchanged”** displays a status label at the upper left after
-  about 15 seconds without detected changes. It disappears when the picture
-  changes. Check task progress in the original app.
+Open Terminal, press `⌥⌘P` (Option–Command–P) and switch back to your editor. The terminal output stays in view. To keep just the last few lines, click the pinned window’s title in Fuwa. Choose **Picture → Choose Area** and draw around the output. Drag the resulting reference beside your code.
 
-### Reference controls
+- **First use.** Allow Screen Recording in **Getting Started**. The question mark and gear at the top right of Fuwa open **Getting Started** (`⌘/`) and **Settings** (`⌘,`). If you previously declined, open Fuwa’s **Settings** and follow the Screen Recording link to System Settings. Fuwa needs no Accessibility permission.
+- **Pick a window.** Open **Fuwa → Choose a Window** from the menu bar. In Fuwa’s main window, use `⌘1` to return to the pins list and `⌘O` to open the picker. Type an app name or window title, use ↑ and ↓ to move between available results and press Return to pin. Already pinned windows are skipped. Press `⌘R` to refresh or Esc to cancel. You can also start **Select Region** here.
+- **Remove a pin.** Point at a visible pin and press `⌥⌘P`. Away from a pin, the shortcut toggles the active window. You can also unpin from Fuwa’s list or menu bar. The original window stays open. Turning off **Always on Top** keeps the view in the list and lets other windows cover it.
+- **Change shortcuts.** In **Settings** (`⌘,`), assign separate shortcuts for pinning, region selection and hiding. Include Command, Control or Option with a key. If a shortcut is unavailable, use the menu bar while you choose a different combination.
 
-In **Reference Window** mode, Visibility controls include **Opacity** (20–100%)
-and an optional **Enlarge on hover** setting. Hover for a moment to see a larger
-preview beside the reference on the same display; moving away closes it. If
-there is no adjacent room, the preview stays closed. Hovering also restores the
-reference itself to full opacity until the pointer leaves. The preview follows the
-live or paused picture, stays fully opaque, and does not accept clicks or typing.
-It uses the existing capture stream and is cleared with the reference at privacy boundaries.
+### Follow a window, crop it or watch a fixed area
 
-Pointing at a reference also reveals a compact capsule toolbar above the
-picture: playback, frame rate, opacity (20–100%), corner radius (0–24 pt),
-Spaces scope, always-on-top, unpin and the full controls. It remains while the
-pointer rests on the toolbar and fades shortly after the pointer leaves both
-the picture and the toolbar. Dragging, resizing, opening the controls or the
-area selector hides it immediately.
+Click a window title in Fuwa’s list, or choose **Show Floating Controls** from the window’s menu bar submenu. Windows and screen regions share a limit of 8 pins.
 
-Right-click the reference to choose a small, medium or large size. You can
-still drag its corner for an exact size, or set a percentage (40–200%) with the
-Scale slider in the controls panel. **Open Source App**, or a double-click
-on the picture, brings its application forward. When that app has several
-windows, the app decides which appears; Fuwa does not request Accessibility
-permission or forward input to a captured window.
+| What you need | What to do |
+| --- | --- |
+| Click a window behind the picture | Leave **Picture → Follow Original** on. The picture follows the source window’s position and size. Clicks pass through it to whatever is underneath. |
+| Keep an image beside your canvas | In the row for your window, click **Reference Window** (the picture-in-picture button). The same command is in the window’s menu bar submenu. Drag the picture to move it. Drag its lower-right corner to resize it. Double-click an unlocked window reference to bring the source app forward. If the app has several windows, it chooses which one appears. |
+| Draw over a reference | Lower the opacity, then click the lock in Fuwa’s list or select **Visibility → Lock & pass clicks through**. Clicks reach the app underneath. Unlock the view from the list or menu bar to drag it or use the hover toolbar again. |
+| Keep the table in a document visible | Choose **Picture → Choose Area**, then drag across the live picture. The selection is relative to the source window and opens as a reference. Esc cancels. **Use Full Window** removes the crop. Switching back to **Follow Original** also removes it. |
+| Watch part of a display | Press `⇧⌘R` (Shift–Command–R) and drag on one display. Release the mouse button and use the arrow keys to move the box one point at a time. Press Return to pin or Esc to cancel. Moving the reference leaves the selected screen coordinates unchanged. |
+| Watch a whole display | Press `⇧⌘R`, move the pointer to the display you want and press `⌘A`. Check the selection, then press Return. Esc cancels. |
 
-**Arrange References**, in the list toolbar or menu bar, places references in
-the chosen corner of their current display. Fuwa preserves their order and
-proportions, using extra columns or smaller pictures when needed. It does not
-move the original windows, reveal hidden pictures, or change pause state.
-New references also stagger automatically when created, so they do not stack
-exactly on top of existing ones.
+The quick switch between a reference and Follow Original is available for uncropped windows. For a crop, use the **Picture** controls to restore the full window.
 
-The window picker includes small, memory-only thumbnails. Closing it, refreshing
-the list or crossing a privacy boundary clears those pictures. **Getting Started**
-in the sidebar explains the initial permission and capture workflow; new users
-can skip it and return later. Existing users keep their normal launch view.
+`⌘A` and the arrow keys apply only while the selection overlay is open. Check for private content before confirming, especially on a whole display. Other windows that move into the area can appear in your pin. A screen region has no single source app. It cannot follow a window or be cropped again. If its display disconnects, the source becomes unavailable. Pin a new region on an available display.
 
-In Settings, optionally enable **Hold ⌃⌥ to hide pictures**. Hold Control and
-Option together, with no other modifiers, then release either to restore the
-previous visibility. Manual hiding, application rules and pause choices remain
-in force. This setting is off by default and does not consume keyboard events;
-other apps can still use the same keys. Shortcut recording suspends the gesture.
+### Position, pause and hide references
 
-Hidden live pictures stop capturing; restoring them checks the source again.
-A closed source retains its last picture as closed and cannot resume. Lock,
-sleep, user switching and revoked recording permission still clear captured
-content; pin it again after those privacy boundaries.
+- **Size and placement.** Right-click an unlocked reference to choose a size, or set **Visibility → Scale** from 40–200%, subject to available space. **More Actions → Arrange References** places references in a corner of each display without moving the original windows or changing pauses or visibility.
+- **Hover controls.** Move the pointer over an unlocked reference for playback and quick settings. A narrow toolbar has fewer buttons. Open the full controls for frame rate, opacity (20–100%), corner radius (0–24 pt), Spaces and always-on-top. Hovering temporarily restores full opacity. **Enlarge on hover** adds a click-through preview if there is room beside the reference.
+- **Pause.** Hold the current frame while a tutorial continues in the source app. Resume to see the current picture. Locking a live reference lets clicks through while the picture keeps updating. If pause or crop is unavailable after restoring a view or changing its crop, wait for a fresh frame. To change a crop, the picture must be live and visible.
+- **Hide.** Press `⌥⇧⌘P` to hide all pictures. Press it again to bring them back. Capture stops for hidden live pictures. Paused pictures stay paused. Adding a pin normally reveals the group. In **Settings**, optionally enable **Hold ⌃⌥ to hide pictures**. Hold Control and Option alone, then release either to return to the previous visibility.
+- **Choose where pictures appear.** Use **Visibility** to choose all Spaces or the current Space. You can limit a picture to times when a particular app is active. The rule still applies when you show the group. Opening Fuwa’s controls keeps the previous working app’s rule in effect.
+
+### If a picture looks wrong
+
+- **Blurry text.** Resume the picture and check **Picture Quality**. Each pin starts at 100%. Lowering it reduces memory use and can blur small text.
+- **Little or no movement.** **Performance** offers 1, 5, 15, 30 and 60 fps. Fuwa remembers the chosen rate for the source app. By default, about 15 seconds without a significant sampled change reduces capture to 1 fps. Movement restores the selected rate. The optional **Picture unchanged** label reports image changes only. Check the original app for task progress.
+- **Closed source.** A last available frame may remain visible. Reopening a document creates a new source, so remove the old pin and pin the new window. Protected content may be blank.
+- **Pictures disappeared.** Check whether pictures are hidden or restricted to another app or Space. Fuwa clears captured content when you lock your Mac, put it to sleep, switch users or quit Fuwa. It also clears pictures when it detects revoked Screen Recording access. Pin again when you return.
+
+[Installation and updates](readme/en.md#install-and-use) · [Privacy](privacy.md)
 
 ## 中文
 
-仍可使用 `⌥⌘P` 固定窗口。默认画面跟随原窗口，并允许鼠标操作穿透。
-从 Fuwa 列表中的齿轮或菜单栏的窗口子菜单打开控件。
-1.2.1 起，鼠标放在已有浮窗上时，按固定快捷键会取消这个浮窗的置顶。
-鼠标在其他位置时，快捷键仍作用于当前正在使用的窗口。
-控件分为**画面、显示、性能**三组；选项需要滚动时，播放操作和分组导航
-仍保持可见。
+### 置顶一个窗口
 
-- 选择**独立参考窗**后，可独立移动和调整画面大小。拖动画面移动，使用右下角
-  手柄调整大小。这些操作只改变参考窗口，不会移动原窗口或向它输入内容。
-  右键点击参考窗口也可打开控件。
-- 画面正在播放且可见时，使用**裁剪画面**在捕获画面上拖动框选。Escape 取消，
-  “显示完整窗口”恢复完整画面。区域相对原窗口定位。
-  切换区域或恢复隐藏的画面后，需要等新画面到达，才能暂停或继续框选。
-  暂停、隐藏或改变画面设置会取消已打开的区域选择。
-- **固定屏幕区域**：按 `⇧⌘R`（可在设置中修改）让所有显示器变暗，在任意一块
-  屏幕上拖出矩形。松开鼠标后选框保留；回车把该区域固定为实时参考窗，
-  Esc 或不拖动的单击取消。浮窗默认贴合所选矩形；拖动它只改变摆放位置，
-  不改变截取的区域。区域跟随所在显示器而不是某个窗口；显示器消失时
-  参考窗标记来源不可用。区域参考窗不能再使用「裁剪画面」。
-- **隐藏全部画面**暂时收起参考内容，**显示全部画面**恢复，并保留手动暂停
-  的选择。默认快捷键是 `⌥⇧⌘P`，可在设置中独立修改。全部取消固定会移除
-  参考内容；新增固定窗口会显示这一组画面。
-- 选择所有空间或参考窗口所在的空间，也可选择仅在指定工作应用处于前台时
-  显示。打开 Fuwa 控件时保留最近的工作应用状态；显示全部画面仍遵守应用规则。
-- 帧率会用于同一来源应用的新固定窗口。开启静止降频后，约 15 秒未检测到
-  明显的采样画面变化时降至 1 帧／秒；检测到变化时恢复所选帧率。这是画面
-  判断，不是应用进度信号。
-- 开启**显示画面未变化提示**后，约 15 秒未检测到变化时，浮窗左上角显示
-  「画面未变化」。画面变化后提示消失；任务进度请到原应用确认。
+打开终端，按 `⌥⌘P`（Option + Command + P），切回编辑器时仍能看到终端输出。只想留最后几行？在 Fuwa 里点终端窗口的标题，选「画面 → 裁剪画面」，框出日志区域，再把参考窗拖到代码旁边。
 
-### 参考窗控件
+- **首次使用**。在「使用指南」里允许「屏幕录制」。主窗口右上角的问号和齿轮分别打开「使用指南」（`⌘/`）和「设置」（`⌘,`）。如果之前拒绝过，在 Fuwa 的「设置」里找到「屏幕录制」，按提示前往系统设置开启。无需授予「辅助功能」权限。
+- **选择窗口**。点菜单栏里的 Fuwa →「选择窗口」。在 Fuwa 主窗口中，也可以按 `⌘1` 回到置顶列表，再按 `⌘O` 选窗。输入应用名或窗口标题。用 ↑ 和 ↓ 在可选结果间移动，按回车置顶。已置顶的窗口会自动跳过。按 `⌘R` 刷新，按 Esc 取消。也可以在这里选「置顶屏幕区域」。
+- **取消置顶**。将指针移到浮窗上，按 `⌥⌘P`。指针在其他位置时，这组快捷键会置顶或取消置顶当前窗口。也可以在置顶列表或菜单栏里取消置顶。原窗口会保持打开。若只想让其他窗口盖住浮窗，关闭「始终置顶」即可，浮窗会留在列表里。
+- **更改快捷键**。在「设置」（`⌘,`）里分别为置顶窗口、置顶屏幕区域和隐藏浮窗指定快捷键。按键组合至少要包含 Command、Control 或 Option 中的一个。遇到冲突时，可先用菜单栏操作，再换一组按键。
 
-在**独立参考窗**模式下，显示控件提供 **20–100% 不透明度**和可选的
-**悬停时放大预览**。鼠标停留片刻后，在同一屏幕、参考窗旁边显示更大的预览，
-移开后收起；旁边没有足够空间时不弹出。鼠标移入时，参考窗本身也会恢复完全
-不透明，移开后回到设定值。
-预览跟随画面的播放或暂停状态，始终完全不透明，不接受点击或输入。
-它复用当前捕获流，并在隐私边界到来时与参考窗一起清除。
+### 跟随原窗口、裁剪画面，还是置顶屏幕区域？
 
-鼠标移到参考窗上时，画面上方还会出现紧凑的胶囊工具栏：播放／暂停、帧率、
-不透明度（20–100%）、圆角（0–24 pt）、空间范围、始终置顶、取消固定和完整
-控件。指针停留在工具栏上时保持显示，离开画面和工具栏后稍候淡出；拖动、
-调整大小、打开控件或区域选择时立即隐藏。
+在置顶列表里点窗口标题打开控制面板，也可以在菜单栏对应窗口的子菜单里选「显示浮窗控制面板」。窗口和屏幕区域合计最多置顶 8 个。
 
-右键点击参考窗可选择小、中、大尺寸，仍可拖动右下角精确调整，或在控件面板用
-缩放滑杆设为 40–200%。
-选择**打开来源应用**或双击画面，会将来源应用切到前台。应用有多个窗口时，
-由应用决定显示哪个窗口；Fuwa 不请求辅助功能权限，也不向捕获窗口转发输入。
+| 想做什么 | 怎么操作 |
+| --- | --- |
+| 继续点击画面下方的窗口 | 保留默认的「画面 → 跟随原窗口」。画面随原窗口移动和缩放，点击会穿透到下方。 |
+| 把参考图放到画板边上 | 点置顶列表中对应窗口那一行的画中画按钮「独立参考窗」。菜单栏对应窗口的子菜单里也有此选项。拖动画面移动，拖右下角缩放。参考窗未锁定时，双击可回到来源应用。应用有多个窗口时，由它决定显示哪一个。 |
+| 在参考图下方临摹 | 调低不透明度，点置顶列表中的锁，或勾选「显示 → 锁定并允许点击穿透」。现在可以直接在下面的应用里画图。要拖动参考窗或使用悬停工具栏，在列表或菜单栏中解锁。 |
+| 只看文档中的表格 | 选「画面 → 裁剪画面」，在实时画面上拖出选框。选区相对于原窗口定位，裁剪后自动切为独立参考窗。按 Esc 取消选择。「显示完整窗口」和切回「跟随原窗口」都会移除裁剪。 |
+| 只看屏幕上的一块区域 | 按 `⇧⌘R`（Shift + Command + R），在一块显示器上拖选。松开后可用方向键微调位置，每次移动 1 点。回车确认，Esc 取消。移动参考窗不会改变选区的位置。 |
+| 查看整块屏幕 | 按 `⇧⌘R`，把指针移到目标显示器上，按 `⌘A` 选中整屏，检查后再按回车确认。按 Esc 取消。 |
 
-列表工具栏和菜单栏中的**整理参考窗**，可将参考窗排到各自屏幕的指定角落。
-保持原有顺序和比例，空间不足时换列或缩小画面，不移动来源窗口，也不改变
-隐藏和暂停状态。新建参考窗时也会自动错开摆放，避免与已有参考窗完全重叠。
+画中画按钮只用于未裁剪的窗口。裁剪后如需切回跟随模式，可在「画面」中恢复完整窗口。
 
-选窗列表提供仅保存在内存中的缩略图；关闭列表、刷新或发生隐私边界时清除。
-侧栏的**使用指南**说明首次授权和选窗流程，新用户可以跳过、之后再查看；
-已经使用过 Fuwa 的用户仍进入原有页面。
+`⌘A` 和方向键只在框选时用于选择整屏和微调位置。其他窗口进入选区时，也可能出现在画面里。确认前请检查是否有私人内容，尤其是选中整屏时。屏幕区域没有唯一对应的应用，不能跟随某个窗口或再次裁剪。断开对应的显示器后，来源会变为不可用。可在其他显示器上重新框选。
 
-设置中可开启**按住 ⌃⌥ 暂时隐藏画面**。同时按住 Control 和 Option，且不按
-其他修饰键，即可暂时隐藏；松开任一键后恢复原来的显示状态。手动隐藏、应用
-显示规则和暂停状态仍然有效。此项默认关闭，不拦截按键，其他应用仍可使用
-相同按键；录制快捷键时会暂停此手势。
+### 摆放、暂停和隐藏参考窗
 
-隐藏时停止实时捕获，恢复时重新检查来源。原窗口关闭后保留最后画面并标记
-为已关闭，不能继续播放。锁屏、睡眠、切换用户和录屏权限被撤销时，仍清除
-捕获内容；经过这些隐私边界后需要重新固定。
+- **大小和位置**。未锁定时，右键选择参考窗大小，也可在「显示 → 缩放」中设为 40–200%，实际大小受屏幕可用空间限制。「更多操作 → 整理参考窗」会把参考窗排到各自屏幕的指定角落，保留暂停和隐藏状态，原窗口也留在原位。
+- **悬停工具栏**。指针移入未锁定的参考窗后可暂停画面或调整常用选项。空间狭窄时工具栏会收起部分按钮。打开完整控制面板可设置帧率、不透明度（20–100%）、圆角（0–24 pt）、空间范围和始终置顶。指针移入时，画面暂时恢复完全不透明。启用「悬停时放大预览」后，旁边有空间就会显示放大画面，点击可以穿透预览。
+- **暂停画面**。例如，跟着教程操作时，可以把浮窗停在某一步，原应用继续播放。点「恢复实时画面」即可看到当前画面。锁定实时参考窗可以让点击穿透，画面仍会更新。刚恢复显示或刚更改裁剪时，需等新画面出现才能暂停或重新裁剪。裁剪前请先显示浮窗并恢复实时画面。
+- **临时隐藏**。按 `⌥⇧⌘P` 隐藏全部浮窗，再按一次恢复。隐藏时停止实时捕捉，已暂停的画面保留暂停状态。新增置顶项通常会重新显示整组画面。也可在「设置」中启用「按住 ⌃⌥ 暂时隐藏浮窗」。只按住 Control 和 Option，松开任意一个就会恢复原来的显示状态。
+- **限制显示范围**。在「显示」里选所有空间或当前空间，也可指定只在某个应用位于前台时显示。选择「显示全部浮窗」后，仍按指定应用决定是否显示。打开 Fuwa 控制面板时，仍按刚才使用的应用判断。
+
+### 画面异常时怎么排查？
+
+- **文字模糊**。先恢复实时画面，再检查「画面清晰度」。每个新浮窗默认使用 100%。调低可以减少内存占用，小字可能会变模糊。
+- **画面很少更新**。「性能」提供每秒 1、5、15、30 或 60 帧，Fuwa 会记住同一来源应用的帧率。默认情况下，约 15 秒没检测到明显变化时，帧率降到每秒 1 帧。画面变化后恢复设定值。可选的「画面未变化」提示只反映画面变化，任务进度请到原应用确认。
+- **来源已关闭**。浮窗可能保留最后一帧。重新打开文档后，请先取消旧窗口的置顶，再置顶新窗口。受保护的内容可能无法显示。
+- **画面消失**。检查是否隐藏了全部浮窗，或为浮窗指定了其他应用或空间。锁屏、睡眠、切换用户、退出 Fuwa 或检测到录屏权限被撤销时，Fuwa 会清除画面。回来后请重新置顶。
+
+[安装与更新](../README.md#安装与使用) · [隐私说明](privacy.md#中文)

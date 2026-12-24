@@ -139,6 +139,7 @@ final class AppModel: ObservableObject {
     var onShortcutRecordingChanged: ((Bool) -> Void)?
 
     private var actions: FuwaAppActions
+    private var captureRevision: UInt64 = 0
     private var visibilityOperationCount = 0
     private var shortcutRecordingPurposes = Set<ShortcutRecordingPurpose>()
     private var pendingShortcutUpdates: [(purpose: ShortcutRecordingPurpose, shortcut: KeyboardShortcut)] = []
@@ -209,6 +210,24 @@ final class AppModel: ObservableObject {
         actions.updatePinOptions(id, options)
     }
 
+    func toggleReferenceLock(_ id: UUID) {
+        guard let pin = pins.first(where: { $0.id == id }), pin.canShowControls,
+              pin.options.presentationMode == .reference else { return }
+        var options = pin.options
+        options.isLocked.toggle()
+        setPinOptions(options, for: id)
+    }
+
+    /// Quick switching never discards a user's crop or changes a region's source.
+    func toggleReferenceMode(_ id: UUID) {
+        guard let pin = pins.first(where: { $0.id == id }), pin.canShowControls,
+              !pin.isRegionPin, pin.options.captureRegion == nil else { return }
+        var options = pin.options
+        options.presentationMode = options.presentationMode == .reference ? .followSource : .reference
+        options.isLocked = false
+        setPinOptions(options, for: id)
+    }
+
     func setReferenceScale(_ scale: Double, for id: UUID) {
         guard !isClearingAll, !busyPinIDs.contains(id) else { return }
         actions.updateReferenceScale(id, scale)
@@ -251,7 +270,8 @@ final class AppModel: ObservableObject {
     }
 
     var statusItemAccessibilityLabel: String {
-        pins.isEmpty ? copy.text(.statusNoPins) : copy.text(.statusPinned)
+        if pins.isEmpty { return copy.text(.statusNoPins) }
+        return arePinsHidden ? "Fuwa · \(copy.text(.pinsHiddenNote))" : copy.text(.statusPinned)
     }
 
     var hasPermissionWarning: Bool {
@@ -358,14 +378,27 @@ final class AppModel: ObservableObject {
     }
 
     func chooseWindow() {
-        guard !isPinningFrontWindow, !isClearingAll else { return }
+        guard !isPinningFrontWindow, !isClearingAll, !isCapturingRegion else { return }
         showPins()
         isChoosingWindow = true
         openMainWindow()
     }
 
     func setWindowPickerPresented(_ presented: Bool) {
-        isChoosingWindow = presented
+        isChoosingWindow = presented && !isCapturingRegion
+    }
+
+    private func dismissWindowPicker() {
+        windowThumbnails.stop()
+        isChoosingWindow = false
+    }
+
+    /// Also invalidate work queued before the coordinator reserved a capture.
+    func invalidateCaptureRequests() {
+        captureRevision &+= 1
+        isPinningFrontWindow = false
+        isCapturingRegion = false
+        dismissWindowPicker()
     }
 
     func openScreenRecordingSettings() {
@@ -473,15 +506,7 @@ final class AppModel: ObservableObject {
             return
         }
 
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            defer { isPinningFrontWindow = false }
-            do {
-                try await operation()
-            } catch {
-                presentError(error)
-            }
-        }
+        enqueueCapture(frontWindow: true, operation)
     }
 
     func showControls(_ id: UUID) { actions.showControls(id) }
@@ -491,11 +516,41 @@ final class AppModel: ObservableObject {
               !pins.contains(where: { $0.sourceWindowID == choice.id }) else { return }
         isPinningFrontWindow = true
         notice = nil
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            defer { isPinningFrontWindow = false }
-            do { try await actions.pinWindow(choice) }
-            catch { presentError(error) }
+        enqueueCapture(frontWindow: true) { [pinWindow = actions.pinWindow] in
+            try await pinWindow(choice)
+        }
+    }
+
+    @discardableResult
+    func enqueueCapture(frontWindow: Bool = false, _ operation: @escaping @MainActor () async throws -> Void)
+        -> Task<Void, Never> {
+        let revision = captureRevision
+        return Task { @MainActor [weak self] in
+            guard let self, revision == captureRevision else { return }
+            defer {
+                if frontWindow, revision == captureRevision { isPinningFrontWindow = false }
+            }
+            do { try await operation() }
+            catch {
+                if revision == captureRevision { presentError(error) }
+            }
+        }
+    }
+
+    /// The permission prompt can run a nested event loop. A privacy boundary
+    /// before or during the prompt must not revive the original request.
+    func captureWithPermissionRetry(
+        request: @MainActor () -> Bool, operation: @MainActor () async throws -> Void
+    ) async throws {
+        let revision = captureRevision
+        do {
+            try await operation()
+        } catch TargetResolutionError.screenRecordingPermissionDenied {
+            guard revision == captureRevision else { throw PinCoordinatorError.operationCancelled }
+            let retry = request()
+            guard revision == captureRevision else { throw PinCoordinatorError.operationCancelled }
+            guard retry else { throw TargetResolutionError.screenRecordingPermissionDenied }
+            try await operation()
         }
     }
 
@@ -609,6 +664,7 @@ final class AppModel: ObservableObject {
 
     func beginRegionCapture() {
         guard !isCapturingRegion, !isPinningFrontWindow, !isClearingAll else { return }
+        if isChoosingWindow { dismissWindowPicker() }
         notice = nil
         actions.beginRegionCapture()
     }

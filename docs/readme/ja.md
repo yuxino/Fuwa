@@ -1,21 +1,12 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="112" alt="Fuwa アプリアイコン">
+  <img src="../images/app-icon.png" width="96" alt="Fuwa のアイコン">
   <h1>Fuwa</h1>
-  <p>無料のオープンソース Mac ウインドウ固定ツールです。<br><code>⌥⌘P</code> を押して、現在のウインドウの映像を最前面に固定できます。</p>
+  <p>Mac のウィンドウを手前に固定できる無料のオープンソースアプリ。<br>ターミナルで <code>⌥⌘P</code> を押すと、コードを書きながら実行結果を確認できます。</p>
+  <p>解説動画を手順の途中で止めたり、資料の画像をキャンバスの横に置いたりできます。</p>
   <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/github/v/release/yuxino/fuwa?style=flat&amp;logo=github&amp;logoColor=white" alt="最新バージョン"></a>
-    <a href="https://github.com/yuxino/fuwa/releases"><img src="https://img.shields.io/github/downloads/yuxino/fuwa/total?style=flat&amp;labelColor=a85f82&amp;color=e889b5" alt="総ダウンロード数"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="macOS 14+"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/yuxino/fuwa/ci.yml?style=flat&amp;logo=githubactions&amp;logoColor=white&amp;branch=main&amp;event=push&amp;label=CI" alt="main ブランチの CI ステータス"></a>
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat&amp;logo=opensourceinitiative&amp;logoColor=white" alt="MIT ライセンス"></a>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2F%20Intel-555?style=flat&amp;logo=apple&amp;logoColor=white" alt="ユニバーサルバイナリ：Apple Silicon と Intel"></a>
-  </p>
-  <p>
-    <a href="https://github.com/yuxino/fuwa/releases/latest"><strong>Fuwa をダウンロード</strong></a>
-    · <a href="https://fuwa.yuxino.cn">オンラインデモ</a>
-    · <a href="../floating-reference.md">使い方</a>
+    <a href="https://fuwa.yuxino.cn/ja.html#playground"><strong>ブラウザで画像を固定して描いてみる</strong></a>
+    · <a href="https://github.com/yuxino/fuwa/releases/latest">Mac 版をダウンロード</a>
+    · <a href="../floating-reference.md#english">使い方（英語・中国語）</a>
   </p>
   <p>
     <a href="../../README.md">简体中文</a>
@@ -28,26 +19,31 @@
   </p>
 </div>
 
-![Fuwa ブラウザデモ：キャンバスの上に参考画像ウインドウを固定した状態](../images/readme-preview-ja.webp)
-
-## 機能
-
-- **追従と独立配置**：デフォルトでは、元のウインドウの移動とリサイズに映像が追従します。「独立した参考ウインドウ」に切り替えると自由に移動でき、右下のハンドルをドラッグして縦横比を保ったままリサイズするか、コントロールパネルの「スケール」スライダーで 40〜200% に設定できます。新しい参考ウインドウは自動的にずれて配置され、完全に重なりません。
-- **画面領域の固定**：`⇧⌘R` を押して任意のディスプレイ上で矩形をドラッグすると、その画面領域をライブ参考ウインドウとして固定できます。Return で確定、Esc でキャンセル。
-- **ホバーツールバー**：参考映像にポインタを乗せるとカプセル型ツールバーが現れ、再生／一時停止、フレームレート、不透明度、角の丸み、スペース、常に最前面を操作できます。
-- **範囲選択とクリックの通過**：選択した範囲だけを表示できます。クリックは固定した映像を通り抜けるため、下のアプリを操作できます。
-- **一時的な非表示**：`⌥⇧⌘P` を押すと、固定を解除せずにすべての映像を非表示・再表示できます。
+[![Fuwa のブラウザデモでウィンドウを固定した様子](../images/readme-preview-ja.webp)](https://fuwa.yuxino.cn/ja.html#playground)
 
 ## インストールと使い方
 
-1. [Fuwa をダウンロード](https://github.com/yuxino/fuwa/releases/latest)し、`.dmg` を開いて Fuwa を「アプリケーション」フォルダにドラッグします。macOS 14 以降が必要です。
-2. Fuwa を開き、案内に従って「画面収録」を許可します。ウインドウの映像はこの Mac 内だけで処理され、アップロードされません。
-3. 固定したいウインドウを手前に出して `⌥⌘P` を押します。解除するには、固定した映像にポインタを合わせてもう一度押します。
+1. [GitHub Releases](https://github.com/yuxino/fuwa/releases/latest) から DMG をダウンロードして開き、Fuwa を「アプリケーション」にドラッグします。Fuwa を開き、「使い方」で「画面収録」を許可します。右上の「？」からいつでも「使い方」を開けます。映像は Mac 内で処理します。「アクセシビリティ」の許可は不要です。
+2. ターミナルを手前に出して `⌥⌘P` を押します。メニューバーの Fuwa →「ウィンドウを選択」からアプリ名やウィンドウのタイトルで検索し、↑ と ↓ で選んで Return で固定することもできます。
+3. 初期設定では映像が元のウィンドウに追従し、下のウィンドウをクリックできます。Fuwa の一覧でターミナルの行にある「独立した参考ウィンドウ」（ピクチャ・イン・ピクチャのアイコン）をクリックします。タイトルをクリックし、「範囲を選択」でログの最後の数行を切り取ってエディタの横に移動します。
+4. 一覧の鍵のボタンを押すと、参考ウィンドウの下をクリックできます。一覧かメニューバーでロックを解除すると、移動やサイズ変更ができ、ダブルクリックでターミナルに戻れます。
 
-ウインドウ全体ではなく画面の一部を固定するには、`⇧⌘R` でドラッグ選択して Return を押します。メニューバーの Fuwa アイコンから、固定したいウインドウを選ぶこともできます。
+## 初期設定のショートカット
 
-PR や AI を活用した貢献を歓迎します。詳しくは[貢献ガイド](../../.github/CONTRIBUTING.md)をご覧ください。
+| キー | 操作 |
+| --- | --- |
+| `⌥⌘P` | 使用中のウィンドウを固定または解除。固定した映像にポインタが重なっているときは、その映像の固定を解除します。 |
+| `⇧⌘R` | ドラッグで範囲を選び、矢印キーで位置を調整します。`⌘A` でポインタのある画面全体を選べます。Return で確定、Esc でキャンセルします。 |
+| `⌥⇧⌘P` | すべての映像を隠す、または再表示。一時停止の状態は変わりません。 |
+
+右上の歯車から「設定」を開くと、3 つのショートカットを変更できます。固定できるのはウィンドウと画面の領域を合わせて最大 8 件です。画面の領域には、そこに重なった別のウィンドウも映ります。一時停止しても元のアプリは動き続けます。保護された動画は表示されない場合があります。
+
+## 配布形式とアップデート
+
+macOS 14 以降の Apple シリコン搭載 Mac と Intel 搭載 Mac に対応しています。Fuwa はローカル証明書で署名しています。Apple Developer ID による署名と Apple の公証はありません。起動がブロックされたら、配布元とそのバージョンの SHA-256 チェックサムを確認してください。
+
+「設定」→「更新を確認」でダウンロードを承認し、案内に従って Fuwa を再起動します。旧バージョンに戻すには、Fuwa を終了し、[リリース一覧](https://github.com/yuxino/fuwa/releases)から目的の Mac 版 DMG をダウンロードします。チェックサムを確認してから「アプリケーション」の Fuwa を置き換えてください。
 
 ---
 
-[プライバシー](../privacy.md) · [問題を報告](https://github.com/yuxino/fuwa/issues)
+[プライバシー](../privacy.md#english) · [問題を報告](https://github.com/yuxino/fuwa/issues) · [開発に参加](../../.github/CONTRIBUTING.md) · [MIT ライセンス](../../LICENSE) · [CI](https://github.com/yuxino/fuwa/actions/workflows/ci.yml)
