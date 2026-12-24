@@ -70,11 +70,24 @@ jobs:
           -Xswiftc -warnings-as-errors
           FuwaLogicTests
 
-      - name: Run native termination tests
-        run: >-
-          swift test
-          -Xswiftc -strict-concurrency=complete
-          -Xswiftc -warnings-as-errors
+      - name: Run native AppKit and lifecycle tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Suites share NSApplication, its windows and menus. Serializing each
+          # suite individually still lets different suites change the same state.
+          events="$RUNNER_TEMP/fuwa-events.ndjson"
+          # SwiftPM can buffer output until the test process exits.
+          while sleep 30; do
+            if [[ -s "$events" ]]; then
+              jq -Rr 'fromjson? | select(.payload.kind == "testStarted") | .payload.testID' "$events" | tail -1
+            fi
+          done &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          swift test --no-parallel --event-stream-output-path "$events" \
+            -Xswiftc -strict-concurrency=complete \
+            -Xswiftc -warnings-as-errors
 
       - name: Verify app icon assets
         run: ./scripts/generate-app-icon.sh --check
