@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, ci/swift62-appkit]
+    branches: [main]
     tags: ['v*.*.*']
   pull_request:
 
@@ -38,10 +38,8 @@ jobs:
 
   swift:
     name: Strict build and logic tests
-    # Exercise the package's minimum Swift tools version on Intel.
-    runs-on: macos-15-intel
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    # The release Mac exercises Apple silicon. Run the native suite on Intel here.
+    runs-on: macos-26-intel
     timeout-minutes: 20
 
     steps:
@@ -57,28 +55,7 @@ jobs:
           set -euo pipefail
           # Suites share NSApplication, its windows and menus. Serializing each
           # suite individually still lets different suites change the same state.
-          events="$RUNNER_TEMP/fuwa-events.ndjson"
-          # SwiftPM can buffer output until the test process exits.
-          # If one case stops making progress, print only its main thread.
-          # Restrict the sample to this job’s own test bundle.
-          previous=""
-          while sleep 30; do
-            [[ -s "$events" ]] || continue
-            current="$(jq -Rr 'fromjson? | select(.payload.kind == "testStarted") | .payload.testID' "$events" | tail -1)"
-            echo "Last started: $current"
-            if [[ -n "$current" && "$current" == "$previous" ]]; then
-              pid="$(pgrep -f "swiftpm-testing-helper .*${GITHUB_WORKSPACE}/.build/.*/FuwaPackageTests.xctest/" | head -1 || true)"
-              if [[ -n "$pid" ]]; then
-                sample "$pid" 1 10 -file "$RUNNER_TEMP/fuwa-sample.txt" &&
-                  awk '/^Call graph:/ { show=1 } show && / Thread_/ && ++threads>1 { exit } show' "$RUNNER_TEMP/fuwa-sample.txt" | sed -E 's/ +/ /g' | tail -105 || true
-              fi
-              break
-            fi
-            previous="$current"
-          done &
-          monitor=$!
-          trap 'kill "$monitor" 2>/dev/null || true' EXIT
-          swift test --no-parallel --event-stream-output-path "$events" \
+          swift test --no-parallel \
             -Xswiftc -strict-concurrency=complete \
             -Xswiftc -warnings-as-errors
 

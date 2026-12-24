@@ -1,5 +1,4 @@
 import AppKit
-import UniformTypeIdentifiers
 import SwiftUI
 
 struct FuwaPrimaryButtonStyle: ButtonStyle {
@@ -206,41 +205,22 @@ struct FuwaNoticeView: View {
 struct FuwaApplicationIcon: View {
     @ScaledMetric(relativeTo: .body) private var iconSize = 30
 
-    let bundleIdentifier: String?
-    let applicationName: String
+    @ObservedObject private var source: SourceIcon
 
     init(bundleIdentifier: String?, applicationName: String, size: CGFloat = 30) {
-        self.bundleIdentifier = bundleIdentifier
-        self.applicationName = applicationName
+        source = SourceIcon.cached(bundleIdentifier: bundleIdentifier, name: applicationName)
         _iconSize = ScaledMetric(wrappedValue: size, relativeTo: .body)
     }
 
     var body: some View {
-        Image(nsImage: icon)
-            .resizable()
+        let icon = source.image.map { Image(nsImage: $0) } ?? Image(systemName: "macwindow")
+        icon.resizable()
             .interpolation(.high)
             .aspectRatio(contentMode: .fit)
             .frame(width: iconSize, height: iconSize)
             .accessibilityHidden(true)
-    }
-
-    private var icon: NSImage {
-        let workspace = NSWorkspace.shared
-        let running = workspace.runningApplications.first {
-            if let bundleIdentifier { return $0.bundleIdentifier == bundleIdentifier }
-            return $0.localizedName == applicationName
-        }
-        let url = running?.bundleURL ?? bundleIdentifier.flatMap { workspace.urlForApplication(withBundleIdentifier: $0) }
-        // Helper processes and unsigned test apps can return a generic
-        // “unavailable app” icon from Launch Services. Use an actual window glyph.
-        if let url, let bundle = Bundle(url: url),
-           bundle.object(forInfoDictionaryKey: "CFBundleIconFile") != nil ||
-           bundle.object(forInfoDictionaryKey: "CFBundleIconName") != nil ||
-           bundle.url(forResource: "Assets", withExtension: "car") != nil {
-            return running?.icon ?? workspace.icon(forFile: url.path)
-        }
-        return NSImage(systemSymbolName: "macwindow", accessibilityDescription: applicationName)
-            ?? workspace.icon(for: .application)
+            .onAppear { source.start() }
+            .onChange(of: ObjectIdentifier(source)) { _, _ in source.start() }
     }
 }
 

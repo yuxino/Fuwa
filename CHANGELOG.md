@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [1.5.0] - 2026-12-24
+## [1.5.1] - 2026-12-25
 
 ### English
 
@@ -15,8 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Press ⌘O in the pin list to find a window by title or app. Use ↑ and ↓ to choose, Return to pin, ⌘R to refresh and Esc to cancel. Already pinned windows are skipped.
 - Press ⇧⌘R to select a screen region. Nudge the selection with the arrow keys or press ⌘A for the display under the pointer. Press Return to confirm. Anything covering the selected area can appear in the picture.
 - Switching to region selection closes the window picker. Locking the Mac, putting it to sleep or switching users invalidates queued capture requests. Paused and locked states remain visible when you hide the pictures.
-- Requires macOS 14 or later. Update in Settings or install the universal DMG. Fuwa uses the same local signing certificate as 1.4.4. It has no Apple Developer ID signature or Apple notarization.
-- Tested on Apple silicon with automated checks, interactive window and region pinning and a virtual second display. Intel hardware, a physical second display, first-time permission prompts and a real lock/sleep cycle were not tested. The live 1.4.4 update requires the published feed.
+- Fuwa loads source app icons in the background. If the macOS icon service stops responding, you can still choose windows and manage your pins.
+- Requires macOS 14 or later. To update from 1.4.4, choose Settings → Check for Updates or install the universal DMG. Fuwa uses the same local signing certificate as 1.4.4. It has no Apple Developer ID signature or Apple notarization.
+- During development, we ran automated checks and tested window and region pinning on an Apple silicon Mac running macOS 27.0.1 with a virtual second display. Hands-on testing did not cover Intel Macs, a physical second display, first-time permission prompts or a real lock or sleep cycle. A live update from 1.4.4 requires the published update feed.
 
 ### 中文
 
@@ -25,8 +26,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - 在置顶列表按 ⌘O，输入应用名或窗口标题，用 ↑ ↓ 选择，回车置顶。按 ⌘R 刷新，Esc 取消。键盘选择会跳过已置顶的窗口。
 - 按 ⇧⌘R 框选屏幕区域，用方向键微调。按 ⌘A 可选中指针所在的整块屏幕，回车确认。其他窗口如果盖住选区，也会出现在浮窗里。
 - 从窗口选择器切换到框选时，选择器会自动收起。锁屏、睡眠或切换用户时，会取消排队中的捕捉请求。隐藏浮窗后，仍能在列表中看清暂停和锁定状态。
-- 需要 macOS 14 或更高版本。可从设置中更新，也可安装通用 DMG。沿用 1.4.4 的本地签名证书，未使用 Apple Developer ID 签名，未经过 Apple 公证。
-- 已在 Apple 芯片 Mac 上完成自动化检查、窗口和区域置顶交互、虚拟副屏测试。未在 Intel 实机、实体副屏、首次授权弹窗及真实锁屏或睡眠场景下验证。从 1.4.4 在线升级需要本版更新源发布后才能验证。
+- Fuwa 在后台加载来源应用的图标。即使 macOS 的图标服务没有响应，你仍能选择窗口、管理置顶项。
+- 需要 macOS 14 或更高版本。从 1.4.4 升级时，点「设置 → 检查更新」，也可以直接安装通用 DMG。沿用 1.4.4 的本地签名证书，未使用 Apple Developer ID 签名，未经过 Apple 公证。
+- 开发期间在运行 macOS 27.0.1 的 Apple 芯片 Mac 上进行了自动化检查，并使用虚拟副屏实测了窗口和区域置顶。手动测试未覆盖 Intel Mac、实体副屏、首次授权弹窗以及真实锁屏或睡眠场景。从 1.4.4 在线升级需等更新源发布后才能验证。
+
+## [1.5.0] - 2026-12-24
+
+### English
+
+- Unpublished release candidate (build 34). During Intel CI, a request to the macOS icon service blocked Fuwa’s main thread. Version 1.5.1 (build 35) supersedes this candidate.
+
+### 中文
+
+- 此候选版（构建号 34）未公开发布。Intel CI 测试发现，向 macOS 请求应用图标时，Fuwa 的主线程会被阻塞。此版本已由 1.5.1（构建号 35）取代。
 
 ## [1.4.4] - 2026-12-19
 
