@@ -28,7 +28,7 @@ concurrency:
 jobs:
   verify-macos:
     name: Verify stable-signed universal macOS asset
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 10
     permissions:
       # GitHub hides draft Releases from tokens without push-level repository access.
@@ -187,7 +187,7 @@ jobs:
   prepare-update-metadata:
     name: Sign macOS update and prepare feed
     needs: verify-macos
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 10
     permissions:
       contents: write

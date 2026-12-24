@@ -32,6 +32,7 @@ class MacOSOnlyTests(unittest.TestCase):
         self.assertNotIn("windows-", workflow.lower())
         for requirement in (
             "FuwaLogicTests", "-strict-concurrency=complete", "-warnings-as-errors",
+            "for arch in arm64 x86_64", 'lipo "$bin/Fuwa" -verify_arch "$arch"',
             "scripts/test-update-metadata.py", "scripts/test-macos-only.py", "scripts/test-dmg-layout.py",
             "scripts/test-verify-release-checksum.sh", "scripts/generate-app-icon.sh --check",
         ):

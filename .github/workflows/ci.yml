@@ -38,7 +38,8 @@ jobs:
 
   swift:
     name: Strict build and logic tests
-    runs-on: macos-26
+    # The release Mac exercises Apple silicon. Run the native suite on Intel here.
+    runs-on: macos-26-intel
     timeout-minutes: 20
 
     steps:
@@ -48,12 +49,18 @@ jobs:
       - name: Show Swift toolchain
         run: swift --version
 
-      - name: Build Fuwa in Release mode
-        run: >-
-          swift build --configuration release --product Fuwa
-          -Xswiftc -Osize
-          -Xswiftc -strict-concurrency=complete
-          -Xswiftc -warnings-as-errors
+      - name: Build and verify both release architectures
+        shell: bash
+        run: |
+          set -euo pipefail
+          for arch in arm64 x86_64; do
+            swift build --configuration release --product Fuwa --arch "$arch" \
+              -Xswiftc -Osize \
+              -Xswiftc -strict-concurrency=complete \
+              -Xswiftc -warnings-as-errors
+            bin="$(swift build --configuration release --arch "$arch" --show-bin-path)"
+            lipo "$bin/Fuwa" -verify_arch "$arch"
+          done
 
       - name: Run logic tests in Release mode
         run: >-
