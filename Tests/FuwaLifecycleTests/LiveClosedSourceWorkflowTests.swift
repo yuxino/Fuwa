@@ -111,7 +111,8 @@ extension LiveReferenceWorkflowTests {
     private func closedSourceLuminance(_ image: CGImage, xFraction: Double) -> Double {
         let bitmap = NSBitmapImageRep(cgImage: image)
         let color = bitmap.colorAt(x: Int(Double(image.width) * xFraction), y: image.height / 2)?.usingColorSpace(.sRGB)
-        return color.map { ($0.redComponent + $0.greenComponent + $0.blueComponent) / 3 } ?? -1
+        guard let color else { return -1 }
+        return Double(color.redComponent + color.greenComponent + color.blueComponent) / 3
     }
 
     @MainActor

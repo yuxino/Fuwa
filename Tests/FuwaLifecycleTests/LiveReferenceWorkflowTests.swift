@@ -155,7 +155,8 @@ struct LiveReferenceWorkflowTests {
     private func luminance(_ image: CGImage) -> Double {
         let bitmap = NSBitmapImageRep(cgImage: image)
         let color = bitmap.colorAt(x: image.width / 2, y: image.height / 2)?.usingColorSpace(.sRGB)
-        return color.map { ($0.redComponent + $0.greenComponent + $0.blueComponent) / 3 } ?? -1
+        guard let color else { return -1 }
+        return Double(color.redComponent + color.greenComponent + color.blueComponent) / 3
     }
 
     private func hasCaptureStream(_ session: PinSession) -> Bool {
