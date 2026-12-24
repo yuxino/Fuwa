@@ -11,13 +11,22 @@ struct ManagementPaletteTests {
     private func pins(_ count: Int) -> [PinSnapshot] {
         (0..<count).map { index in
             PinSnapshot(id: UUID(), sourceWindowID: CGWindowID(100 + index),
-                        applicationName: "Preview", bundleIdentifier: nil,
+                        applicationName: "Preview", bundleIdentifier: "com.apple.Preview",
                         windowTitle: "Reference \(index + 1)", state: .live, errorMessage: nil)
         }
     }
 
     private func withPalette(_ check: @MainActor (AppModel, NSWindow, CGRect) async throws -> Void) async throws {
-        _ = NSApplication.shared
+        // SwiftPM's test host has no app resources. Exercise the packaged
+        // launcher's artwork without asking the Dock for the helper's icon.
+        let app = NSApplication.shared
+        let portrait = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources/FuwaPortrait.png")
+        let image: NSImage? = NSImage(contentsOf: portrait)
+        let portraitImage = try #require(image)
+        app.applicationIconImage = portraitImage
+        defer { app.applicationIconImage = nil }
         let model = AppModel(languagePreference: .english, screenRecordingPermission: .granted)
         let controller = MainWindowController(model: model)
         let window = controller.window

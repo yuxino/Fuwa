@@ -49,6 +49,37 @@ jobs:
       - name: Show Swift toolchain
         run: swift --version
 
+      - name: Run native AppKit and lifecycle tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Suites share NSApplication, its windows and menus. Serializing each
+          # suite individually still lets different suites change the same state.
+          events="$RUNNER_TEMP/fuwa-events.ndjson"
+          # SwiftPM can buffer output until the test process exits.
+          # If one case stops making progress, print only its main thread.
+          # Restrict the sample to this job’s own test bundle.
+          previous=""
+          while sleep 30; do
+            [[ -s "$events" ]] || continue
+            current="$(jq -Rr 'fromjson? | select(.payload.kind == "testStarted") | .payload.testID' "$events" | tail -1)"
+            echo "Last started: $current"
+            if [[ -n "$current" && "$current" == "$previous" ]]; then
+              pid="$(pgrep -f "swiftpm-testing-helper .*${GITHUB_WORKSPACE}/.build/.*/FuwaPackageTests.xctest/" | head -1 || true)"
+              if [[ -n "$pid" ]]; then
+                sample "$pid" 1 10 -file "$RUNNER_TEMP/fuwa-sample.txt" &&
+                  awk '/^Call graph:/ { show=1 } show && / Thread_/ && ++threads>1 { exit } show && ++n<=120' "$RUNNER_TEMP/fuwa-sample.txt" || true
+              fi
+              break
+            fi
+            previous="$current"
+          done &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          swift test --no-parallel --event-stream-output-path "$events" \
+            -Xswiftc -strict-concurrency=complete \
+            -Xswiftc -warnings-as-errors
+
       - name: Build and verify both release architectures
         shell: bash
         run: |
@@ -69,25 +100,6 @@ jobs:
           -Xswiftc -strict-concurrency=complete
           -Xswiftc -warnings-as-errors
           FuwaLogicTests
-
-      - name: Run native AppKit and lifecycle tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Suites share NSApplication, its windows and menus. Serializing each
-          # suite individually still lets different suites change the same state.
-          events="$RUNNER_TEMP/fuwa-events.ndjson"
-          # SwiftPM can buffer output until the test process exits.
-          while sleep 30; do
-            if [[ -s "$events" ]]; then
-              jq -Rr 'fromjson? | select(.payload.kind == "testStarted") | .payload.testID' "$events" | tail -1
-            fi
-          done &
-          monitor=$!
-          trap 'kill "$monitor" 2>/dev/null || true' EXIT
-          swift test --no-parallel --event-stream-output-path "$events" \
-            -Xswiftc -strict-concurrency=complete \
-            -Xswiftc -warnings-as-errors
 
       - name: Verify app icon assets
         run: ./scripts/generate-app-icon.sh --check
