@@ -433,7 +433,7 @@ final class AppModel: ObservableObject {
         actions.openScreenRecordingSettings()
     }
 
-    private func showSettingsIfCaptureDenied() -> Bool {
+    func showSettingsIfCaptureDenied() -> Bool {
         guard screenRecordingPermission == .denied else { return false }
         showSettings()
         openMainWindow()
@@ -532,6 +532,7 @@ final class AppModel: ObservableObject {
 
     func pinFrontWindow() {
         guard !isPinningFrontWindow, !isClearingAll else { return }
+        if showSettingsIfCaptureDenied() { return }
         isPinningFrontWindow = true
         notice = nil
 

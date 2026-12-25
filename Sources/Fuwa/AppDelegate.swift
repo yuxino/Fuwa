@@ -420,17 +420,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Task. This is what keeps Finder Quick Look and other transient windows
     /// from disappearing between user input and target selection.
     private func handleGlobalShortcut() {
-        guard !isTerminating else { return }
+        guard !isTerminating, let model else { return }
         discardMenuIntent()
+        if model.showSettingsIfCaptureDenied() { return }
         let intent: PinShortcutIntent
         do {
             intent = try pinCoordinator.snapshotShortcutIntent(at: NSEvent.mouseLocation)
         } catch {
-            model?.report(error)
+            model.report(error)
             return
         }
 
-        model?.enqueueCapture { [weak self] in
+        model.enqueueCapture { [weak self] in
             // A vanished pin is a no-op, never an invitation to pin the window behind it.
             guard let self, !isTerminating else { return }
             switch intent {
@@ -451,6 +452,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// both success and failure so the later button action never rescans behind
     /// a transient Quick Look panel that may already have disappeared.
     private func prepareMenuIntent() {
+        guard model?.screenRecordingPermission != .denied else {
+            discardMenuIntent()
+            return
+        }
         preparedMenuIntent.replace(
             with: Result {
                 try pinCoordinator.snapshotFrontmostIntent()

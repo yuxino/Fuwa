@@ -225,6 +225,32 @@ struct CaptureEntryBoundaryTests {
         #expect(settings == 1 && requests == 0)
     }
 
+    @Test func deniedMenuActionsShowRecoveryWithoutResolvingACaptureTarget() throws {
+        var opened = 0
+        var actions = FuwaAppActions()
+        actions.openMainWindow = { opened += 1 }
+        actions.beginPinFrontWindow = {
+            Issue.record("A refused pin must not resolve a target")
+            return {}
+        }
+        actions.beginRegionCapture = { Issue.record("The overlay must stay closed") }
+        actions.requestScreenRecordingPermission = { Issue.record("Do not prompt again") }
+        actions.openScreenRecordingSettings = { Issue.record("Only an explicit permission action should leave Fuwa") }
+        let model = AppModel(screenRecordingPermission: .denied, actions: actions)
+        let controller = StatusBarController(model: model, statusItem: nil)
+        defer { controller.invalidate() }
+        for key in [FuwaString.chooseWindow, .selectRegion, .pinFrontWindow] {
+            model.showPins()
+            let previous = opened
+            let item = try #require(controller.makeMenu().items.first { $0.identifier?.rawValue == key.rawValue })
+            let action = try #require(item.action)
+            #expect(item.isEnabled)
+            #expect(NSApplication.shared.sendAction(action, to: item.target, from: item))
+            #expect(model.route == .settings && opened == previous + 1)
+            #expect(!model.isPinningFrontWindow && !model.isChoosingWindow && !model.isCapturingRegion)
+        }
+    }
+
     @Test func revokingAPreexistingGrantNeverBecomesAFirstRequest() {
         var revocations = 0
         let model = AppModel(screenRecordingPermission: .granted)
