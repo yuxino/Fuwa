@@ -122,10 +122,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             regionCaptureShortcut: activeRegionShortcut,
             regionCaptureShortcutIsActive: regionHotKey.currentShortcut != nil,
             launchAtLoginState: launchAtLoginController.state,
-            screenRecordingPermission: screenRecordingPermissionState
+            screenRecordingPermission: .fromPreflight(
+                granted: CGPreflightScreenCaptureAccess(), previouslyRequested: settingsStore.didRequestScreenRecording
+            )
         )
         self.model = model
         model.onGuideDismissed = { [weak self] in self?.settingsStore.hasSeenGuide = true }
+        model.onScreenRecordingRevoked = { [weak self] in
+            guard let self else { return }
+            settingsStore.didRequestScreenRecording = true
+            discardMenuIntent()
+            regionOverlay.dismiss()
+            pinCoordinator.clearAllImmediately()
+        }
         // Existing users who have already set up capture keep their usual entry point.
         if !settingsStore.hasSeenGuide && !settingsStore.didRequestScreenRecording
             && model.screenRecordingPermission != .granted {
@@ -374,15 +383,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             },
             requestScreenRecordingPermission: { [weak self] in
                 guard let self, !isTerminating else { return }
-                if !CGPreflightScreenCaptureAccess() {
-                    if SystemPermissionRequestPolicy.action(hasRequestedBefore: settingsStore.didRequestScreenRecording) == .requestSystemPrompt {
-                        settingsStore.didRequestScreenRecording = true
-                        _ = CGRequestScreenCaptureAccess()
-                    } else {
-                        openPrivacySettings(anchor: "Privacy_ScreenCapture")
-                    }
+                if settingsStore.didRequestScreenRecording && !CGPreflightScreenCaptureAccess() {
+                    openPrivacySettings(anchor: "Privacy_ScreenCapture")
+                } else {
+                    _ = requestCapturePermission()
                 }
-                refreshPermissions()
             },
             openLoginItemsSettings: { [weak self] in
                 self?.launchAtLoginController.openSettings()
@@ -469,6 +474,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func requestCapturePermission() -> Bool {
         defer { refreshPermissions() }
+        if CGPreflightScreenCaptureAccess() { return true }
         guard SystemPermissionRequestPolicy.action(
             hasRequestedBefore: settingsStore.didRequestScreenRecording
         ) == .requestSystemPrompt else { return false }
@@ -537,20 +543,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func refreshPermissions() {
-        let screenRecordingGranted = CGPreflightScreenCaptureAccess()
-        if !screenRecordingGranted, pinCoordinator.pinCount > 0 {
+        let permission = FuwaPermissionState.fromPreflight(
+            granted: CGPreflightScreenCaptureAccess(),
+            previouslyRequested: settingsStore.didRequestScreenRecording,
+            previous: model?.screenRecordingPermission
+        )
+        model?.updatePermissions(screenRecording: permission)
+        if permission != .granted, pinCoordinator.pinCount > 0 {
             pinCoordinator.clearAllImmediately()
         }
-
-        model?.updatePermissions(
-            screenRecording: screenRecordingPermissionState
-        )
         model?.updateLaunchAtLoginState(launchAtLoginController.state)
-    }
-
-    private var screenRecordingPermissionState: FuwaPermissionState {
-        if CGPreflightScreenCaptureAccess() { return .granted }
-        return settingsStore.didRequestScreenRecording ? .denied : .unknown
     }
 
     private func openPrivacySettings(anchor: String) {

@@ -96,7 +96,7 @@ extension FuwaCopy {
         .errorPinMissing: "Dieses angeheftete Fenster ist nicht mehr verfügbar.",
         .errorPinCancelled: "Das Anheften wurde abgebrochen.",
         .errorPinLimit: "Du kannst höchstens {count} Fenster anheften. Löse zuerst eines, bevor du ein weiteres hinzufügst.",
-        .errorRecordingRevoked: "Die Bildschirmaufnahme wurde nicht mehr erlaubt. Fuwa hat alle aufgenommenen Bilder gelöscht.",
+        .errorRecordingRevoked: "Bildschirmaufnahme nicht erlaubt. Fuwa hat die Aufnahme beendet und alle Bilder entfernt.",
         .errorInventory: "Die aktuelle Fensterliste kann gerade nicht gelesen werden.",
         .errorNoEligibleWindow: "Im Vordergrund ist kein Fenster sichtbar, das angeheftet werden kann.",
         .errorRecordingDenied: "Erlaube die Bildschirmaufnahme, um dieses Fenster anzuheften.",

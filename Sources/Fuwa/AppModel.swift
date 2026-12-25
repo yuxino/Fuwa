@@ -13,6 +13,13 @@ enum FuwaPermissionState: Equatable {
     case unknown
     case granted
     case denied
+
+    static func fromPreflight(granted: Bool, previouslyRequested: Bool,
+                              previous: Self? = nil) -> Self {
+        if granted { return .granted }
+        // A grant made in System Settings can predate Fuwa's first request.
+        return previouslyRequested || previous == .granted || previous == .denied ? .denied : .unknown
+    }
 }
 
 enum ShortcutRecordingPurpose: Hashable {
@@ -136,10 +143,13 @@ final class AppModel: ObservableObject {
     var onLanguageChanged: ((FuwaLanguagePreference) -> Void)?
     var onStatusPresentationChanged: (() -> Void)?
     var onGuideDismissed: (() -> Void)?
+    var onScreenRecordingRevoked: (() -> Void)?
     var onShortcutRecordingChanged: ((Bool) -> Void)?
 
     private var actions: FuwaAppActions
     private var captureRevision: UInt64 = 0
+    private var permissionNoticeID: UUID?
+    private var awaitingPermissionChange = false
     private var visibilityOperationCount = 0
     private var shortcutRecordingPurposes = Set<ShortcutRecordingPurpose>()
     private var pendingShortcutUpdates: [(purpose: ShortcutRecordingPurpose, shortcut: KeyboardShortcut)] = []
@@ -176,6 +186,9 @@ final class AppModel: ObservableObject {
         self.screenRecordingPermission = screenRecordingPermission
         softwareUpdate = .idle(currentVersion: version)
         self.actions = actions
+        windowThumbnails.onAccessRevoked = { [weak self] in
+            self?.report(PinCoordinatorError.screenRecordingRevoked)
+        }
     }
 
     func setLanguage(_ preference: FuwaLanguagePreference) {
@@ -338,7 +351,20 @@ final class AppModel: ObservableObject {
     func updatePermissions(
         screenRecording: FuwaPermissionState
     ) {
-        screenRecordingPermission = screenRecording
+        if screenRecording == .granted {
+            // ScreenCaptureKit can deny access before the preflight flag catches up.
+            guard !awaitingPermissionChange else { return }
+            if let permissionNoticeID, notice?.id == permissionNoticeID { notice = nil }
+            permissionNoticeID = nil
+            screenRecordingPermission = .granted
+        } else {
+            if screenRecordingPermission == .granted && screenRecording == .denied {
+                presentError(PinCoordinatorError.screenRecordingRevoked)
+            } else {
+                screenRecordingPermission = screenRecording
+            }
+            awaitingPermissionChange = false
+        }
     }
 
     func updateLaunchAtLoginState(_ state: FuwaLaunchAtLoginState) {
@@ -379,6 +405,7 @@ final class AppModel: ObservableObject {
 
     func chooseWindow() {
         guard !isPinningFrontWindow, !isClearingAll, !isCapturingRegion else { return }
+        if showSettingsIfCaptureDenied() { return }
         showPins()
         isChoosingWindow = true
         openMainWindow()
@@ -402,12 +429,23 @@ final class AppModel: ObservableObject {
     }
 
     func openScreenRecordingSettings() {
+        awaitingPermissionChange = false
         actions.openScreenRecordingSettings()
     }
 
+    private func showSettingsIfCaptureDenied() -> Bool {
+        guard screenRecordingPermission == .denied else { return false }
+        showSettings()
+        openMainWindow()
+        return true
+    }
+
     func requestScreenRecordingPermission() {
-        guard screenRecordingPermission != .granted else { return }
-        actions.requestScreenRecordingPermission()
+        switch screenRecordingPermission {
+        case .unknown: actions.requestScreenRecordingPermission()
+        case .denied: openScreenRecordingSettings()
+        case .granted: break
+        }
     }
 
     func openLoginItemsSettings() {
@@ -542,11 +580,19 @@ final class AppModel: ObservableObject {
     func captureWithPermissionRetry(
         request: @MainActor () -> Bool, operation: @MainActor () async throws -> Void
     ) async throws {
+        guard screenRecordingPermission != .denied else {
+            throw TargetResolutionError.screenRecordingPermissionDenied
+        }
         let revision = captureRevision
         do {
             try await operation()
         } catch TargetResolutionError.screenRecordingPermissionDenied {
             guard revision == captureRevision else { throw PinCoordinatorError.operationCancelled }
+            switch screenRecordingPermission {
+            case .granted: throw PinCoordinatorError.screenRecordingRevoked
+            case .denied: throw TargetResolutionError.screenRecordingPermissionDenied
+            case .unknown: break
+            }
             let retry = request()
             guard revision == captureRevision else { throw PinCoordinatorError.operationCancelled }
             guard retry else { throw TargetResolutionError.screenRecordingPermissionDenied }
@@ -664,6 +710,7 @@ final class AppModel: ObservableObject {
 
     func beginRegionCapture() {
         guard !isCapturingRegion, !isPinningFrontWindow, !isClearingAll else { return }
+        if showSettingsIfCaptureDenied() { return }
         if isChoosingWindow { dismissWindowPicker() }
         notice = nil
         actions.beginRegionCapture()
@@ -769,6 +816,12 @@ final class AppModel: ObservableObject {
         // Their late completion must not create a failure or replace a newer notice.
         if error is CancellationError { return }
         if case PinCoordinatorError.operationCancelled = error { return }
+        if case PinCoordinatorError.screenRecordingRevoked = error {
+            awaitingPermissionChange = true
+            invalidateCaptureRequests()
+            screenRecordingPermission = .denied
+            onScreenRecordingRevoked?()
+        }
         notice = FuwaNotice(
             kind: .error,
             message: FuwaErrorMessage.localizedDescription(
@@ -776,5 +829,6 @@ final class AppModel: ObservableObject {
                 language: copy.language
             )
         )
+        if CaptureAccess.wasLost(error) { permissionNoticeID = notice?.id }
     }
 }

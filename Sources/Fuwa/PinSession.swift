@@ -428,7 +428,7 @@ final class PinSession {
             } catch {
                 guard !Task.isCancelled, self.suppression.allowsRestore(revision: revision),
                       self.state == .live else { return }
-                if case TargetResolutionError.screenRecordingPermissionDenied = error {
+                if CaptureAccess.wasLost(error) {
                     self.onScreenRecordingRevoked?()
                 } else if case TargetResolutionError.intentDisappeared = error {
                     await self.markSourceUnavailable()
@@ -497,7 +497,7 @@ final class PinSession {
                 try await beginCapture(with: target, preservingFrozenImage: true, resumingFrom: nil)
             } catch {
                 guard suppression.allowsRestore(revision: revision) else { return }
-                if case TargetResolutionError.screenRecordingPermissionDenied = error {
+                if CaptureAccess.wasLost(error) {
                     onScreenRecordingRevoked?()
                 } else if case TargetResolutionError.intentDisappeared = error {
                     await markSourceUnavailable()
@@ -684,9 +684,14 @@ final class PinSession {
     fileprivate func streamStopped(
         streamID: ObjectIdentifier,
         generation: UInt64,
+        accessDeclined: Bool,
         message: String
     ) {
         guard isCurrent(streamID: streamID, generation: generation) else { return }
+        if accessDeclined {
+            onScreenRecordingRevoked?()
+            return
+        }
         Task { @MainActor [weak self] in
             await self?.handleUnexpectedStreamEnd(
                 streamID: streamID,
@@ -799,6 +804,7 @@ final class PinSession {
             }
             let teardown = detachCurrentCycle()
             await Self.stopCaptureCycle(teardown)
+            if CaptureAccess.wasDeclined(error) { throw PinCoordinatorError.screenRecordingRevoked }
             throw PinSessionError.captureStartFailed(error.localizedDescription)
         }
 
@@ -1736,11 +1742,13 @@ private final class StreamCallbackBridge: NSObject,
     nonisolated func stream(_ stream: SCStream, didStopWithError error: Error) {
         let streamID = ObjectIdentifier(stream)
         let generation = generation
+        let accessDeclined = CaptureAccess.wasDeclined(error)
         let message = error.localizedDescription
         Task { @MainActor [weak self] in
             self?.owner?.streamStopped(
                 streamID: streamID,
                 generation: generation,
+                accessDeclined: accessDeclined,
                 message: message
             )
         }

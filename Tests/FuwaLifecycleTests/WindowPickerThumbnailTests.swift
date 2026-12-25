@@ -1,6 +1,7 @@
 import AppKit
 import CoreGraphics
 import FuwaCore
+import ScreenCaptureKit
 import Testing
 @testable import Fuwa
 
@@ -49,6 +50,99 @@ struct WindowPickerThumbnailTests {
         #expect(!controller.isActive)
         probe.completeNext(with: try generatedImage())
         try await settle { controller.activeRequestCount == 0 }
+        #expect(controller.retainedImageCount == 0)
+    }
+
+    @Test func userDeclinedStopsQueuedCapturesEvenWhenPreflightStillGrantsAccess() async throws {
+        let image = try generatedImage()
+        let probe = ThumbnailCaptureProbe()
+        let controller = WindowThumbnailController(permissionGranted: { true }, identityIsCurrent: { _ in true },
+            capture: { source in
+                if source.id == 1 { return image }
+                guard let result = await probe.capture(source) else { throw SCStreamError(.userDeclined) }
+                return result
+            }, selfProcessID: 999)
+        defer { controller.stop(); probe.completeAll(with: nil) }
+        controller.start(observesPrivacy: false)
+        controller.request(descriptor(1))
+        try await settle { controller.retainedImageCount == 1 }
+
+        // Hold both slots so the first refusal arrives with three rows still queued.
+        for id in 2...6 { controller.request(descriptor(CGWindowID(id))) }
+        try await settle { probe.started.count == 2 }
+        probe.completeNext(with: nil)
+        try await settle { controller.privacyInvalidated || probe.started.count > 2 }
+        #expect(controller.privacyInvalidated)
+        #expect(!controller.isActive)
+        #expect(controller.retainedImageCount == 0)
+        try #require(probe.started.count == 2, "No queued screenshot may start after the user declines")
+
+        // The other screenshot may finish after cancellation.
+        probe.completeAll(with: image)
+        try await settle { controller.activeRequestCount == 0 }
+        #expect(controller.retainedImageCount == 0)
+        #expect(probe.started.count == 2)
+    }
+
+    @Test func transientCaptureErrorAllowsQueuedThumbnailsToLoad() async throws {
+        let image = try generatedImage()
+        let probe = ThumbnailCaptureProbe()
+        let controller = WindowThumbnailController(permissionGranted: { true }, identityIsCurrent: { _ in true },
+            capture: { source in
+                guard let result = await probe.capture(source) else { throw SCStreamError(.internalError) }
+                return result
+            }, selfProcessID: 999)
+        defer { controller.stop(); probe.completeAll(with: nil) }
+        controller.start(observesPrivacy: false)
+        for id in 1...3 { controller.request(descriptor(CGWindowID(id))) }
+        try await settle { probe.started.count == 2 }
+        probe.completeNext(with: nil)
+        try await settle { probe.started.count == 3 }
+        probe.completeAll(with: image)
+        try await settle { controller.activeRequestCount == 0 }
+        #expect(controller.isActive)
+        #expect(!controller.privacyInvalidated)
+        #expect(controller.retainedImageCount == 2)
+    }
+
+    @Test func lateRefusalDoesNotDismissAReopenedPicker() async throws {
+        let image = try generatedImage()
+        let probe = ThumbnailCaptureProbe()
+        let controller = WindowThumbnailController(permissionGranted: { true }, identityIsCurrent: { _ in true },
+            capture: { source in
+                guard let result = await probe.capture(source) else { throw SCStreamError(.userDeclined) }
+                return result
+            }, selfProcessID: 999)
+        defer { controller.stop(); probe.completeAll(with: nil) }
+        controller.start(observesPrivacy: false)
+        controller.request(descriptor(1))
+        try await settle { probe.started.count == 1 }
+        controller.stop()
+        controller.start(observesPrivacy: false)
+        controller.request(descriptor(1))
+        probe.completeNext(with: nil)
+        try await settle { probe.started.count == 2 }
+        probe.completeNext(with: image)
+        try await settle { controller.activeRequestCount == 0 }
+        #expect(controller.isActive && !controller.privacyInvalidated)
+        #expect(controller.retainedImageCount == 1)
+    }
+
+    @Test func staleCompletionDoesNotCloseANewPickerAwaitingItsFirstGrant() async throws {
+        let probe = ThumbnailCaptureProbe()
+        let environment = ThumbnailEnvironmentProbe()
+        let controller = WindowThumbnailController(permissionGranted: { environment.permitted },
+            identityIsCurrent: { _ in true }, capture: { await probe.capture($0) }, selfProcessID: 999)
+        defer { controller.stop(); probe.completeAll(with: nil) }
+        controller.start(observesPrivacy: false)
+        controller.request(descriptor(1))
+        try await settle { probe.started.count == 1 }
+        controller.stop()
+        environment.permitted = false
+        controller.start(observesPrivacy: false)
+        probe.completeNext(with: nil)
+        try await settle { controller.activeRequestCount == 0 }
+        #expect(controller.isActive && !controller.privacyInvalidated)
         #expect(controller.retainedImageCount == 0)
     }
 

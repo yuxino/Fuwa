@@ -18,7 +18,7 @@ struct FuwaWindowChoice: Identifiable, Sendable {
         let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
         try Task.checkCancellation()
         guard CGPreflightScreenCaptureAccess() else {
-            throw TargetResolutionError.screenRecordingPermissionDenied
+            throw PinCoordinatorError.screenRecordingRevoked
         }
         let inventory = try WindowInventory.capture()
         let context = SelectionContext(selfProcessID: ProcessInfo.processInfo.processIdentifier,
@@ -276,6 +276,11 @@ struct WindowPickerView: View {
                 choices = result
             } catch {
                 guard !Task.isCancelled, thumbnails.isActive, refreshRevision == revision else { return }
+                if CaptureAccess.wasDeclined(error) ||
+                   (model.screenRecordingPermission == .granted && CaptureAccess.wasLost(error)) {
+                    model.report(PinCoordinatorError.screenRecordingRevoked)
+                    return
+                }
                 self.error = FuwaErrorMessage.localizedDescription(for: error, language: copy.language)
             }
         }

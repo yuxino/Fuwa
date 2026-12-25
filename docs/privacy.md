@@ -4,13 +4,13 @@
 
 ## English
 
-Updated December 24, 2026
+Updated December 25, 2026
 
 Fuwa processes window and screen images on your Mac. It never uploads them or saves them to a file. There are no user accounts, ads, analytics SDKs or telemetry. The app contacts GitHub for updates when you ask it to.
 
 ### Permissions and capture
 
-Fuwa uses **Screen Recording** to show thumbnails in the window picker and display the windows, screen regions or whole displays you pin. You can choose to grant access in Getting Started, the main window, the picker or Settings. Fuwa also asks when you first try to pin a window or region if it has never requested access. Launching Fuwa alone does not request access. After a previous request, Fuwa directs you to System Settings.
+Fuwa uses **Screen Recording** to show thumbnails in the window picker and display the windows, screen regions or whole displays you pin. You can choose to grant access in Getting Started, the main window, the picker or Settings. Fuwa also asks when you first try to pin a window or region if it has never requested access. Launching Fuwa alone does not request access. If macOS denies capture, Fuwa stops requesting thumbnails and clears captured images. You can review access in System Settings. Fuwa does not repeat the permission prompt for the remaining windows.
 
 Fuwa does not request Accessibility, camera, microphone, Input Monitoring, Automation, Contacts, Location or Photos access. It does not record audio, keystrokes, clicks or clipboard contents. If you turn on hold-to-hide, Fuwa checks which modifier keys are down while pins exist. It neither saves a history of key presses nor intercepts those keyboard events.
 
@@ -28,7 +28,7 @@ The window picker and live views use ScreenCaptureKit and macOS window-list APIs
 
 ### Preferences on your Mac
 
-System preferences store the language, Dock visibility, three shortcuts, hold-to-hide setting, whether you have seen the guide and whether Fuwa has requested Screen Recording. Frame rates are remembered by source app bundle identifier. Picture quality applies only to the current pin and starts at 100% for new pins.
+System preferences store the language, Dock visibility, three shortcuts, hold-to-hide setting, whether you have seen the guide and whether Fuwa has requested Screen Recording or detected that access was withdrawn. Frame rates are remembered by source app bundle identifier. Picture quality applies only to the current pin and starts at 100% for new pins.
 
 Launch at Login uses the macOS login-item service. If registration fails, Fuwa may write a LaunchAgent at `~/Library/LaunchAgents/app.yuxino.fuwa.plist`. It includes the executable path and `--launched-at-login` argument, with no window images, titles or shortcuts. Turning off Launch at Login removes that file.
 
@@ -42,13 +42,13 @@ Material changes to this policy are recorded here with a new date. For general q
 
 ## 中文
 
-更新于 2026 年 12 月 24 日
+更新于 2026 年 12 月 25 日
 
 Fuwa 在你的 Mac 上处理窗口和屏幕画面，不会上传或存成文件。应用没有用户账号、广告、分析 SDK 或遥测。只有在你主动检查更新时，Fuwa 才会连接 GitHub 获取更新信息。
 
 ### 权限和画面来源
 
-选窗缩略图、置顶窗口、屏幕区域和整块显示器都需要「屏幕录制」权限。你可以在「使用指南」、主窗口、选窗列表或「设置」里授权。如果此前没有请求过权限，首次置顶窗口或区域时也会提示授权。单独启动 Fuwa 不会弹出授权请求。之前已经请求过的权限，Fuwa 会引导你到系统设置中管理。
+选窗缩略图、置顶窗口、屏幕区域和整块显示器都需要「屏幕录制」权限。你可以在「使用指南」、主窗口、选窗列表或「设置」里授权。如果此前没有请求过权限，首次置顶窗口或区域时也会提示授权。单独启动 Fuwa 不会弹出授权请求。如果 macOS 拒绝捕捉，Fuwa 会停止请求其余窗口的缩略图并清除已捕捉的画面。你可以在系统设置中查看权限。Fuwa 不会逐个窗口重复申请。
 
 Fuwa 不会请求辅助功能、相机、麦克风、输入监控、自动化、通讯录、定位或照片权限，也不记录音频、按键、点击或剪贴板内容。如果开启了「按住 ⌃⌥ 暂时隐藏浮窗」，有置顶项时 Fuwa 会检查当前按下了哪些修饰键。它不会保存按键历史或拦截这些按键。
 
@@ -66,7 +66,7 @@ Fuwa 通过 ScreenCaptureKit 和 macOS 窗口列表接口，在本机处理以�
 
 ### 本机偏好设置
 
-系统偏好设置会记录语言、是否显示 Dock 图标、三组快捷键、是否启用按住隐藏、是否看过使用指南，以及 Fuwa 是否请求过录屏权限。帧率按来源应用标识记忆。画面清晰度只对当前浮窗有效，新浮窗默认使用 100%。
+系统偏好设置会记录语言、是否显示 Dock 图标、三组快捷键、是否启用按住隐藏、是否看过使用指南，以及 Fuwa 是否请求过录屏权限或检测到授权被撤销。帧率按来源应用标识记忆。画面清晰度只对当前浮窗有效，新浮窗默认使用 100%。
 
 登录时启动使用 macOS 的登录项服务。注册失败时，Fuwa 可能会在 `~/Library/LaunchAgents/app.yuxino.fuwa.plist` 写入启动配置。文件包含可执行文件路径和 `--launched-at-login` 参数，不含窗口画面、标题或快捷键。关闭登录时启动后，Fuwa 会移除该文件。
 

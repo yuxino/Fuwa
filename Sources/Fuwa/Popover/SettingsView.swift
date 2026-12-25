@@ -4,12 +4,20 @@ import SwiftUI
 @MainActor
 struct SettingsView: View {
     @ObservedObject var model: AppModel
+    @State private var permissionFirst: Bool
+
+    init(model: AppModel) {
+        self.model = model
+        // Keep the recovery button in view, and the layout steady on return.
+        _permissionFirst = State(initialValue: model.screenRecordingPermission == .denied)
+    }
 
     private var copy: FuwaCopy { model.copy }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                if permissionFirst { permissionGroup }
                 settingsGroup(copy.text(.general), symbol: "globe") {
                     languageControls
                         .padding(.vertical, 8)
@@ -40,15 +48,7 @@ struct SettingsView: View {
                         .padding(.vertical, 8)
                 }
 
-                settingsGroup(copy.text(.permissions), symbol: "lock.shield") {
-                    PermissionSettingsRow(
-                        title: copy.text(.screenRecording),
-                        note: copy.text(.screenRecordingNote),
-                        state: model.screenRecordingPermission,
-                        copy: copy,
-                        openSettings: model.requestScreenRecordingPermission
-                    )
-                }
+                if !permissionFirst { permissionGroup }
 
                 settingsGroup(copy.text(.softwareUpdate), symbol: "arrow.down.circle") {
                     softwareUpdateControls
@@ -84,6 +84,18 @@ struct SettingsView: View {
         .tint(FuwaAppearance.lavender)
         .scrollIndicators(.automatic)
         .fuwaDropdowns()
+    }
+
+    private var permissionGroup: some View {
+        settingsGroup(copy.text(.permissions), symbol: "lock.shield") {
+            PermissionSettingsRow(
+                title: copy.text(.screenRecording),
+                note: copy.text(.screenRecordingNote),
+                state: model.screenRecordingPermission,
+                copy: copy,
+                openSettings: model.requestScreenRecordingPermission
+            )
+        }
     }
 
     private func shortcut(_ purpose: ShortcutRecordingPurpose, title: FuwaString, help: FuwaString,
