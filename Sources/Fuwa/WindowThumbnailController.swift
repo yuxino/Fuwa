@@ -38,6 +38,8 @@ final class WindowThumbnailController: ObservableObject {
     private var terminationObserver: NSObjectProtocol?
     private var permissionTask: Task<Void, Never>?
     private var hasSeenPermission = false
+    // Refresh discards old pixels. Only reopening starts a new permission boundary.
+    private var presentation: UInt64 = 0
     private var generation: UInt64 = 0
     private var desired: [WindowThumbnailIdentity: WindowDescriptor] = [:]
     private var queue: [WindowThumbnailIdentity] = []
@@ -60,6 +62,7 @@ final class WindowThumbnailController: ObservableObject {
 
     func start(observesPrivacy: Bool = true) {
         guard !isActive else { return }
+        presentation &+= 1
         isActive = true
         privacyInvalidated = false
         hasSeenPermission = permissionGranted()
@@ -119,6 +122,25 @@ final class WindowThumbnailController: ObservableObject {
         onAccessRevoked?()
     }
 
+    private func handleRefusal(_ error: Error, in picker: UInt64) {
+        guard isActive, picker == presentation, CaptureAccess.wasDeclined(error) else { return }
+        accessRevoked()
+    }
+
+    func loadWindowChoices(
+        using load: @MainActor () async throws -> [FuwaWindowChoice]
+    ) async throws -> [FuwaWindowChoice] {
+        guard isActive, !Task.isCancelled else { throw CancellationError() }
+        let picker = presentation
+        do {
+            return try await load()
+        } catch {
+            // ScreenCaptureKit can still report a refusal after a refresh cancels this task.
+            handleRefusal(error, in: picker)
+            throw error
+        }
+    }
+
     func request(_ descriptor: WindowDescriptor) {
         guard isActive, descriptor.ownerPID != selfProcessID else { return }
         guard permissionGranted() else { checkPermission(); return }
@@ -165,6 +187,7 @@ final class WindowThumbnailController: ObservableObject {
             guard let descriptor = desired[identity], images[identity] == nil,
                   descriptor.ownerPID != selfProcessID, identityIsCurrent(descriptor) else { continue }
             let requestID = UUID()
+            let picker = presentation
             let revision = generation
             let provider = capture
             inFlight[identity] = requestID
@@ -173,11 +196,7 @@ final class WindowThumbnailController: ObservableObject {
                 do {
                     if !Task.isCancelled { image = try await provider(descriptor) }
                 } catch {
-                    // A refusal applies to the entire picker, even if the row
-                    // scrolled away. An old picker must not close a new one.
-                    if let self, isActive, generation == revision, CaptureAccess.wasDeclined(error) {
-                        accessRevoked()
-                    }
+                    self?.handleRefusal(error, in: picker)
                 }
                 self?.complete(requestID, identity: identity, descriptor: descriptor,
                                revision: revision, image: image, cancelled: Task.isCancelled)

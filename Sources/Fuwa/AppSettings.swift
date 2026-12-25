@@ -12,6 +12,7 @@ final class AppSettingsStore {
         static let holdToHideEnabled = "holdToHideEnabled"
         static let applicationFrameRates = "applicationFrameRates"
         static let didRequestScreenRecording = "didRequestScreenRecording"
+        static let hasSeenScreenRecordingGrant = "hasSeenScreenRecordingGrant"
         static let hasSeenGuide = "hasSeenGuide"
     }
 
@@ -61,7 +62,23 @@ final class AppSettingsStore {
 
     var didRequestScreenRecording: Bool {
         get { defaults.bool(forKey: Key.didRequestScreenRecording) }
-        set { defaults.set(newValue, forKey: Key.didRequestScreenRecording) }
+        set {
+            guard newValue != didRequestScreenRecording else { return }
+            defaults.set(newValue, forKey: Key.didRequestScreenRecording)
+        }
+    }
+
+    var hasScreenRecordingHistory: Bool {
+        didRequestScreenRecording || defaults.bool(forKey: Key.hasSeenScreenRecordingGrant)
+    }
+
+    func screenRecordingPermission(granted: Bool, previous: FuwaPermissionState? = nil) -> FuwaPermissionState {
+        // Access granted outside Fuwa can be withdrawn while the app is closed.
+        // Only a current positive preflight may enable capture.
+        if granted && !defaults.bool(forKey: Key.hasSeenScreenRecordingGrant) {
+            defaults.set(true, forKey: Key.hasSeenScreenRecordingGrant)
+        }
+        return .fromPreflight(granted: granted, previouslyRequested: hasScreenRecordingHistory, previous: previous)
     }
 
     var hasSeenGuide: Bool {

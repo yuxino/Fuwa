@@ -10,7 +10,9 @@ Fuwa processes window and screen images on your Mac. It never uploads them or sa
 
 ### Permissions and capture
 
-Fuwa uses **Screen Recording** to show thumbnails in the window picker and display the windows, screen regions or whole displays you pin. You can choose to grant access in Getting Started, the main window, the picker or Settings. Fuwa also asks when you first try to pin a window or region if it has never requested access. Launching Fuwa alone does not request access. If macOS denies capture, Fuwa stops requesting thumbnails and clears captured images. You can review access in System Settings. Fuwa does not repeat the permission prompt for the remaining windows.
+Fuwa uses **Screen Recording** to show thumbnails in the window picker and display the windows, screen regions or whole displays you pin. You can choose to grant access in Getting Started, the main window, the picker or Settings. If Fuwa has no record of a previous request or grant, it asks when you first try to pin a window or region. Launching Fuwa alone does not request access.
+
+If macOS denies capture, Fuwa stops requesting thumbnails and clears captured images. Once Fuwa has detected a grant, it remembers that even if you revoke access while Fuwa is closed. The next time you choose a window or region without access, Fuwa shows you how to restore it in System Settings.
 
 Fuwa does not request Accessibility, camera, microphone, Input Monitoring, Automation, Contacts, Location or Photos access. It does not record audio, keystrokes, clicks or clipboard contents. If you turn on hold-to-hide, Fuwa checks which modifier keys are down while pins exist. It neither saves a history of key presses nor intercepts those keyboard events.
 
@@ -28,7 +30,7 @@ The window picker and live views use ScreenCaptureKit and macOS window-list APIs
 
 ### Preferences on your Mac
 
-System preferences store the language, Dock visibility, three shortcuts, hold-to-hide setting, whether you have seen the guide and whether Fuwa has requested Screen Recording or detected that access was withdrawn. Frame rates are remembered by source app bundle identifier. Picture quality applies only to the current pin and starts at 100% for new pins.
+System preferences store the language, Dock visibility, three shortcuts, hold-to-hide setting and whether you have seen the guide. Fuwa also remembers whether it has requested Screen Recording or detected a refusal, and whether it has ever seen access granted. It checks current access with macOS before capture. Frame rates are remembered by source app bundle identifier. Picture quality applies only to the current pin and starts at 100% for new pins.
 
 Launch at Login uses the macOS login-item service. If registration fails, Fuwa may write a LaunchAgent at `~/Library/LaunchAgents/app.yuxino.fuwa.plist`. It includes the executable path and `--launched-at-login` argument, with no window images, titles or shortcuts. Turning off Launch at Login removes that file.
 
@@ -48,7 +50,9 @@ Fuwa 在你的 Mac 上处理窗口和屏幕画面，不会上传或存成文件�
 
 ### 权限和画面来源
 
-选窗缩略图、置顶窗口、屏幕区域和整块显示器都需要「屏幕录制」权限。你可以在「使用指南」、主窗口、选窗列表或「设置」里授权。如果此前没有请求过权限，首次置顶窗口或区域时也会提示授权。单独启动 Fuwa 不会弹出授权请求。如果 macOS 拒绝捕捉，Fuwa 会停止请求其余窗口的缩略图并清除已捕捉的画面。你可以在系统设置中查看权限。Fuwa 不会逐个窗口重复申请。
+选窗缩略图、置顶窗口、屏幕区域和整块显示器都需要「屏幕录制」权限。你可以在「使用指南」、主窗口、选窗列表或「设置」里授权。如果 Fuwa 没有申请或授权记录，首次置顶窗口或区域时会提示授权。单独启动 Fuwa 不会弹出授权请求。
+
+如果 macOS 拒绝捕捉，Fuwa 会停止请求其余窗口的缩略图并清除已捕捉的画面。只要 Fuwa 检测到过授权，即使你在它退出后撤销权限，下次选择窗口或区域时，它也会引导你到系统设置中恢复权限。
 
 Fuwa 不会请求辅助功能、相机、麦克风、输入监控、自动化、通讯录、定位或照片权限，也不记录音频、按键、点击或剪贴板内容。如果开启了「按住 ⌃⌥ 暂时隐藏浮窗」，有置顶项时 Fuwa 会检查当前按下了哪些修饰键。它不会保存按键历史或拦截这些按键。
 
@@ -66,7 +70,7 @@ Fuwa 通过 ScreenCaptureKit 和 macOS 窗口列表接口，在本机处理以�
 
 ### 本机偏好设置
 
-系统偏好设置会记录语言、是否显示 Dock 图标、三组快捷键、是否启用按住隐藏、是否看过使用指南，以及 Fuwa 是否请求过录屏权限或检测到授权被撤销。帧率按来源应用标识记忆。画面清晰度只对当前浮窗有效，新浮窗默认使用 100%。
+系统偏好设置会记录语言、是否显示 Dock 图标、三组快捷键、是否启用按住隐藏和是否看过使用指南。Fuwa 还会记住是否申请过录屏权限或收到过拒绝，以及是否曾检测到授权。每次捕捉前，Fuwa 都会向 macOS 确认当前权限。帧率按来源应用标识记忆。画面清晰度只对当前浮窗有效，新浮窗默认使用 100%。
 
 登录时启动使用 macOS 的登录项服务。注册失败时，Fuwa 可能会在 `~/Library/LaunchAgents/app.yuxino.fuwa.plist` 写入启动配置。文件包含可执行文件路径和 `--launched-at-login` 参数，不含窗口画面、标题或快捷键。关闭登录时启动后，Fuwa 会移除该文件。
 

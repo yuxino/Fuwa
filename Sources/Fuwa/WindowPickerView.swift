@@ -271,13 +271,13 @@ struct WindowPickerView: View {
         refreshTask = Task { @MainActor in
             defer { if refreshRevision == revision { loading = false } }
             do {
-                let result = try await FuwaWindowChoice.available()
+                let result = try await thumbnails.loadWindowChoices(using: FuwaWindowChoice.available)
                 guard !Task.isCancelled, thumbnails.isActive, refreshRevision == revision else { return }
                 choices = result
             } catch {
                 guard !Task.isCancelled, thumbnails.isActive, refreshRevision == revision else { return }
-                if CaptureAccess.wasDeclined(error) ||
-                   (model.screenRecordingPermission == .granted && CaptureAccess.wasLost(error)) {
+                if case TargetResolutionError.screenRecordingPermissionDenied = error,
+                   model.screenRecordingPermission == .granted {
                     model.report(PinCoordinatorError.screenRecordingRevoked)
                     return
                 }

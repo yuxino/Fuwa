@@ -105,6 +105,62 @@ struct WindowPickerThumbnailTests {
         #expect(controller.retainedImageCount == 2)
     }
 
+    @Test func refreshingTheSamePickerPreservesPendingThumbnailRefusals() async throws {
+        let probe = ThumbnailCaptureProbe()
+        let controller = WindowThumbnailController(permissionGranted: { true }, identityIsCurrent: { _ in true },
+            capture: { source in
+                _ = await probe.capture(source)
+                throw SCStreamError(.userDeclined)
+            }, selfProcessID: 999)
+        defer { controller.stop(); probe.completeAll(with: nil) }
+        var refusals = 0
+        controller.onAccessRevoked = { refusals += 1 }
+        controller.start(observesPrivacy: false)
+        controller.request(descriptor(1))
+        controller.request(descriptor(2))
+        try await settle { probe.started.count == 2 }
+        controller.reset()
+        controller.request(descriptor(3))
+        controller.request(descriptor(4))
+        probe.completeNext(with: nil)
+        try await settle { controller.privacyInvalidated || probe.started.count > 2 }
+        #expect(refusals == 1)
+        #expect(!controller.isActive && controller.privacyInvalidated)
+        try #require(probe.started.count == 2, "Refreshing must not bypass a refusal in this picker")
+        probe.completeAll(with: nil)
+        try await settle { controller.activeRequestCount == 0 }
+        #expect(refusals == 1)
+    }
+
+    @Test(arguments: [false, true])
+    func aCancelledWindowListRefusalAppliesOnlyToItsPicker(reopen: Bool) async throws {
+        let probe = ThumbnailCaptureProbe()
+        let controller = WindowThumbnailController(permissionGranted: { true }, identityIsCurrent: { _ in true },
+            capture: probe.capture, selfProcessID: 999)
+        defer { controller.stop(); probe.completeAll(with: nil) }
+        var refusals = 0
+        controller.onAccessRevoked = { refusals += 1 }
+        controller.start(observesPrivacy: false)
+        let request = Task { @MainActor in
+            try await controller.loadWindowChoices {
+                _ = await probe.capture(descriptor(1))
+                throw SCStreamError(.userDeclined)
+            }
+        }
+        try await settle { probe.started.count == 1 }
+        request.cancel()
+        if reopen {
+            controller.stop()
+            controller.start(observesPrivacy: false)
+        }
+        controller.reset()
+        probe.completeNext(with: nil)
+        _ = await request.result
+        #expect(refusals == (reopen ? 0 : 1))
+        #expect(controller.isActive == reopen)
+        #expect(controller.privacyInvalidated == !reopen)
+    }
+
     @Test func lateRefusalDoesNotDismissAReopenedPicker() async throws {
         let image = try generatedImage()
         let probe = ThumbnailCaptureProbe()

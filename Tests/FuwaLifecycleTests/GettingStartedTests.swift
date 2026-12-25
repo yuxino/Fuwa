@@ -6,6 +6,69 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct GettingStartedTests {
+    @Test(arguments: [false, true])
+    func screenRecordingHistorySurvivesRevocationWhileFuwaIsClosed(grantedOnLaunch: Bool) async throws {
+        let suite = "FuwaPermissionHistory.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let first = AppSettingsStore(defaults: defaults)
+        let initial = first.screenRecordingPermission(granted: grantedOnLaunch)
+        #expect(initial == (grantedOnLaunch ? .granted : .unknown))
+        if !grantedOnLaunch {
+            #expect(first.screenRecordingPermission(granted: true, previous: initial) == .granted)
+        }
+        #expect(first.hasScreenRecordingHistory)
+        #expect(!first.didRequestScreenRecording)
+
+        // Simulate a cold launch after revocation, with no previous in-memory state.
+        let next = AppSettingsStore(defaults: try #require(UserDefaults(suiteName: suite)))
+        let state = next.screenRecordingPermission(granted: false)
+        #expect(state == .denied)
+        #expect(next.hasScreenRecordingHistory)
+        var prompts = 0
+        var settings = 0
+        var attempts = 0
+        var actions = FuwaAppActions()
+        actions.requestScreenRecordingPermission = { prompts += 1 }
+        actions.openScreenRecordingSettings = { settings += 1 }
+        let model = AppModel(screenRecordingPermission: state, actions: actions)
+        await model.enqueueCapture {
+            try await model.captureWithPermissionRetry(request: {
+                prompts += 1
+                return false
+            }) {
+                attempts += 1
+                throw TargetResolutionError.screenRecordingPermissionDenied
+            }
+        }.value
+        #expect(prompts == 0 && settings == 0 && attempts == 0)
+        model.requestScreenRecordingPermission()
+        #expect(prompts == 0 && settings == 1)
+        model.updatePermissions(screenRecording: next.screenRecordingPermission(granted: true, previous: state))
+        #expect(model.screenRecordingPermission == .granted)
+        try await model.captureWithPermissionRetry(request: {
+            prompts += 1
+            return false
+        }) { attempts += 1 }
+        #expect(attempts == 1 && prompts == 0)
+        #expect(!next.didRequestScreenRecording)
+    }
+
+    @Test func screenRecordingHistoryPreservesFirstUseAndEarlierRequests() throws {
+        let suite = "FuwaPermissionHistory.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = AppSettingsStore(defaults: defaults)
+        #expect(store.screenRecordingPermission(granted: false) == .unknown)
+        #expect(store.screenRecordingPermission(granted: false, previous: .unknown) == .unknown)
+        #expect(!store.hasScreenRecordingHistory)
+        store.didRequestScreenRecording = true
+        #expect(store.hasScreenRecordingHistory)
+        #expect(store.screenRecordingPermission(granted: false) == .denied)
+        #expect(store.screenRecordingPermission(granted: true, previous: .denied) == .granted)
+        #expect(store.didRequestScreenRecording)
+    }
+
     @Test func guideNavigationDoesNotRequestPermissionUntilTheExplicitAction() {
         var permissionRequests = 0
         var settingsOpens = 0
