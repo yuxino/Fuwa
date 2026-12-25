@@ -6,13 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-25
+
 ### English
 
-- If macOS declines screen capture, Fuwa stops fetching window previews and clears captured images. Choose a window or region again to see the permission controls at the top of Settings. Fuwa only opens System Settings when you ask.
+- After macOS refuses screen capture, Fuwa stops pending captures and clears previews and pinned images. Refreshing the window list no longer discards a refusal that arrives late.
+- Try pinning again from the main window, menu bar or a shortcut and Fuwa shows the permission controls at the top of Settings. Click Open Settings there to go to macOS System Settings.
+- Fuwa now remembers when it has seen access granted, even if you enabled it outside the app. If you revoke access while Fuwa is closed, it can guide you back without requesting access again. It cannot recover permission history that older versions never recorded.
+- Requires macOS 14 or later. In 1.5.1, choose Settings → Check for Updates, or install the universal DMG. The local signing certificate is unchanged. There is no Apple Developer ID signature or Apple notarization.
+- On an Apple silicon Mac running macOS 27.0.1, we tested a real permission refusal and relaunch, then checked capture, pause and resume in a separate authorized test copy. We tested the 1.5.1 → 1.5.2 upgrade with a signed local feed and isolated app identity. Sleep was simulated. Hands-on testing did not cover Intel hardware or a live upgrade from the public feed.
 
 ### 中文
 
-- macOS 拒绝屏幕录制后，Fuwa 会停止加载窗口缩略图并清除已捕捉的画面。再次选择窗口或区域时，Fuwa 会在设置顶部显示权限入口。只有点击「打开系统设置」才会跳转。
+- macOS 拒绝屏幕录制后，Fuwa 会停止排队中的捕捉任务，清除缩略图和置顶画面。即使在刷新窗口列表后才收到拒绝结果，Fuwa 也会停止捕捉。
+- 从主窗口、菜单栏或快捷键再次置顶时，Fuwa 会在设置顶部显示权限入口。点「打开系统设置」即可前往 macOS 恢复权限。
+- 即使你直接在系统设置里授权，Fuwa 检测到授权后也会记住。之后如果在 Fuwa 退出期间撤销权限，下次置顶时就会看到恢复指引，不会重新申请。旧版本未记录的授权历史无法补回。
+- 需要 macOS 14 或更高版本。在 1.5.1 中点「设置 → 检查更新」，也可以安装通用 DMG。沿用原有本地签名证书，未使用 Apple Developer ID 签名，未经过 Apple 公证。
+- 在运行 macOS 27.0.1 的 Apple 芯片 Mac 上实测了拒绝系统权限和重启，另用已授权的独立测试版验证了置顶、暂停和恢复。1.5.1 → 1.5.2 升级使用独立应用标识和本地签名更新源。睡眠场景通过模拟验证。手动测试未覆盖 Intel 真机和从公开更新源在线升级。
 
 ## [1.5.1] - 2026-12-25
 
@@ -586,7 +596,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Explicit rejection of SecurityAgent and local-authentication surfaces without falling through to content behind them.
 - Dependency-free Swift logic test executable and strict macOS CI.
 
-[Unreleased]: https://github.com/yuxino/fuwa/compare/v0.1.8...HEAD
+[Unreleased]: https://github.com/yuxino/fuwa/compare/v1.5.2...HEAD
+[1.5.2]: https://github.com/yuxino/fuwa/compare/v1.5.1...v1.5.2
 [0.1.8]: https://github.com/yuxino/fuwa/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/yuxino/fuwa/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/yuxino/fuwa/compare/v0.1.5...v0.1.6
