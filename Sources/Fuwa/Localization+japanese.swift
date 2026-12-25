@@ -96,7 +96,7 @@ extension FuwaCopy {
         .errorPinMissing: "この固定ウィンドウはもうありません。",
         .errorPinCancelled: "固定操作をキャンセルしました。",
         .errorPinLimit: "最大 {count} 個のウィンドウを固定できます。追加する前に一つ解除してください。",
-        .errorRecordingRevoked: "画面収録の許可が取り消されたため、すべての取得画像を消去しました。",
+        .errorRecordingRevoked: "画面収録が許可されていないため、Fuwa はキャプチャを停止し、画像をすべて消去しました。",
         .errorInventory: "ウィンドウ一覧を読み取れません。再度お試しください。",
         .errorNoEligibleWindow: "最前面に固定できるウィンドウがありません。",
         .errorRecordingDenied: "ウィンドウを固定するには画面収録を許可してください。",

@@ -96,7 +96,7 @@ extension FuwaCopy {
         .errorPinMissing: "이 고정된 창은 더 이상 없습니다.",
         .errorPinCancelled: "창 고정이 취소되었습니다.",
         .errorPinLimit: "최대 {count}개의 창을 고정할 수 있습니다. 먼저 하나를 해제하세요.",
-        .errorRecordingRevoked: "화면 기록 권한이 해제되어 캡처된 화면을 모두 지웠습니다.",
+        .errorRecordingRevoked: "화면 기록이 허용되지 않아 Fuwa가 캡처를 중단하고 화면을 모두 지웠습니다.",
         .errorInventory: "현재 창 목록을 읽을 수 없습니다.",
         .errorNoEligibleWindow: "맨 앞에 고정할 수 있는 창이 없습니다.",
         .errorRecordingDenied: "창을 고정하려면 화면 기록 권한을 허용하세요.",

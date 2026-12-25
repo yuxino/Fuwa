@@ -14,14 +14,17 @@ struct OffscreenPresentationTests {
         app.setActivationPolicy(.prohibited)
         app.applicationIconImage = NSImage(contentsOfFile: "Resources/AppIcon.png")
         try FileManager.default.createDirectory(atPath: output, withIntermediateDirectories: true)
+        let metadata = try Data(contentsOf: URL(fileURLWithPath: "Resources/Info.plist"))
+        let info = try PropertyListSerialization.propertyList(from: metadata, format: nil) as? [String: Any]
+        let version = try #require(info?["CFBundleShortVersionString"] as? String)
         let before = app.windows.filter(\.isVisible).count
         for language in FuwaLanguage.allCases {
-            let model = AppModel(copy: FuwaCopy(language: language), version: "1.2.0", screenRecordingPermission: .granted)
+            let model = AppModel(copy: FuwaCopy(language: language), version: version, screenRecordingPermission: .granted)
             try save(SettingsView(model: model).frame(width: 546, height: 520).fuwaLightSurface(), to: "\(output)/\(language)-settings.png")
             try save(SettingsView(model: model).frame(width: 546, height: 600).fuwaLightSurface(), to: "\(output)/\(language)-settings-full.png")
             try save(SettingsView(model: model).frame(width: 364, height: 520).fuwaLightSurface(), to: "\(output)/\(language)-settings-compact.png")
             try save(SettingsView(model: model).frame(width: 436, height: 660).environment(\.dynamicTypeSize, .accessibility3).fuwaLightSurface(), to: "\(output)/\(language)-settings-large-text.png")
-            let ungranted = AppModel(copy: FuwaCopy(language: language), version: "1.2.0", screenRecordingPermission: .unknown)
+            let ungranted = AppModel(copy: FuwaCopy(language: language), version: version, screenRecordingPermission: .unknown)
             ungranted.showGuide()
             try save(MainView(model: ungranted).frame(width: 720, height: 540), to: "\(output)/\(language)-guide.png")
             try save(MainView(model: ungranted).frame(width: 640, height: 460), to: "\(output)/\(language)-guide-compact.png")
@@ -29,6 +32,12 @@ struct OffscreenPresentationTests {
             try save(MainView(model: model).frame(width: 720, height: 640), to: "\(output)/\(language)-guide-ready.png")
             model.showPins()
             try save(SettingsView(model: ungranted).frame(width: 364, height: 920).fuwaLightSurface(), to: "\(output)/\(language)-permissions-compact.png")
+            ungranted.showPins()
+            ungranted.report(PinCoordinatorError.screenRecordingRevoked)
+            try save(MainView(model: ungranted).frame(width: 640, height: 460), to: "\(output)/\(language)-access-revoked.png")
+            ungranted.chooseWindow()
+            #expect(ungranted.route == .settings && !ungranted.isChoosingWindow)
+            try save(MainView(model: ungranted).frame(width: 640, height: 460), to: "\(output)/\(language)-access-settings.png")
             try save(MainView(model: model).frame(width: 720, height: 540), to: "\(output)/\(language)-empty.png")
             let pin = PinSnapshot(id: UUID(), sourceWindowID: 123, applicationName: "Reference",
                 bundleIdentifier: nil, windowTitle: "Notes for today's work", state: .live, errorMessage: nil, captureQuality: CaptureQuality(percentage: 50)!)

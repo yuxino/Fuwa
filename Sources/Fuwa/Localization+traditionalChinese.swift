@@ -96,7 +96,7 @@ extension FuwaCopy {
         .errorPinMissing: "這個浮窗已不存在。",
         .errorPinCancelled: "已取消這次置頂操作。",
         .errorPinLimit: "最多可同時置頂 {count} 個視窗或區域。請先取消其中一項的置頂。",
-        .errorRecordingRevoked: "螢幕錄製權限已關閉，Fuwa 已清除所有畫面。",
+        .errorRecordingRevoked: "未獲螢幕錄製權限，Fuwa 已停止擷取並清除畫面。",
         .errorInventory: "Fuwa 暫時無法讀取視窗清單。",
         .errorNoEligibleWindow: "找不到可置頂的視窗。請先切換到要置頂的視窗。",
         .errorRecordingDenied: "請先允許 Fuwa 錄製螢幕，再試一次。",

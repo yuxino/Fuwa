@@ -96,7 +96,7 @@ extension FuwaCopy {
         .errorPinMissing: "Cette fenêtre épinglée n’est plus disponible.",
         .errorPinCancelled: "L’épinglage a été annulé.",
         .errorPinLimit: "Vous pouvez épingler jusqu’à {count} fenêtres. Détachez-en une avant d’en ajouter une autre.",
-        .errorRecordingRevoked: "L’autorisation d’enregistrement de l’écran a été retirée. Fuwa a effacé toutes les images capturées.",
+        .errorRecordingRevoked: "Enregistrement de l’écran non autorisé. Fuwa a arrêté la capture et effacé les images.",
         .errorInventory: "Impossible de lire la liste des fenêtres pour le moment.",
         .errorNoEligibleWindow: "Aucune fenêtre pouvant être épinglée n’est visible au premier plan.",
         .errorRecordingDenied: "Autorisez l’enregistrement de l’écran pour épingler cette fenêtre.",

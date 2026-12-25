@@ -3,6 +3,20 @@ import Foundation
 import FuwaCore
 import ScreenCaptureKit
 
+/// A negative preflight before a first pin can lead to an authorization
+/// request. A refusal from a capture already in progress must never do so.
+enum CaptureAccess {
+    static func wasDeclined(_ error: Error) -> Bool {
+        if case PinCoordinatorError.screenRecordingRevoked = error { return true }
+        return (error as? SCStreamError)?.code == .userDeclined
+    }
+
+    static func wasLost(_ error: Error) -> Bool {
+        if case TargetResolutionError.screenRecordingPermissionDenied = error { return true }
+        return wasDeclined(error)
+    }
+}
+
 enum PinShortcutIntent: Sendable {
     case unpin(UUID)
     case toggle(TargetIntentSnapshot)
@@ -176,8 +190,8 @@ final class TargetResolver {
                 onScreenWindowsOnly: false
             )
         } catch {
-            if !CGPreflightScreenCaptureAccess() {
-                throw TargetResolutionError.screenRecordingPermissionDenied
+            if CaptureAccess.wasDeclined(error) || !CGPreflightScreenCaptureAccess() {
+                throw PinCoordinatorError.screenRecordingRevoked
             }
             throw TargetResolutionError.shareableContentUnavailable(
                 message: error.localizedDescription
@@ -224,8 +238,8 @@ final class TargetResolver {
                 onScreenWindowsOnly: false
             )
         } catch {
-            if !CGPreflightScreenCaptureAccess() {
-                throw TargetResolutionError.screenRecordingPermissionDenied
+            if CaptureAccess.wasDeclined(error) || !CGPreflightScreenCaptureAccess() {
+                throw PinCoordinatorError.screenRecordingRevoked
             }
             throw TargetResolutionError.shareableContentUnavailable(
                 message: error.localizedDescription

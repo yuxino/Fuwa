@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### English
+
+- If macOS declines screen capture, Fuwa stops fetching window previews and clears captured images. Choose a window or region again to see the permission controls at the top of Settings. Fuwa only opens System Settings when you ask.
+
+### 中文
+
+- macOS 拒绝屏幕录制后，Fuwa 会停止加载窗口缩略图并清除已捕捉的画面。再次选择窗口或区域时，Fuwa 会在设置顶部显示权限入口。只有点击「打开系统设置」才会跳转。
+
 ## [1.5.1] - 2026-12-25
 
 ### English

@@ -166,6 +166,82 @@ struct CaptureEntryBoundaryTests {
         #expect(attempts == (allowed ? 2 : 1) && prompts == 1)
     }
 
+    @Test(arguments: [FuwaPermissionState.granted, .denied])
+    func knownPermissionDoesNotPromptAgainAfterAccessIsLost(_ previous: FuwaPermissionState) async {
+        let model = AppModel(screenRecordingPermission: previous)
+        var requests = 0
+        var attempts = 0
+        await model.enqueueCapture {
+            try await model.captureWithPermissionRetry(request: {
+                requests += 1
+                return true
+            }) {
+                attempts += 1
+                throw TargetResolutionError.screenRecordingPermissionDenied
+            }
+        }.value
+        #expect(requests == 0)
+        #expect(attempts == (previous == .granted ? 1 : 0))
+        #expect(model.screenRecordingPermission == .denied)
+        #expect(model.notice != nil)
+    }
+
+    @Test func refusalDismissesThePickerAndRoutesTheNextActionToSettings() throws {
+        let app = NSApplication.shared
+        var requests = 0
+        var settings = 0
+        var actions = FuwaAppActions()
+        actions.requestScreenRecordingPermission = { requests += 1 }
+        actions.openScreenRecordingSettings = { settings += 1 }
+        let model = AppModel(screenRecordingPermission: .granted, actions: actions)
+        let controller = StatusBarController(model: model, statusItem: nil)
+        defer { controller.invalidate() }
+        func select(_ key: FuwaString) throws {
+            let item = try #require(controller.makeMenu().items.first { $0.identifier?.rawValue == key.rawValue })
+            try #require(item.isEnabled)
+            let action = try #require(item.action)
+            #expect(item.target === controller)
+            #expect(app.sendAction(action, to: item.target, from: item))
+        }
+        try select(.chooseWindow)
+        #expect(model.isChoosingWindow)
+        model.windowThumbnails.onAccessRevoked?()
+        #expect(!model.isChoosingWindow)
+        #expect(model.screenRecordingPermission == .denied)
+        #expect(model.notice != nil)
+        #expect(settings == 0 && requests == 0)
+        model.updatePermissions(screenRecording: .granted)
+        try select(.chooseWindow)
+        #expect(model.route == .settings && !model.isChoosingWindow)
+        #expect(model.screenRecordingPermission == .denied)
+        try select(.settings)
+        #expect(model.route == .settings)
+        model.requestScreenRecordingPermission()
+        #expect(settings == 1 && requests == 0)
+        model.updatePermissions(screenRecording: .granted)
+        #expect(model.screenRecordingPermission == .granted)
+        #expect(model.notice == nil)
+        model.requestScreenRecordingPermission()
+        #expect(settings == 1 && requests == 0)
+    }
+
+    @Test func revokingAPreexistingGrantNeverBecomesAFirstRequest() {
+        var revocations = 0
+        let model = AppModel(screenRecordingPermission: .granted)
+        model.onScreenRecordingRevoked = { revocations += 1 }
+        #expect(FuwaPermissionState.fromPreflight(granted: false, previouslyRequested: false) == .unknown)
+        for _ in 0..<2 {
+            model.updatePermissions(screenRecording: .fromPreflight(
+                granted: false, previouslyRequested: false, previous: model.screenRecordingPermission
+            ))
+        }
+        #expect(model.screenRecordingPermission == .denied && revocations == 1)
+        model.report(PinCoordinatorError.pinNotFound)
+        let laterNotice = model.notice
+        model.updatePermissions(screenRecording: .granted)
+        #expect(model.screenRecordingPermission == .granted && model.notice == laterNotice)
+    }
+
     @Test func interruptedCaptureCannotOverwriteNewerState() async {
         let model = AppModel()
         var finishNewRequest: CheckedContinuation<Void, Never>?

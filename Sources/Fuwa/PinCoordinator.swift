@@ -271,9 +271,12 @@ final class PinCoordinator {
                 throw PinCoordinatorError.operationCancelled
             }
         } catch {
-            if !CGPreflightScreenCaptureAccess() {
+            guard requestedGeneration == operationGeneration, sessionsByID[session.id] === session else {
+                throw PinCoordinatorError.operationCancelled
+            }
+            if CaptureAccess.wasDeclined(error) || !CGPreflightScreenCaptureAccess() {
                 clearAllImmediately()
-                throw TargetResolutionError.screenRecordingPermissionDenied
+                throw PinCoordinatorError.screenRecordingRevoked
             }
             await removeFailedSession(session)
             throw error
@@ -328,9 +331,12 @@ final class PinCoordinator {
                 throw PinCoordinatorError.operationCancelled
             }
         } catch {
-            if !CGPreflightScreenCaptureAccess() {
+            guard requestedGeneration == operationGeneration, sessionsByID[session.id] === session else {
+                throw PinCoordinatorError.operationCancelled
+            }
+            if CaptureAccess.wasDeclined(error) || !CGPreflightScreenCaptureAccess() {
                 clearAllImmediately()
-                throw TargetResolutionError.screenRecordingPermissionDenied
+                throw PinCoordinatorError.screenRecordingRevoked
             }
             await removeFailedSession(session)
             throw error
@@ -375,12 +381,13 @@ final class PinCoordinator {
                 }
                 try await session.resume(with: target)
             }
-        } catch TargetResolutionError.screenRecordingPermissionDenied {
+        } catch where CaptureAccess.wasLost(error) {
+            guard sessionsByID[id] === session else { throw PinCoordinatorError.operationCancelled }
             // Resuming can be the first operation after permission was revoked
             // while every pin was frozen. Treat that detection as the same
             // global privacy boundary as an active stream ending.
             clearAllImmediately()
-            throw TargetResolutionError.screenRecordingPermissionDenied
+            throw PinCoordinatorError.screenRecordingRevoked
         } catch TargetResolutionError.intentDisappeared {
             guard sessionsByID[id] === session else {
                 throw PinCoordinatorError.operationCancelled

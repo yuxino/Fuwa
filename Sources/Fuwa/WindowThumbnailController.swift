@@ -28,6 +28,7 @@ final class WindowThumbnailController: ObservableObject {
     static let maximumPixelHeight = 160
 
     @Published private(set) var privacyInvalidated = false
+    var onAccessRevoked: (() -> Void)?
     private(set) var isActive = false
     private let permissionGranted: @MainActor () -> Bool
     private let identityIsCurrent: IdentityCheck
@@ -110,7 +111,12 @@ final class WindowThumbnailController: ObservableObject {
     func checkPermission() {
         guard isActive else { return }
         if permissionGranted() { hasSeenPermission = true }
-        else if hasSeenPermission { invalidatePrivacy() }
+        else if hasSeenPermission { accessRevoked() }
+    }
+
+    private func accessRevoked() {
+        invalidatePrivacy()
+        onAccessRevoked?()
     }
 
     func request(_ descriptor: WindowDescriptor) {
@@ -164,7 +170,15 @@ final class WindowThumbnailController: ObservableObject {
             inFlight[identity] = requestID
             requests[requestID] = Task { @MainActor [weak self] in
                 var image: CGImage?
-                if !Task.isCancelled { image = try? await provider(descriptor) }
+                do {
+                    if !Task.isCancelled { image = try await provider(descriptor) }
+                } catch {
+                    // A refusal applies to the entire picker, even if the row
+                    // scrolled away. An old picker must not close a new one.
+                    if let self, isActive, generation == revision, CaptureAccess.wasDeclined(error) {
+                        accessRevoked()
+                    }
+                }
                 self?.complete(requestID, identity: identity, descriptor: descriptor,
                                revision: revision, image: image, cancelled: Task.isCancelled)
             }
@@ -177,7 +191,7 @@ final class WindowThumbnailController: ObservableObject {
         requests.removeValue(forKey: requestID)
         if inFlight[identity] == requestID { inFlight.removeValue(forKey: identity) }
         guard isActive else { return }
-        guard permissionGranted() else { invalidatePrivacy(); return }
+        guard permissionGranted() else { checkPermission(); return }
         if !cancelled, revision == generation, desired[identity] != nil,
            identityIsCurrent(descriptor), let image,
            image.width <= Self.maximumPixelWidth, image.height <= Self.maximumPixelHeight {
