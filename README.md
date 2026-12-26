@@ -1,17 +1,17 @@
 <div align="center">
-  <img src="docs/images/app-icon.png" width="96" alt="Fuwa 应用图标">
+  <img src="docs/images/app-icon.png" width="96" alt="Fuwa app icon">
   <h1>Fuwa</h1>
-  <p>免费开源的 Mac 窗口置顶工具。在终端按 <code>⌥⌘P</code>，切回编辑器也能看到新日志。</p>
-  <p>跟教程时，把画面停在关键一步。画图时，把参考图放到画布旁边。</p>
+  <p>Free, open-source window pinning for Mac. Press <code>⌥⌘P</code> in Terminal and watch the output as you code.</p>
+  <p>Pause a tutorial on a tricky step, or keep a reference image beside your canvas.</p>
   <p>
-    <a href="https://fuwa.yuxino.cn/?lang=zh-Hans#playground"><strong>试试把参考图置顶，再画几笔</strong></a>
-    · <a href="https://github.com/yuxino/fuwa/releases/latest">下载 Mac 版</a>
-    · <a href="docs/floating-reference.md#中文">使用指南</a>
+    <a href="https://fuwa.yuxino.cn/en.html#playground"><strong>Pin a reference and sketch in your browser</strong></a>
+    · <a href="https://github.com/yuxino/fuwa/releases/latest">Download for Mac</a>
+    · <a href="docs/floating-reference.md#english">User guide</a>
   </p>
   <p>
-    <strong>简体中文</strong>
+    <strong>English</strong>
+    · <a href="docs/readme/zh-CN.md">简体中文</a>
     · <a href="docs/readme/zh-TW.md">繁體中文</a>
-    · <a href="docs/readme/en.md">English</a>
     · <a href="docs/readme/ja.md">日本語</a>
     · <a href="docs/readme/ko.md">한국어</a>
     · <a href="docs/readme/fr.md">Français</a>
@@ -19,35 +19,41 @@
   </p>
 </div>
 
-[![Fuwa 网页演示中的置顶窗口](docs/images/readme-preview-zh-CN.webp)](https://fuwa.yuxino.cn/?lang=zh-Hans#playground)
+[![A pinned window in the Fuwa browser demo](docs/images/readme-preview-en.webp)](https://fuwa.yuxino.cn/en.html#playground)
 
-## 安装与使用
+<a name="安装与使用"></a>
 
-1. 从 [GitHub Releases](https://github.com/yuxino/fuwa/releases/latest) 下载 DMG，打开后把 Fuwa 拖进「应用程序」。打开 Fuwa，在「使用指南」中允许「屏幕录制」。点主窗口右上角的问号，随时可以重看指南。无需辅助功能权限，画面只在本机处理。
-2. 切到终端，按 `⌥⌘P`。也可以点菜单栏的 Fuwa →「选择窗口」，搜索应用名或窗口标题，用 ↑ ↓ 选择，回车置顶。
-3. 浮窗默认跟随原窗口，点击会穿透到下方。在 Fuwa 的置顶列表里，点终端那一行的画中画按钮「独立参考窗」。点窗口标题，选「裁剪画面」，留下最后几行，再把参考窗拖到编辑器旁。
-4. 点同一行的锁，就能直接点击参考窗下方的应用。在列表或菜单栏解锁后，可以拖动、缩放，也可以双击参考窗回到终端。
+## Install and use
 
-**原窗口最小化或关闭了？** 还原同一窗口后，原应用一旦更新画面，浮窗通常就会自动恢复。关闭窗口后，Fuwa 会保留最后一帧，不会自动切换到同名窗口。
+1. Download the DMG from [GitHub Releases](https://github.com/yuxino/fuwa/releases/latest), open it and drag Fuwa to Applications. Open Fuwa and allow **Screen Recording** in **Getting Started**. Reopen the guide with the question mark at the top right of Fuwa. Images stay on your Mac. No Accessibility permission is required.
+2. Bring Terminal forward and press `⌥⌘P`. Or open **Fuwa → Choose a Window** in the menu bar, search by app name or window title, use ↑ and ↓ to select a result and press Return.
+3. The live view follows its source and lets clicks through. Find Terminal in Fuwa’s list and click its **Reference Window** button with the picture-in-picture icon. Click the window title, use **Choose Area** to keep the last few lines and drag the view beside your editor.
+4. Click the lock in the list to let clicks pass through the reference. Unlock it in the list or menu bar to move it, resize it or double-click it to return to Terminal.
 
-重新打开文档，在置顶列表点「更换来源」，用 ↑ ↓ 选中窗口，回车确认。独立参考窗保留位置和相对裁剪范围，跟随模式则跟着新窗口移动。浮窗已隐藏时请先显示。屏幕区域不支持更换来源。
+**Minimized or closed a window?** Restore the same window and the live view usually resumes when the app sends new frames. Close it and Fuwa keeps the last available frame. It never switches to another window based on the title alone.
 
-## 默认快捷键
+Reopen the document, click **Change Source** in the pin list, select the window and press Return. The reference keeps its position and relative crop. **Follow Original** tracks the new window. Show hidden pins first. This works only for window pins.
 
-| 快捷键 | 操作 |
+<a name="默认快捷键"></a>
+
+## Default shortcuts
+
+| Shortcut | Action |
 | --- | --- |
-| `⌥⌘P` | 置顶或取消置顶当前窗口。指针在浮窗上时，取消该浮窗的置顶。 |
-| `⇧⌘R` | 拖动框选屏幕区域，方向键微调位置。也可按 `⌘A` 选中指针所在的整块屏幕。回车确认，Esc 取消。 |
-| `⌥⇧⌘P` | 隐藏或显示全部浮窗，保留暂停状态。 |
+| `⌥⌘P` | Pin or unpin the active window. If the pointer is over a pinned view, unpin that view. |
+| `⇧⌘R` | Drag to select a region and use the arrows to adjust it, or press `⌘A` to select the entire display under the pointer. Press Return to confirm or Esc to cancel. |
+| `⌥⇧⌘P` | Hide or show all views. Paused views stay paused. |
 
-点主窗口右上角的齿轮，进入「设置」即可更改这三组快捷键。窗口和区域合计最多置顶 8 个。移入选区的其他窗口也可能出现在画面里。暂停浮窗画面时，原应用照常运行。受保护的视频可能无法显示。
+Click the gear at the top right of Fuwa to change all three shortcuts in **Settings**. Pin up to 8 windows and regions in total. Other windows can appear in a region as they move over it. Pausing holds a frame while the source app keeps running. Protected video may be blank.
 
-## 安装包与更新
+<a name="安装包与更新"></a>
 
-需要 macOS 14 或更高版本，支持 Apple 芯片和 Intel。应用使用本地证书签名，未使用 Apple Developer ID，也未经过 Apple 公证。若系统拦截，请先核对下载来源和对应版本的 SHA-256 校验值。
+## Downloads and updates
 
-在「设置」里点「检查更新」，确认下载，按提示重启 Fuwa。需要回退时，退出 Fuwa，从[历史版本](https://github.com/yuxino/fuwa/releases)下载并核对旧版 DMG，再替换「应用程序」中的 Fuwa。
+Requires macOS 14 or later on Apple silicon or Intel. Fuwa uses a local signing certificate. It has no Apple Developer ID signature or Apple notarization. If macOS blocks it, check the download source and the SHA-256 checksum for that release.
+
+Open **Settings → Check for Updates**, confirm the download and restart Fuwa when prompted. To roll back, quit Fuwa, download the earlier Mac DMG from [Releases](https://github.com/yuxino/fuwa/releases), verify its checksum and replace Fuwa in Applications.
 
 ---
 
-[隐私说明](docs/privacy.md#中文) · [反馈问题](https://github.com/yuxino/fuwa/issues) · [参与贡献](.github/CONTRIBUTING.md) · [MIT 许可](LICENSE) · [CI](https://github.com/yuxino/fuwa/actions/workflows/ci.yml)
+[Privacy](docs/privacy.md#english) · [Report an issue](https://github.com/yuxino/fuwa/issues) · [Contribute](.github/CONTRIBUTING.md) · [MIT license](LICENSE) · [CI](https://github.com/yuxino/fuwa/actions/workflows/ci.yml)

@@ -9,9 +9,9 @@
     · <a href="../floating-reference.md#english">使い方（英語・中国語）</a>
   </p>
   <p>
-    <a href="../../README.md">简体中文</a>
+    <a href="../../README.md">English</a>
+    · <a href="zh-CN.md">简体中文</a>
     · <a href="zh-TW.md">繁體中文</a>
-    · <a href="en.md">English</a>
     · <strong>日本語</strong>
     · <a href="ko.md">한국어</a>
     · <a href="fr.md">Français</a>

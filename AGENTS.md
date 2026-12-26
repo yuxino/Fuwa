@@ -2,7 +2,7 @@
 
 ## Documentation
 
-Keep the Simplified Chinese README at the repository root and its translations in `docs/readme/`. When moving public documents, update links on the Fuwa website before retiring the old paths.
+Keep the English README at the repository root and translations in `docs/readme/`, including Simplified Chinese in `zh-CN.md`. When moving public documents, update links on the Fuwa website before retiring the old paths.
 
 ## Release language
 

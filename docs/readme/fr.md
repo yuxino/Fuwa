@@ -9,9 +9,9 @@
     · <a href="../floating-reference.md#english">Guide en anglais et en chinois</a>
   </p>
   <p>
-    <a href="../../README.md">简体中文</a>
+    <a href="../../README.md">English</a>
+    · <a href="zh-CN.md">简体中文</a>
     · <a href="zh-TW.md">繁體中文</a>
-    · <a href="en.md">English</a>
     · <a href="ja.md">日本語</a>
     · <a href="ko.md">한국어</a>
     · <strong>Français</strong>
