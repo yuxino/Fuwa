@@ -42,8 +42,16 @@ final class PinCoordinator {
     private let visibilityReconciler = PinVisibilityReconciler()
     private var visibilityPolicy: PinVisibilityPolicy
     private var sessionsByID: [UUID: PinSession] = [:]
-    private var sessionIDByWindowID: [CGWindowID: UUID] = [:]
-    // Region pins have synthetic identities; they never enter sessionIDByWindowID.
+    // Derive the index from the (at most eight) committed sources. A pending
+    // replacement owns no extra slot and commits only on its first frame.
+    private var sessionIDByWindowID: [CGWindowID: UUID] {
+        Dictionary(uniqueKeysWithValues: sessionsByID.values.filter { !$0.isRegionPin }.map { ($0.sourceWindowID, $0.id) })
+    }
+
+    private func isReplacing(with windowID: CGWindowID) -> Bool {
+        sessionsByID.values.contains { $0.pendingSourceWindowID == windowID }
+    }
+
     private var regionIDs = Set<UUID>()
     private var insertionOrder: [UUID] = []
     private var pendingPinRequests = PendingPinRequests()
@@ -204,6 +212,7 @@ final class PinCoordinator {
     }
 
     func toggle(_ intent: TargetIntentSnapshot) async throws {
+        guard !isReplacing(with: intent.descriptor.id) else { return }
         if let sessionID = sessionIDByWindowID[intent.descriptor.id] {
             await unpin(sessionID)
             return
@@ -257,7 +266,6 @@ final class PinCoordinator {
         session.presentationModel = presentationModel
         configureCallbacks(for: session)
         sessionsByID[session.id] = session
-        sessionIDByWindowID[session.sourceWindowID] = session.id
         insertionOrder.append(session.id)
         publishSnapshots()
 
@@ -357,6 +365,28 @@ final class PinCoordinator {
         publishSnapshots()
     }
 
+    func replaceSource(_ id: UUID, with choice: FuwaWindowChoice) async throws {
+        guard let session = sessionsByID[id], session.snapshot.canReplaceSource,
+              pendingSessionOperations.insert(id).inserted else { throw PinCoordinatorError.operationCancelled }
+        defer { pendingSessionOperations.remove(id) }
+
+        do {
+            // Resolve the window ID and owner PID again. Neither a matching
+            // title nor an old thumbnail authorizes a substitute.
+            let target = try await resolver.resolveExact(matching: choice.intent.descriptor)
+            guard sessionsByID[id] === session, session.snapshot.canReplaceSource,
+                  sessionIDByWindowID[choice.id] == nil, !isReplacing(with: choice.id),
+                  !pendingPinRequests.contains(windowID: choice.id) else {
+                throw PinCoordinatorError.operationCancelled
+            }
+            try await session.replaceSource(with: target)
+        } catch where CaptureAccess.wasLost(error) {
+            guard sessionsByID[id] === session else { throw PinCoordinatorError.operationCancelled }
+            clearAllImmediately()
+            throw PinCoordinatorError.screenRecordingRevoked
+        }
+    }
+
     func resume(_ id: UUID) async throws {
         guard let session = sessionsByID[id] else {
             throw PinCoordinatorError.pinNotFound
@@ -413,7 +443,6 @@ final class PinCoordinator {
         guard let session = sessionsByID.removeValue(forKey: id) else { return }
         pendingSessionOperations.remove(id)
         regionIDs.remove(id)
-        sessionIDByWindowID.removeValue(forKey: session.sourceWindowID)
         insertionOrder.removeAll(where: { $0 == id })
         resetVisibilityIfEmpty()
         session.onChange = nil
@@ -447,7 +476,6 @@ final class PinCoordinator {
         visibilityReconciler.invalidate()
         let sessions = insertionOrder.compactMap { sessionsByID[$0] }
         sessionsByID.removeAll()
-        sessionIDByWindowID.removeAll()
         regionIDs.removeAll()
         insertionOrder.removeAll()
         pendingPinRequests.clear()
@@ -532,7 +560,6 @@ final class PinCoordinator {
         guard sessionsByID[session.id] === session else { return }
         sessionsByID.removeValue(forKey: session.id)
         regionIDs.remove(session.id)
-        sessionIDByWindowID.removeValue(forKey: session.sourceWindowID)
         insertionOrder.removeAll(where: { $0 == session.id })
         resetVisibilityIfEmpty()
         session.onChange = nil

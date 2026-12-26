@@ -58,7 +58,17 @@ struct PinPlaybackButton: View {
     let pin: PinSnapshot
 
     var body: some View {
-        if pin.canFreeze || pin.canResume {
+        if pin.canReplaceSource {
+            Button { model.chooseReplacement(for: pin.id) } label: {
+                Label(model.copy.text(.replaceSource), systemImage: "arrow.triangle.2.circlepath")
+                    .fixedSize()
+            }
+            .buttonStyle(FuwaQuietButtonStyle())
+            .disabled(model.busyPinIDs.contains(pin.id) || model.isClearingAll || model.isChoosingWindow)
+            .help(model.copy.text(.replaceSourceHelp))
+            .accessibilityHint(model.copy.text(.replaceSourceHelp))
+            .accessibilityIdentifier("replace-source")
+        } else if pin.canFreeze || pin.canResume {
             Button {
                 if pin.canFreeze { model.freeze(pin.id) } else { model.resume(pin.id) }
             } label: {

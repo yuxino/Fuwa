@@ -75,6 +75,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             case .showAllPins: "eye"
             case .freeze: "pause"
             case .resume: "play"
+            case .replaceSource: "arrow.triangle.2.circlepath"
             case .unpin, .clearAll: "pin.slash"
             case .lockReference: "lock"
             case .unlockReference: "lock.open"
@@ -162,9 +163,10 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(heading(model.pins.isEmpty ? model.copy.text(.emptyTitle) : model.copy.pinsCount(model.pins.count)))
         for pin in model.pins {
-            let title = "\(pin.applicationName) — \(pin.windowTitle)"
+            let title = "\(pin.applicationName) — \(pin.displayTitle(in: model.pins))"
             let row = NSMenuItem(title: shortened(title), action: nil, keyEquivalent: "")
             row.toolTip = title
+            if row.title != title { row.setAccessibilityLabel(title) }
             let symbol = pin.isHidden ? "eye.slash" : pin.options.isLocked ? "lock.fill" :
                 pin.canResume ? "pause.fill" : pin.isRegionPin ? "rectangle.dashed" : "macwindow"
             row.image = NSImage(systemSymbolName: symbol, accessibilityDescription: pin.statusTitle(model.copy))
@@ -179,6 +181,10 @@ final class StatusBarController: NSObject, NSMenuDelegate {
                                      enabled: available && !pin.isAwaitingFreshFrame, id: pin.id))
             }
             if pin.canResume { submenu.addItem(item(.resume, #selector(resume(_:)), enabled: available, id: pin.id)) }
+            if pin.canReplaceSource {
+                submenu.addItem(item(.replaceSource, #selector(replaceSource(_:)),
+                                     enabled: available && !model.isChoosingWindow, id: pin.id))
+            }
             submenu.addItem(.separator())
             if !pin.isRegionPin && pin.options.captureRegion == nil {
                 submenu.addItem(item(pin.options.presentationMode == .reference ? .followOriginal : .referenceWindow,
@@ -251,6 +257,9 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func quit() { model.quit() }
     @objc private func showControls(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.showControls(id) } }
     @objc private func pause(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.freeze(id) } }
+    @objc private func replaceSource(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? UUID { model.chooseReplacement(for: id) }
+    }
     @objc private func resume(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.resume(id) } }
     @objc private func unpin(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { model.unpin(id) } }
     @objc private func toggleReferenceMode(_ sender: NSMenuItem) {

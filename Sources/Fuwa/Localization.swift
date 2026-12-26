@@ -78,6 +78,7 @@ enum FuwaString: String, CaseIterable, Sendable {
     case refreshWindows
     case noWindowsFound
     case pickerPin, pickerPinned, pickerKeyboardHelp, optionOn, optionOff
+    case replaceSource, replaceSourceHelp, replaceSourceTitle, replaceSourceConfirm, replaceSourceKeyboardHelp
     case pinShortcutAction, visibilityShortcutAction
     case windowExample, regionExample, frontShortcutHint, moreActions
     case lockReference, unlockReference, lockReferenceHelp, lockedReference
@@ -350,7 +351,7 @@ struct FuwaCopy: Sendable {
         .errorCaptureInterrupted: "Capture stopped while Fuwa was starting it.",
         .errorCaptureInterruptedKept: "Capture was interrupted. The last complete frame is preserved.",
         .errorCaptureStopped: "Window capture stopped, so Fuwa stopped displaying that frame.",
-        .errorCaptureResume: "Fuwa could not resume live updates. The paused picture is still visible.",
+        .errorCaptureResume: "No new picture arrived. Fuwa kept the previous one.",
         .errorFreeze: "Fuwa could not preserve the last frame.",
         .errorFrameMissing: "No complete picture is available to pause yet.",
         .errorDisplayInventory: "Fuwa cannot read the current windows or display arrangement right now.",
@@ -466,7 +467,7 @@ struct FuwaCopy: Sendable {
         .errorCaptureInterrupted: "开始捕捉画面时发生中断。",
         .errorCaptureInterruptedKept: "画面更新中断，已保留最后一帧完整画面。",
         .errorCaptureStopped: "捕捉已停止，Fuwa 已清除这个浮窗的画面。",
-        .errorCaptureResume: "暂时无法恢复实时画面，浮窗仍处于暂停状态。",
+        .errorCaptureResume: "还没收到新画面，已保留上一帧。",
         .errorFreeze: "Fuwa 无法保留最后一帧画面。",
         .errorFrameMissing: "还没有完整画面可供暂停。",
         .errorDisplayInventory: "Fuwa 暂时无法读取窗口或显示器信息。",

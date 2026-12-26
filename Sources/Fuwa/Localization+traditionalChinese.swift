@@ -108,7 +108,7 @@ extension FuwaCopy {
         .errorCaptureInterrupted: "開始擷取畫面時發生中斷。",
         .errorCaptureInterruptedKept: "畫面更新中斷，已保留最後一個完整影格。",
         .errorCaptureStopped: "擷取已停止，Fuwa 已清除這個浮窗的畫面。",
-        .errorCaptureResume: "暫時無法恢復即時畫面，浮窗仍處於暫停狀態。",
+        .errorCaptureResume: "尚未收到新畫面，已保留上一個畫面。",
         .errorFreeze: "Fuwa 無法保留最後一個影格。",
         .errorFrameMissing: "目前沒有完整畫面可供暫停。",
         .errorDisplayInventory: "Fuwa 暫時無法讀取視窗或顯示器資訊。",

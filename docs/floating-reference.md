@@ -42,7 +42,8 @@ The quick switch between a reference and Follow Original is available for uncrop
 
 - **Blurry text.** Resume the picture and check **Picture Quality**. Each pin starts at 100%. Lowering it reduces memory use and can blur small text.
 - **Little or no movement.** **Performance** offers 1, 5, 15, 30 and 60 fps. Fuwa remembers the chosen rate for the source app. By default, about 15 seconds without a significant sampled change reduces capture to 1 fps. Movement restores the selected rate. The optional **Picture unchanged** label reports image changes only. Check the original app for task progress.
-- **Closed source.** A last available frame may remain visible. Reopening a document creates a new source, so remove the old pin and pin the new window. Protected content may be blank.
+- **Minimized window.** Restore the same window. A live view usually resumes when the app starts sending frames again. If you paused the view yourself, click **Resume**.
+- **Source closed.** Fuwa keeps the last available frame. It won’t pick a replacement by title. Reopen the document, show the pin if it’s hidden and click **Change Source** in its row. Check the preview, then click the window or select it with ↑ and ↓ and press Return. The reference stays in place and the crop covers the same relative area of the new window. **Follow Original** tracks the new window. Screen regions don’t support this option. Protected content may be blank.
 - **Pictures disappeared.** Check whether pictures are hidden or restricted to another app or Space. Fuwa clears captured content when you lock your Mac, put it to sleep, switch users or quit Fuwa. It also clears pictures when it detects revoked Screen Recording access. Pin again when you return.
 
 [Installation and updates](readme/en.md#install-and-use) · [Privacy](privacy.md)
@@ -87,7 +88,8 @@ The quick switch between a reference and Follow Original is available for uncrop
 
 - **文字模糊**。先恢复实时画面，再检查「画面清晰度」。每个新浮窗默认使用 100%。调低可以减少内存占用，小字可能会变模糊。
 - **画面很少更新**。「性能」提供每秒 1、5、15、30 或 60 帧，Fuwa 会记住同一来源应用的帧率。默认情况下，约 15 秒没检测到明显变化时，帧率降到每秒 1 帧。画面变化后恢复设定值。可选的「画面未变化」提示只反映画面变化，任务进度请到原应用确认。
-- **来源已关闭**。浮窗可能保留最后一帧。重新打开文档后，请先取消旧窗口的置顶，再置顶新窗口。受保护的内容可能无法显示。
+- **窗口最小化**。还原同一窗口后，只要原应用继续更新画面，浮窗通常就会自动恢复。若你之前手动暂停过，请点「恢复实时画面」。
+- **来源已关闭**。Fuwa 会保留最后一帧，不会自动切换到同名窗口。重新打开文档，在原浮窗那一行点「更换来源」。若浮窗已隐藏，请先显示。核对缩略图后，点击目标窗口，或用 ↑ ↓ 选择并按回车确认。独立参考窗会留在原位，裁剪范围按新窗口的大小成比例调整。跟随模式下，浮窗会跟随新窗口。屏幕区域不支持更换来源。受保护的内容可能无法显示。
 - **画面消失**。检查是否隐藏了全部浮窗，或为浮窗指定了其他应用或空间。锁屏、睡眠、切换用户、退出 Fuwa 或检测到录屏权限被撤销时，Fuwa 会清除画面。回来后请重新置顶。
 
 [安装与更新](../README.md#安装与使用) · [隐私说明](privacy.md#中文)

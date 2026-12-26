@@ -28,6 +28,10 @@
 3. The live view follows its source and lets clicks through. Find Terminal in Fuwa’s list and click its **Reference Window** button with the picture-in-picture icon. Click the window title, use **Choose Area** to keep the last few lines and drag the view beside your editor.
 4. Click the lock in the list to let clicks pass through the reference. Unlock it in the list or menu bar to move it, resize it or double-click it to return to Terminal.
 
+**Minimized or closed a window?** Restore the same window and the live view usually resumes when the app sends new frames. Close it and Fuwa keeps the last available frame. It never switches to another window based on the title alone.
+
+Reopen the document, click **Change Source** in the pin list, select the window and press Return. The reference keeps its position and relative crop. **Follow Original** tracks the new window. Show hidden pins first. This works only for window pins.
+
 ## Default shortcuts
 
 | Shortcut | Action |

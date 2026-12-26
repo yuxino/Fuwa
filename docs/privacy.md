@@ -4,7 +4,7 @@
 
 ## English
 
-Updated December 25, 2026
+Updated December 26, 2026
 
 Fuwa processes window and screen images on your Mac. It never uploads them or saves them to a file. There are no user accounts, ads, analytics SDKs or telemetry. The app contacts GitHub for updates when you ask it to.
 
@@ -20,6 +20,7 @@ The window picker and live views use ScreenCaptureKit and macOS window-list APIs
 
 - **Window selection and tracking.** Temporary snapshots include window identifiers and titles, owning processes and applications, bundle identifiers, bounds, layer, opacity and capture availability. Fuwa uses them to identify the active window, distinguish overlays and keep the view aligned. It does not save or log this inventory.
 - **Window pins.** Fuwa reads frames from the window you choose. A crop follows that window. Switching to a reference or locking its position uses the same Screen Recording permission. Clicks on a locked reference pass through to the window underneath. Fuwa does not forward input to the source app.
+- **Changing the source.** If you close a window, Fuwa never picks another one by title. You choose the replacement with **Change Source**. A crop shows the same relative area of the new window, which may contain different information. Check the new view before sharing your screen.
 - **Screen regions and whole displays.** Fuwa uses the display identifier and selected rectangle. While selecting a region, `⌘A` selects the whole display under the pointer. Capture of that selection starts only after you press Return. Esc cancels. Check for private content before confirming. New windows and notifications can also appear in that area during capture. To keep a specific window in view, pin that window and crop it.
 
 ### What remains in memory
@@ -44,7 +45,7 @@ Material changes to this policy are recorded here with a new date. For general q
 
 ## 中文
 
-更新于 2026 年 12 月 25 日
+更新于 2026 年 12 月 26 日
 
 Fuwa 在你的 Mac 上处理窗口和屏幕画面，不会上传或存成文件。应用没有用户账号、广告、分析 SDK 或遥测。只有在你主动检查更新时，Fuwa 才会连接 GitHub 获取更新信息。
 
@@ -60,6 +61,7 @@ Fuwa 通过 ScreenCaptureKit 和 macOS 窗口列表接口，在本机处理以�
 
 - **选窗和跟踪**。临时窗口清单包含窗口标识和标题、所属进程和应用、应用标识、窗口位置和大小、层级、不透明度及能否捕捉等信息。Fuwa 据此识别当前窗口、区分叠加层并对齐画面。窗口清单不会保存或写入日志。
 - **置顶窗口**。Fuwa 读取你选择的窗口画面。裁剪范围会跟随该窗口。切换到独立参考窗或锁定参考窗都沿用「屏幕录制」权限。锁定后，点击会穿透到下方窗口。Fuwa 不会向来源应用转发输入。
+- **更换来源**。关闭原窗口后，Fuwa 不会自动切换到同名窗口。你可以点「更换来源」自行选择新窗口。裁剪范围会按新窗口的大小调整，选区内的内容可能不同。共享屏幕前，请先检查浮窗里显示的内容。
 - **置顶屏幕区域或整屏**。Fuwa 使用显示器标识和选区位置。框选时按 `⌘A` 会选中指针所在的整块屏幕。按回车确认后才开始捕捉所选区域，按 Esc 可取消。确认前请先检查画面中的私人内容。捕捉期间，出现在该区域的新窗口和通知也可能进入画面。如果只想跟踪某个窗口，建议先置顶该窗口，再裁剪画面。
 
 ### 内存中的画面

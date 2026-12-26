@@ -28,6 +28,10 @@
 3. Standardmäßig folgt das Bild dem Originalfenster und lässt Klicks durch. Klicke in der Terminal-Zeile der Fuwa-Liste auf **Referenzfenster** (Bild-in-Bild-Symbol). Klicke auf den Fenstertitel, schneide das Bild mit **Bereich wählen** auf die letzten Zeilen zu und ziehe es neben deinen Editor.
 4. Klicke in der Liste auf das Schloss, um die Inhalte darunter anzuklicken. Entsperre die Ansicht in der Liste oder Menüleiste. Jetzt kannst du sie verschieben, ihre Größe ändern oder per Doppelklick zum Terminal zurückkehren.
 
+**Fenster minimiert oder geschlossen?** Stellst du dasselbe Fenster wieder her, läuft die Ansicht meist weiter, sobald die App neue Bilder liefert. Schließt du das Fenster, bleibt das letzte Bild stehen. Fuwa wechselt nie allein aufgrund des Titels zu einem anderen Fenster.
+
+Öffne das Dokument erneut und klicke in der Fuwa-Liste auf **Quelle ändern**. Wähle das Fenster aus und drücke die Eingabetaste. Das Referenzfenster bleibt an seinem Platz, der Ausschnitt passt sich proportional an. Im Modus **Original folgen** folgt die Ansicht dem neuen Fenster. Blende die Ansicht bei Bedarf zuerst ein. Bei Bildschirmbereichen lässt sich die Quelle nicht ändern.
+
 ## Standardkurzbefehle
 
 | Kurzbefehl | Aktion |

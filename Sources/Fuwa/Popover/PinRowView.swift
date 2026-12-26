@@ -12,6 +12,7 @@ struct PinRowView: View {
     @State private var optionsScreenSize = NSScreen.main?.visibleFrame.size ?? CGSize(width: 420, height: 500)
 
     private var copy: FuwaCopy { model.copy }
+    private var displayTitle: String { pin.displayTitle(in: model.pins) }
     private var isBusy: Bool { model.busyPinIDs.contains(pin.id) || model.isClearingAll }
 
     var body: some View {
@@ -36,7 +37,7 @@ struct PinRowView: View {
         }
         .padding(.vertical, 12)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(pin.applicationName), \(pin.windowTitle), \(pin.statusTitle(copy))")
+        .accessibilityLabel("\(pin.applicationName), \(displayTitle), \(pin.statusTitle(copy))")
         .background {
             PinOptionsScreenProbe { size in
                 if optionsScreenSize != size { optionsScreenSize = size }
@@ -67,7 +68,7 @@ struct PinRowView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Button { isShowingOptions = true } label: {
                     HStack(spacing: 5) {
-                        Text(pin.windowTitle.isEmpty ? pin.applicationName : pin.windowTitle)
+                        Text(displayTitle)
                         if pin.canShowControls {
                             Image(systemName: "chevron.down").font(.caption2)
                                 .foregroundStyle(FuwaAppearance.secondaryText).accessibilityHidden(true)
@@ -83,7 +84,7 @@ struct PinRowView: View {
                 .font(.body.weight(.semibold))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 .truncationMode(.middle)
-                .help("\(copy.text(.pinOptions)): \(pin.windowTitle)")
+                .help("\(copy.text(.pinOptions)): \(displayTitle)")
                 (Text(pin.windowTitle.hasPrefix(pin.applicationName) ? "" : "\(pin.applicationName) · ")
                     .foregroundColor(FuwaAppearance.secondaryText)
                  + pin.statusText(copy))
@@ -97,7 +98,7 @@ struct PinRowView: View {
 
     private var actions: some View {
         HStack(spacing: 4) {
-            if !pin.isRegionPin && pin.options.captureRegion == nil {
+            if !pin.isRegionPin && !pin.canReplaceSource && pin.options.captureRegion == nil {
                 let reference = pin.options.presentationMode == .reference
                 let label = copy.text(reference ? .followOriginal : .referenceWindow)
                 Button { model.toggleReferenceMode(pin.id) } label: {

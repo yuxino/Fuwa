@@ -63,6 +63,21 @@ func runPinStateTests(runner: inout LogicTestRunner) {
         runner.expect(false, "source-closed resume should use PinTransitionError")
     }
 
+    var replacement = machine
+    expectTransition(.replaceSource, on: &replacement, to: .starting, runner: &runner,
+                     message: "an explicit new window starts capture for a closed source")
+    expectTransition(PinStartFailurePolicy.event(resumingFrom: .sourceClosed), on: &replacement,
+                     to: .frozen(.sourceClosed), runner: &runner,
+                     message: "a failed replacement retains the closed source for another choice")
+    expectTransition(.replaceSource, on: &replacement, to: .starting, runner: &runner,
+                     message: "another explicit choice can retry")
+    expectTransition(.firstCompleteFrame, on: &replacement, to: .live, runner: &runner,
+                     message: "only the replacement's first complete frame makes the pin live")
+    for state in [PinState.live, .starting, .frozen(.manual), .frozen(.captureInterrupted), .stopped] {
+        runner.expect((try? PinStateMachine.transition(from: state, event: .replaceSource)) == nil,
+                      "replacement is invalid from \(state)")
+    }
+
     var interrupted = PinStateMachine(initialState: .live)
     do {
         _ = try interrupted.apply(.freeze(.captureInterrupted))

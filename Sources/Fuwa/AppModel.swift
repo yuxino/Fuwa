@@ -52,6 +52,7 @@ struct FuwaAppActions {
     var beginPinFrontWindow: @MainActor () throws -> PinFrontWindowOperation = { {} }
     var showControls: @MainActor (UUID) -> Void = { _ in }
     var pinWindow: @MainActor (FuwaWindowChoice) async throws -> Void = { _ in }
+    var replaceSource: @MainActor (UUID, FuwaWindowChoice) async throws -> Void = { _, _ in }
     var freeze: @MainActor (UUID) async throws -> Void = { _ in }
     var resume: @MainActor (UUID) async throws -> Void = { _ in }
     var updateCaptureQuality: @MainActor (UUID, CaptureQuality) -> Void = { _, _ in }
@@ -97,7 +98,10 @@ final class AppModel: ObservableObject {
         didSet { onStatusPresentationChanged?() }
     }
     @Published private(set) var route: FuwaMainRoute = .pins
-    @Published private(set) var isChoosingWindow = false
+    private(set) var replacementPinID: UUID?
+    @Published private(set) var isChoosingWindow = false {
+        didSet { if !isChoosingWindow { replacementPinID = nil } }
+    }
     @Published private(set) var notice: FuwaNotice? {
         didSet { onStatusPresentationChanged?() }
     }
@@ -342,6 +346,9 @@ final class AppModel: ObservableObject {
 
     func updatePins(_ snapshots: [PinSnapshot]) {
         pins = snapshots
+        if let replacementPinID, !snapshots.contains(where: { $0.id == replacementPinID && $0.canReplaceSource }) {
+            dismissWindowPicker()
+        }
         if snapshots.isEmpty { arePinsHidden = false }
 
         let activeIDs = Set(snapshots.map(\.id))
@@ -403,8 +410,18 @@ final class AppModel: ObservableObject {
         presentError(error)
     }
 
+    func chooseReplacement(for id: UUID) {
+        guard !isChoosingWindow, !isPinningFrontWindow, !isClearingAll, !isCapturingRegion,
+              !busyPinIDs.contains(id), pins.contains(where: { $0.id == id && $0.canReplaceSource }),
+              !showSettingsIfCaptureDenied() else { return }
+        showPins()
+        replacementPinID = id
+        isChoosingWindow = true
+        openMainWindow()
+    }
+
     func chooseWindow() {
-        guard !isPinningFrontWindow, !isClearingAll, !isCapturingRegion else { return }
+        guard !isChoosingWindow, !isPinningFrontWindow, !isClearingAll, !isCapturingRegion else { return }
         if showSettingsIfCaptureDenied() { return }
         showPins()
         isChoosingWindow = true
@@ -549,6 +566,21 @@ final class AppModel: ObservableObject {
     }
 
     func showControls(_ id: UUID) { actions.showControls(id) }
+
+    func replaceSource(_ id: UUID, with choice: FuwaWindowChoice) {
+        guard isChoosingWindow, replacementPinID == id, !isPinningFrontWindow,
+              !isCapturingRegion, !isClearingAll, !busyPinIDs.contains(id),
+              screenRecordingPermission != .denied,
+              pins.contains(where: { $0.id == id && $0.canReplaceSource }),
+              !pins.contains(where: { $0.sourceWindowID == choice.id }) else { return }
+        dismissWindowPicker()
+        let revision = captureRevision
+        performPinAction(id) { [weak self] actions in
+            guard let self, captureRevision == revision,
+                  pins.contains(where: { $0.id == id && $0.canReplaceSource }) else { return }
+            try await actions.replaceSource(id, choice)
+        }
+    }
 
     func pinWindow(_ choice: FuwaWindowChoice) {
         guard !isPinningFrontWindow, !isClearingAll,

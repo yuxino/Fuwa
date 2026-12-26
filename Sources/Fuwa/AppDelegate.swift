@@ -297,6 +297,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard !pinCoordinator.snapshots.contains(where: { $0.sourceWindowID == choice.id }) else { return }
                 try await toggle(refreshed)
             },
+            replaceSource: { [weak self] id, choice in
+                guard let self else { throw FuwaApplicationError.unavailable }
+                try await pinCoordinator.replaceSource(id, with: choice)
+            },
             freeze: { [weak self] id in
                 guard let self else { throw FuwaApplicationError.unavailable }
                 try await pinCoordinator.freeze(id)

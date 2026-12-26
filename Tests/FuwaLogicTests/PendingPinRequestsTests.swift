@@ -19,11 +19,14 @@ func runPendingPinRequestsTests(runner: inout LogicTestRunner) {
         return
     }
     requests.finish(windowID: 1, token: oldToken)
+    runner.expect(requests.contains(windowID: 1) && !requests.contains(windowID: 2),
+                  "a replacement must skip only the exact window currently being pinned")
     runner.expect(
         requests.reserve(windowID: 1, activeWindowIDs: [], maximumCount: 8) == .duplicate,
         "an old async completion cannot remove the replacement pin reservation"
     )
     requests.finish(windowID: 1, token: newToken)
+    runner.expect(!requests.contains(windowID: 1), "a completed request no longer blocks source selection")
     guard case .reserved = requests.reserve(
         windowID: 1, activeWindowIDs: [], maximumCount: 8
     ) else {

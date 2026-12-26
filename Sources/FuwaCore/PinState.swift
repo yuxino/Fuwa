@@ -36,6 +36,7 @@ public enum PinEvent: Equatable, Hashable, Sendable {
     case freeze(PinFreezeReason)
     case sourceDisappeared
     case resume
+    case replaceSource
     case resumeFailed(PinFreezeReason)
     case fail(PinFailureReason)
     case requestStop
@@ -130,7 +131,8 @@ public struct PinStateMachine: Equatable, Hashable, Sendable {
             // stronger reason prevents the UI from offering a resume that cannot work.
             nextState = .frozen(.sourceClosed)
 
-        case (.frozen(.manual), .resume),
+        case (.frozen(.sourceClosed), .replaceSource),
+             (.frozen(.manual), .resume),
              (.frozen(.captureInterrupted), .resume):
             nextState = .starting
 

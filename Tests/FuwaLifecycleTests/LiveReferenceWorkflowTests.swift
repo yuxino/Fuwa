@@ -113,6 +113,21 @@ struct LiveReferenceWorkflowTests {
             session.reconcile(descriptor: movedInventory.descriptor(for: windowID),
                               coordinateSpace: movedInventory.coordinateSpace)
             #expect(panel.frame == independent)
+            if #available(macOS 15.2, *) {
+                // A minimize / Space transition may signal inactivity even
+                // while the exact source remains in the all-windows list.
+                let cycle = try #require(Mirror(reflecting: session).descendant("currentCycle", "some"))
+                let stream = try #require(Mirror(reflecting: cycle).descendant("stream") as? SCStream)
+                let delegate = try #require(Mirror(reflecting: cycle).descendant("bridge") as? SCStreamDelegate)
+                delegate.streamDidBecomeInactive?(stream)
+                try await Task.sleep(for: .milliseconds(300))
+                #expect(session.state == .live && session.needsWindowTracking)
+                #expect(panel.frame == independent && session.options.captureRegion == region)
+                picture.inverted = true
+                try await wait { (try? view.makeFrozenImage()).map { luminance($0) < 0.15 } ?? false }
+                picture.inverted = false
+                try await wait { (try? view.makeFrozenImage()).map { luminance($0) > 0.85 } ?? false }
+            }
             try await session.setPresentationSuppressed(true)
             #expect(session.snapshot.isHidden)
             #expect(!panel.isVisible)

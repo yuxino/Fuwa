@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-26
+
+### English
+
+- Fixed a case where minimizing a window or switching Spaces marked it as closed. Fuwa keeps tracking the same window and shows the next frame it receives. Some apps pause updates while minimized.
+- Closed a document? Reopen it and choose **Change Source** on the original pin in the list or menu bar. Pick the window from its preview. A Reference Window keeps its placement and relative crop. Fuwa keeps the previous picture until a new frame arrives and never reconnects by title alone.
+- Pins with the same title in one app now have matching numbers in the list, menu bar and accessibility labels.
+- Requires macOS 14 or later. In 1.5.2, choose Settings → Check for Updates, or install the universal DMG. The local signing certificate is unchanged. There is no Apple Developer ID signature or Apple notarization.
+- Both architectures were built. On Apple silicon with macOS 27.0.1, we tested two same-named windows, minimize and restore, full-screen Spaces, pause, hiding, source replacement and a 1.5.2 → 1.5.3 upgrade in an isolated signed copy with existing screen recording access and a local signed feed. We simulated a missing first frame and the sleep callback. We did not test on Intel hardware, a fresh permission prompt or an upgrade from the public feed.
+
+### 中文
+
+- 修复了最小化窗口或切换桌面时，浮窗偶尔误报「来源已关闭」的问题。Fuwa 会继续跟踪原窗口，收到下一帧就更新。有些应用在最小化期间会暂停刷新。
+- 关掉文档后，重新打开它，在主列表或菜单栏找到原来的置顶项，点「更换来源」，对照预览选中窗口。独立参考窗会保留位置和相对裁剪范围。新画面到来前，上一帧会留在原处。Fuwa 不会只凭标题自动接到同名窗口。
+- 同一个应用里有多个同名窗口时，主列表、菜单栏和辅助功能标签会显示一致的编号。
+- 需要 macOS 14 或更高版本。在 1.5.2 中点「设置 → 检查更新」，也可以安装通用 DMG。沿用原有本地签名证书，未使用 Apple Developer ID 签名，未经过 Apple 公证。
+- 两种架构均已构建。在运行 macOS 27.0.1 的 Apple 芯片 Mac 上，用已有录屏授权的独立签名副本实测了两个同名窗口、最小化还原、全屏桌面切换、暂停、隐藏和更换来源，并通过本地签名更新源完成了 1.5.2 → 1.5.3 升级。首帧超时和睡眠回调通过模拟验证。本次未实测 Intel 真机、首次授权弹窗或从公开更新源在线升级。
+
 ## [1.5.2] - 2026-12-25
 
 ### English
@@ -596,7 +614,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Explicit rejection of SecurityAgent and local-authentication surfaces without falling through to content behind them.
 - Dependency-free Swift logic test executable and strict macOS CI.
 
-[Unreleased]: https://github.com/yuxino/fuwa/compare/v1.5.2...HEAD
+[Unreleased]: https://github.com/yuxino/fuwa/compare/v1.5.3...HEAD
+[1.5.3]: https://github.com/yuxino/fuwa/compare/v1.5.2...v1.5.3
 [1.5.2]: https://github.com/yuxino/fuwa/compare/v1.5.1...v1.5.2
 [0.1.8]: https://github.com/yuxino/fuwa/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/yuxino/fuwa/compare/v0.1.6...v0.1.7

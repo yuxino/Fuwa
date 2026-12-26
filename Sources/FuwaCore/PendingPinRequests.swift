@@ -16,6 +16,12 @@ public struct PendingPinRequests {
 
     public init() {}
 
+    /// A replacement can reuse an occupied slot, but must not take a window
+    /// already being resolved by an ordinary pin request.
+    public func contains(windowID: CGWindowID) -> Bool {
+        windowRequests[windowID] != nil
+    }
+
     private func occupiedSlots(
         activeWindowIDs: Set<CGWindowID>,
         activeRegionCount: Int

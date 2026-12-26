@@ -108,7 +108,7 @@ extension FuwaCopy {
         .errorCaptureInterrupted: "開始中にキャプチャが中断されました。",
         .errorCaptureInterruptedKept: "キャプチャが中断されました。最後の完全なフレームは残しています。",
         .errorCaptureStopped: "キャプチャが中断されたため、画像の表示を停止しました。",
-        .errorCaptureResume: "更新を再開できませんでした。一時停止した映像は引き続き表示されます。",
+        .errorCaptureResume: "新しい映像を受信できなかったため、直前の映像を保持しています。",
         .errorFreeze: "最後の画像を保存できませんでした。",
         .errorFrameMissing: "一時停止できる映像をまだ取得していません。",
         .errorDisplayInventory: "ウィンドウやディスプレイの情報を読み取れません。",

@@ -52,6 +52,7 @@ struct PinSnapshot: Identifiable, Equatable {
     var isRegionPin = false
     var referenceScale: Double?
 
+    var canReplaceSource: Bool { state == .frozen(.sourceClosed) && !isRegionPin && !isHidden }
     var canAdjustQuality: Bool { state == .live }
     var canChooseArea: Bool { state == .live && !isHidden && !isAwaitingFreshFrame && !isRegionPin }
 
@@ -93,6 +94,10 @@ final class PinSession {
     private var panel: NSPanel?
     private var captureView: CaptureView?
     private var currentCycle: CaptureCycle?
+    // Until the first new frame arrives, the retained pixels still belong to
+    // the closed source. Keep its identity, geometry and title together.
+    private var pendingReplacement: ResolvedTarget?
+    var pendingSourceWindowID: CGWindowID? { pendingReplacement?.descriptor.id }
     private var nextGeneration: UInt64 = 0
     private var firstFrameWatchdogTask: Task<Void, Never>?
     private var resizeTask: Task<Void, Never>?
@@ -158,7 +163,7 @@ final class PinSession {
     }
 
     var needsWindowTracking: Bool {
-        !isRegionPin && !suppression.isSuppressed && (state == .starting || state == .live)
+        pendingReplacement == nil && !isRegionPin && !suppression.isSuppressed && (state == .starting || state == .live)
     }
 
     var overlayWindowID: CGWindowID? {
@@ -273,6 +278,22 @@ final class PinSession {
         try await resume(with: .window(target))
     }
 
+    func replaceSource(with target: ResolvedTarget) async throws {
+        guard snapshot.canReplaceSource else { throw PinCoordinatorError.operationCancelled }
+        try transition(.replaceSource)
+        pendingReplacement = target
+        dismissHoverPreview()
+        errorMessage = nil
+        captureView?.prepareForResumeKeepingFrozenImage()
+        notifyChange()
+        do {
+            try await beginCapture(with: .window(target), preservingFrozenImage: true, resumingFrom: .sourceClosed)
+        } catch {
+            if case PinSessionError.captureStartInterrupted = error { throw CancellationError() }
+            throw error
+        }
+    }
+
     func resume(with target: CaptureTarget) async throws {
         guard case let .frozen(previousFreezeReason) = state,
               previousFreezeReason != .sourceClosed else {
@@ -337,7 +358,7 @@ final class PinSession {
         }
         let isPaused: Bool
         if case .frozen = state { isPaused = true } else { isPaused = false }
-        if isPaused || suppression.isSuppressed || snapshot.isAwaitingFreshFrame {
+        if isPaused || pendingReplacement != nil || suppression.isSuppressed || snapshot.isAwaitingFreshFrame {
             // A retained crop cannot recreate the omitted source pixels. Keep
             // its truthful region until live capture is available again, while
             // allowing unrelated visibility and performance choices to change.
@@ -527,6 +548,7 @@ final class PinSession {
 
         guard
             let currentDescriptor,
+            currentDescriptor.id == descriptor.id,
             currentDescriptor.ownerPID == descriptor.ownerPID
         else {
             missingObservationCount += 1
@@ -638,6 +660,13 @@ final class PinSession {
     ) {
         guard isCurrent(streamID: streamID, generation: generation) else { return }
         guard let receipt = captureView?.consume(sampleBuffer) else { return }
+        if let replacement = pendingReplacement {
+            pendingReplacement = nil
+            updateTarget(.window(replacement))
+            controlsPanel?.title = "Fuwa — \(windowTitle)"
+            updatePanelFrame(to: descriptor.bounds)
+            isHandlingMissingSource = false
+        }
         hoverPreview?.consume(sampleBuffer)
         if let currentCycle { currentCycle.hasCompleteFrame = true }
         lastCompleteCaptureRegion = options.captureRegion
@@ -706,6 +735,14 @@ final class PinSession {
         generation: UInt64
     ) {
         guard isCurrent(streamID: streamID, generation: generation) else { return }
+        // ScreenCaptureKit can report inactivity while a window minimizes
+        // or changes Spaces. The shared tracker verifies the exact window
+        // and owner across all Spaces before declaring it closed. Leave its
+        // stream attached so the next complete frame resumes automatically.
+        guard isRegionPin else {
+            onGeometryChanged?()
+            return
+        }
         guard !isHandlingMissingSource else { return }
         isHandlingMissingSource = true
         Task { @MainActor [weak self] in
@@ -731,9 +768,11 @@ final class PinSession {
         guard !suppression.isSuppressed, state != .stopping, state != .stopped else {
             throw PinSessionError.captureStartInterrupted
         }
-        updateTarget(target)
-        createPresentationIfNeeded()
-        updatePanelFrame(to: descriptor.bounds)
+        if pendingReplacement == nil {
+            updateTarget(target)
+            createPresentationIfNeeded()
+            updatePanelFrame(to: descriptor.bounds)
+        }
         if !preservingFrozenImage {
             captureView?.clearAllPixels()
         }
@@ -803,6 +842,7 @@ final class PinSession {
                 throw PinSessionError.captureStartInterrupted
             }
             let teardown = detachCurrentCycle()
+            if state == .frozen(.sourceClosed) { notifyChange() }
             await Self.stopCaptureCycle(teardown)
             if CaptureAccess.wasDeclined(error) { throw PinCoordinatorError.screenRecordingRevoked }
             throw PinSessionError.captureStartFailed(error.localizedDescription)
@@ -930,8 +970,9 @@ final class PinSession {
         if let regionTarget {
             sourceStillExists = WindowInventory.isDisplayActive(regionTarget.region.displayID)
         } else {
-            let currentSource = WindowInventory.currentDescriptor(for: descriptor.id)
-            sourceStillExists = currentSource?.ownerPID == descriptor.ownerPID
+            let source = pendingReplacement?.descriptor ?? descriptor
+            let currentSource = WindowInventory.currentDescriptor(for: source.id)
+            sourceStillExists = currentSource?.ownerPID == source.ownerPID
         }
 
         switch state {
@@ -1179,10 +1220,9 @@ final class PinSession {
             coordinateSpace = resolved.coordinateSpace
             applicationName = resolved.window.owningApplication?.applicationName
                 ?? resolved.descriptor.ownerName
-                ?? applicationName
+                ?? "App"
             bundleIdentifier = resolved.window.owningApplication?.bundleIdentifier
                 ?? resolved.descriptor.ownerBundleIdentifier
-                ?? bundleIdentifier
             windowTitle = Self.displayTitle(resolved.window.title, fallback: applicationName)
         case .region(let region):
             regionTarget = region
@@ -1614,6 +1654,12 @@ final class PinSession {
         activityTask = nil
         activity.reset()
         lastActivitySampleTime = -.infinity
+        if pendingReplacement != nil {
+            pendingReplacement = nil
+            // Hiding or a synchronous startup failure can detach the new
+            // stream before the first-frame failure policy has run.
+            if state == .starting { try? transition(.resumeFailed(.sourceClosed)) }
+        }
         let detachedResizeTask = resizeTask
         detachedResizeTask?.cancel()
         resizeTask = nil

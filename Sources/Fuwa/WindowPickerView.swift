@@ -75,10 +75,20 @@ struct WindowPickerView: View {
     @State private var refreshRevision = UUID()
     @State private var preferredID: CGWindowID?
     private var copy: FuwaCopy { model.copy }
+    @State private var replacementID: UUID?
+    private var keyboardHelp: String { copy.text(replacementID == nil ? .pickerKeyboardHelp : .replaceSourceKeyboardHelp) }
+    private var confirmation: String { copy.text(replacementID == nil ? .pickerPin : .replaceSourceConfirm) }
+    private var heading: String {
+        guard let replacementID, let pin = model.pins.first(where: { $0.id == replacementID }) else {
+            return copy.text(.chooseWindow)
+        }
+        return copy.formatted(.replaceSourceTitle, values: ["title": pin.displayTitle(in: model.pins)])
+    }
 
     init(model: AppModel) {
         self.model = model
         self.thumbnails = model.windowThumbnails
+        _replacementID = State(initialValue: model.replacementPinID)
     }
 
     private var results: WindowPickerResults {
@@ -93,18 +103,19 @@ struct WindowPickerView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(spacing: 12) {
                 HStack(spacing: 12) {
-                    Text(copy.text(.chooseWindow))
+                    Text(heading)
+                        .lineLimit(1).truncationMode(.middle).help(heading)
                         .font(.title3.weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    if results.selectedID != nil {
-                        Text(copy.text(.pickerKeyboardHelp))
+                    if replacementID == nil, results.selectedID != nil {
+                        Text(keyboardHelp)
                             .font(.callout).foregroundStyle(FuwaAppearance.secondaryText)
                     }
                 }
                 HStack(spacing: 8) {
                     WindowSearchField(
-                        prompt: copy.text(.searchWindows), hint: copy.text(.pickerKeyboardHelp),
+                        prompt: copy.text(.searchWindows), hint: keyboardHelp,
                         text: $search, move: { preferredID = self.results.moving(down: $0) },
                         submit: pinSelection, cancel: cancel
                     )
@@ -160,14 +171,19 @@ struct WindowPickerView: View {
             }
             Divider()
             HStack(spacing: 8) {
-                Button(action: model.beginRegionCapture) {
-                    Label(copy.text(.selectRegion), systemImage: "rectangle.dashed")
-                }
-                .buttonStyle(FuwaPlainButtonStyle())
-                .disabled(busy || model.isCapturingRegion)
-                .help(copy.text(.regionShortcutNote))
-                if model.regionCaptureShortcutIsActive {
-                    FuwaKeyCaps(shortcut: model.regionCaptureShortcut)
+                if replacementID == nil {
+                    Button(action: model.beginRegionCapture) {
+                        Label(copy.text(.selectRegion), systemImage: "rectangle.dashed")
+                    }
+                    .buttonStyle(FuwaPlainButtonStyle())
+                    .disabled(busy || model.isCapturingRegion)
+                    .help(copy.text(.regionShortcutNote))
+                    if model.regionCaptureShortcutIsActive {
+                        FuwaKeyCaps(shortcut: model.regionCaptureShortcut)
+                    }
+                } else if results.selectedID != nil {
+                    Text(keyboardHelp)
+                        .font(.callout).foregroundStyle(FuwaAppearance.secondaryText)
                 }
                 Spacer()
                 Button(copy.text(.cancel), action: cancel)
@@ -215,14 +231,14 @@ struct WindowPickerView: View {
                     .foregroundStyle(FuwaAppearance.success).fixedSize()
             } else if selected {
                 HStack(spacing: 6) {
-                    Text(copy.text(.pickerPin))
+                    Text(confirmation)
                     Image(systemName: "return").accessibilityHidden(true)
                 }
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(FuwaAppearance.lavender).fixedSize()
             } else {
-                Image(systemName: "pin").foregroundStyle(FuwaAppearance.secondaryText)
-                    .accessibilityLabel(copy.text(.pickerPin))
+                Image(systemName: replacementID == nil ? "pin" : "arrow.triangle.2.circlepath").foregroundStyle(FuwaAppearance.secondaryText)
+                    .accessibilityLabel(confirmation)
             }
         }
         .padding(.vertical, 8).padding(.leading, 8).padding(.trailing, 14)
@@ -250,7 +266,11 @@ struct WindowPickerView: View {
     private func pin(_ choice: FuwaWindowChoice) {
         guard thumbnails.isActive, !busy, !model.pins.contains(where: { $0.sourceWindowID == choice.id }) else { return }
         stopPickerWork()
-        model.pinWindow(choice)
+        if let replacementID {
+            model.replaceSource(replacementID, with: choice)
+        } else {
+            model.pinWindow(choice)
+        }
         dismiss()
     }
 

@@ -108,7 +108,7 @@ extension FuwaCopy {
         .errorCaptureInterrupted: "Die Aufnahme wurde beim Start unterbrochen.",
         .errorCaptureInterruptedKept: "Die Aufnahme wurde unterbrochen. Das letzte vollständige Bild bleibt erhalten.",
         .errorCaptureStopped: "Die Aufnahme wurde unterbrochen. Fuwa zeigt das Bild nicht mehr an.",
-        .errorCaptureResume: "Live-Aktualisierung nicht möglich. Das pausierte Bild bleibt sichtbar.",
+        .errorCaptureResume: "Kein neues Bild empfangen. Das bisherige Bild bleibt erhalten.",
         .errorFreeze: "Das letzte Bild konnte nicht gespeichert werden.",
         .errorFrameMissing: "Es ist noch kein vollständiges Bild zum Pausieren verfügbar.",
         .errorDisplayInventory: "Fenster oder Bildschirmaufteilung können gerade nicht gelesen werden.",

@@ -28,6 +28,10 @@
 3. Par défaut, la vue suit la fenêtre d’origine et laisse passer les clics. Dans la liste de Fuwa, repérez la ligne de Terminal et cliquez sur **Fenêtre de référence** (icône d’incrustation). Cliquez sur le titre de la fenêtre, puis sur **Choisir une zone**. Sélectionnez les dernières lignes et faites glisser la vue à côté de votre éditeur.
 4. Cliquez sur le cadenas dans la liste pour laisser passer les clics. Déverrouillez la vue dans la liste ou la barre des menus pour la déplacer, la redimensionner ou revenir à Terminal par un double-clic.
 
+**Vous avez réduit ou fermé la fenêtre ?** Si vous réaffichez la même fenêtre, la vue reprend généralement dès que l’app fournit de nouvelles images. Si vous la fermez, Fuwa garde la dernière image sans basculer vers une fenêtre du même nom.
+
+Rouvrez le document et cliquez sur **Changer de source** dans la liste de Fuwa. Choisissez la fenêtre et appuyez sur Retour. La fenêtre de référence reste en place et le cadrage s’adapte aux dimensions de la nouvelle fenêtre. En mode **Suivre l’original**, la vue suit la nouvelle fenêtre. Réaffichez d’abord les vues masquées. Cette option ne s’applique pas aux zones d’écran.
+
 ## Raccourcis par défaut
 
 | Raccourci | Action |

@@ -108,7 +108,7 @@ extension FuwaCopy {
         .errorCaptureInterrupted: "시작 중에 캡처가 중단되었습니다.",
         .errorCaptureInterruptedKept: "캡처가 중단되었습니다. 마지막 완전한 프레임은 그대로 남아 있습니다.",
         .errorCaptureStopped: "캡처가 중단되어 해당 화면의 표시를 멈췄습니다.",
-        .errorCaptureResume: "업데이트를 재개할 수 없습니다. 일시 정지된 화면은 계속 표시됩니다.",
+        .errorCaptureResume: "새 화면을 받지 못해 이전 화면을 유지합니다.",
         .errorFreeze: "마지막 화면을 보존하지 못했습니다.",
         .errorFrameMissing: "아직 일시 정지할 수 있는 화면이 없습니다.",
         .errorDisplayInventory: "현재 창이나 디스플레이 정보를 읽을 수 없습니다.",
