@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
@@ -33,7 +34,8 @@ with tempfile.TemporaryDirectory(prefix="fuwa-update-metadata-tests-") as root_v
     metadata = root / "metadata"
     assets.mkdir()
     notes = root / "notes.txt"
-    notes.write_text("Signed updater fixture notes.", encoding="utf-8")
+    reviewed = "## English\n\n- Signed updater fixture notes.\n\n## 中文\n\n- 更新说明 & 安装要求。"
+    notes.write_text(reviewed, encoding="utf-8")
     version = "9.8.7"
     names = (f"Fuwa-{version}.dmg",)
     for index, name in enumerate(names):
@@ -100,7 +102,7 @@ if CommandLine.arguments[1] == "--public-key" {{
         asset.with_name(asset.name + ".sig").write_text(sign(asset) + "\n", encoding="ascii")
 
     tool = str(Path(__file__).with_name("update-metadata.py"))
-    run(
+    generate = (
         "python3", tool, "generate",
         "--version", version,
         "--build", "42",
@@ -109,6 +111,22 @@ if CommandLine.arguments[1] == "--public-key" {{
         "--asset-dir", str(assets),
         "--output-dir", str(metadata),
     )
+    run(*generate)
+    feed = metadata / "appcast.xml"
+    assert ET.parse(feed).findtext("./channel/item/description") == reviewed
+    original = feed.read_bytes()
+    for invalid in (
+        "## English\n\n- English only",
+        "## 中文\n\n- 只有中文",
+        "## 中文\n中文\n## English\nEnglish",
+        "## English\n \n## 中文\n中文",
+        "## English\nEnglish\n## 中文\n \n",
+        reviewed + "\n## 中文\n重复",
+    ):
+        notes.write_text(invalid, encoding="utf-8")
+        run(*generate, succeeds=False, error_contains="## English")
+        assert feed.read_bytes() == original
+    notes.write_text(reviewed, encoding="utf-8")
     run(
         "python3", tool, "verify",
         "--asset-dir", str(assets),
@@ -131,7 +149,6 @@ if CommandLine.arguments[1] == "--public-key" {{
         error_contains="latest.json.sig",
     )
 
-    feed = metadata / "appcast.xml"
     latest_path = metadata / "latest.json"
     signed_prefix = feed.read_bytes() + b"\n"
     embedded_signature_file = root / "unsigned-appcast.xml"

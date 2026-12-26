@@ -198,8 +198,9 @@ def generate(arguments: argparse.Namespace) -> None:
         assets[key] = asset_record(path, url_prefix)
 
     notes = arguments.release_notes.read_text(encoding="utf-8").strip()
-    if not notes:
-        fail("release notes must not be empty")
+    sections = re.split(r"^## (English|中文)[ \t]*$", notes, flags=re.MULTILINE)
+    if sections[1::2] != ["English", "中文"] or not all(body.strip() for body in sections[2::2]):
+        fail("release notes require non-empty ## English and ## 中文 sections in that order")
     write_feed(
         output_dir / "appcast.xml",
         title="Fuwa macOS Updates",
