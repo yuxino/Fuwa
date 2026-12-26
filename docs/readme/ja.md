@@ -1,8 +1,7 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="96" alt="Fuwa のアイコン">
+  <a href="../brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@main/docs/brand/product-icon.png" width="96" height="96" alt="Fuwa のアイコン"></a>
   <h1>Fuwa</h1>
-  <p>Mac のウィンドウを手前に固定できる無料のオープンソースアプリ。<br>ターミナルで <code>⌥⌘P</code> を押すと、コードを書きながら実行結果を確認できます。</p>
-  <p>解説動画を手順の途中で止めたり、資料の画像をキャンバスの横に置いたりできます。</p>
+  <p>Mac のウィンドウを手前に固定できる無料のオープンソースアプリ。</p>
   <p>
     <a href="https://fuwa.yuxino.cn/ja.html#playground"><strong>ブラウザで画像を固定して描いてみる</strong></a>
     · <a href="https://github.com/yuxino/fuwa/releases/latest">Mac 版をダウンロード</a>
@@ -20,6 +19,8 @@
 </div>
 
 [![Fuwa のブラウザデモでウィンドウを固定した様子](../images/readme-preview-ja.webp)](https://fuwa.yuxino.cn/ja.html#playground)
+
+<br>ターミナルで `⌥⌘P` を押すと、コードを書きながら実行結果を確認できます。解説動画を手順の途中で止めたり、資料の画像をキャンバスの横に置いたりできます。
 
 ## インストールと使い方
 

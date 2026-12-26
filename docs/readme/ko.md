@@ -1,8 +1,7 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="96" alt="Fuwa 앱 아이콘">
+  <a href="../brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@main/docs/brand/product-icon.png" width="96" height="96" alt="Fuwa 앱 아이콘"></a>
   <h1>Fuwa</h1>
-  <p>Mac에서 창을 맨 위에 고정하는 무료 오픈 소스 앱입니다.<br>터미널에서 <code>⌥⌘P</code>를 누르면 코드를 작성하면서 실행 결과를 볼 수 있습니다.</p>
-  <p>설명 영상을 필요한 장면에서 멈추거나 참고 이미지를 캔버스 옆에 두고 그려 보세요.</p>
+  <p>Mac에서 창을 맨 위에 고정하는 무료 오픈 소스 앱입니다.</p>
   <p>
     <a href="https://fuwa.yuxino.cn/ko.html#playground"><strong>브라우저에서 참고 이미지를 고정하고 그려 보기</strong></a>
     · <a href="https://github.com/yuxino/fuwa/releases/latest">Mac용 다운로드</a>
@@ -20,6 +19,8 @@
 </div>
 
 [![Fuwa 웹 데모에서 맨 위에 고정한 창](../images/readme-preview-ko.webp)](https://fuwa.yuxino.cn/ko.html#playground)
+
+터미널에서 `⌥⌘P`를 누르면 코드를 작성하면서 실행 결과를 볼 수 있습니다. 설명 영상을 필요한 장면에서 멈추거나 참고 이미지를 캔버스 옆에 두고 그려 보세요.
 
 ## 설치 및 사용
 

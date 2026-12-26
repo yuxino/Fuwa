@@ -1,8 +1,7 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="96" alt="Fuwa-App-Symbol">
+  <a href="../brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@main/docs/brand/product-icon.png" width="96" height="96" alt="Fuwa-App-Symbol"></a>
   <h1>Fuwa</h1>
-  <p>Kostenlose Open-Source-App zum Anheften von Fenstern auf dem Mac.<br>Drücke im Terminal <code>⌥⌘P</code>, um die Ausgabe beim Programmieren im Blick zu behalten.</p>
-  <p>Halte ein Tutorial an einer kniffligen Stelle an oder lege deine Vorlage neben die Zeichenfläche.</p>
+  <p>Kostenlose Open-Source-App zum Anheften von Fenstern auf dem Mac.</p>
   <p>
     <a href="https://fuwa.yuxino.cn/de.html#playground"><strong>Im Browser eine Vorlage anheften und zeichnen</strong></a>
     · <a href="https://github.com/yuxino/fuwa/releases/latest">Für Mac laden</a>
@@ -20,6 +19,8 @@
 </div>
 
 [![Angeheftetes Fenster in der Browserdemo von Fuwa](../images/readme-preview-de.webp)](https://fuwa.yuxino.cn/de.html#playground)
+
+Drücke im Terminal `⌥⌘P`, um die Ausgabe beim Programmieren im Blick zu behalten. Halte ein Tutorial an einer kniffligen Stelle an oder lege deine Vorlage neben die Zeichenfläche.
 
 ## Installation und Bedienung
 

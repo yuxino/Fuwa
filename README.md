@@ -1,8 +1,7 @@
 <div align="center">
-  <img src="docs/images/app-icon.png" width="96" alt="Fuwa app icon">
+  <a href="docs/brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@main/docs/brand/product-icon.png" width="96" height="96" alt="Fuwa app icon"></a>
   <h1>Fuwa</h1>
-  <p>Free, open-source window pinning for Mac. Press <code>⌥⌘P</code> in Terminal and watch the output as you code.</p>
-  <p>Pause a tutorial on a tricky step, or keep a reference image beside your canvas.</p>
+  <p>Free, open-source window pinning for Mac.</p>
   <p>
     <a href="https://fuwa.yuxino.cn/en.html#playground"><strong>Pin a reference and sketch in your browser</strong></a>
     · <a href="https://github.com/yuxino/fuwa/releases/latest">Download for Mac</a>
@@ -20,6 +19,8 @@
 </div>
 
 [![A pinned window in the Fuwa browser demo](docs/images/readme-preview-en.webp)](https://fuwa.yuxino.cn/en.html#playground)
+
+Press `⌥⌘P` in Terminal and watch the output as you code. Pause a tutorial on a tricky step, or keep a reference image beside your canvas.
 
 <a name="安装与使用"></a>
 
