@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../brand/product-icon.png" width="96" height="96" alt="Fuwa-App-Symbol">
+  <a href="../brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@main/docs/brand/product-icon.png" width="96" height="96" alt="Fuwa-App-Symbol"></a>
   <h1>Fuwa</h1>
   <p>Kostenlose Open-Source-App zum Anheften von Fenstern auf dem Mac.</p>
   <p>

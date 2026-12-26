@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../brand/product-icon.png" width="96" height="96" alt="Fuwa 앱 아이콘">
+  <a href="../brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@main/docs/brand/product-icon.png" width="96" height="96" alt="Fuwa 앱 아이콘"></a>
   <h1>Fuwa</h1>
   <p>Mac에서 창을 맨 위에 고정하는 무료 오픈 소스 앱입니다.</p>
   <p>

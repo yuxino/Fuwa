@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../brand/product-icon.png" width="96" height="96" alt="Fuwa 應用程式圖示">
+  <a href="../brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@main/docs/brand/product-icon.png" width="96" height="96" alt="Fuwa 應用程式圖示"></a>
   <h1>Fuwa</h1>
   <p>免費開源的 Mac 視窗置頂工具。</p>
   <p>
