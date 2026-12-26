@@ -1,8 +1,7 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="96" alt="Fuwa 应用图标">
+  <img src="../brand/product-icon.png" width="96" height="96" alt="Fuwa 应用图标">
   <h1>Fuwa</h1>
-  <p>免费开源的 Mac 窗口置顶工具。在终端按 <code>⌥⌘P</code>，切回编辑器也能看到新日志。</p>
-  <p>跟教程时，把画面停在关键一步。画图时，把参考图放到画布旁边。</p>
+  <p>免费开源的 Mac 窗口置顶工具。</p>
   <p>
     <a href="https://fuwa.yuxino.cn/?lang=zh-Hans#playground"><strong>试试把参考图置顶，再画几笔</strong></a>
     · <a href="https://github.com/yuxino/fuwa/releases/latest">下载 Mac 版</a>
@@ -20,6 +19,8 @@
 </div>
 
 [![Fuwa 网页演示中的置顶窗口](../images/readme-preview-zh-CN.webp)](https://fuwa.yuxino.cn/?lang=zh-Hans#playground)
+
+在终端按 `⌥⌘P`，切回编辑器也能看到新日志。跟教程时，把画面停在关键一步。画图时，把参考图放到画布旁边。
 
 ## 安装与使用
 

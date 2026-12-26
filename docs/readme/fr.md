@@ -1,8 +1,7 @@
 <div align="center">
-  <img src="../images/app-icon.png" width="96" alt="Icône de Fuwa">
+  <img src="../brand/product-icon.png" width="96" height="96" alt="Icône de Fuwa">
   <h1>Fuwa</h1>
-  <p>Une app libre et gratuite pour épingler des fenêtres sur Mac.<br>Dans Terminal, appuyez sur <code>⌥⌘P</code> pour suivre la sortie de vos commandes pendant que vous codez.</p>
-  <p>Figez un tutoriel sur une étape délicate ou gardez un modèle à côté de votre dessin.</p>
+  <p>Une app libre et gratuite pour épingler des fenêtres sur Mac.</p>
   <p>
     <a href="https://fuwa.yuxino.cn/fr.html#playground"><strong>Épingler un modèle et dessiner dans le navigateur</strong></a>
     · <a href="https://github.com/yuxino/fuwa/releases/latest">Télécharger pour Mac</a>
@@ -20,6 +19,8 @@
 </div>
 
 [![Fenêtre épinglée dans la démo en ligne de Fuwa](../images/readme-preview-fr.webp)](https://fuwa.yuxino.cn/fr.html#playground)
+
+Dans Terminal, appuyez sur `⌥⌘P` pour suivre la sortie de vos commandes pendant que vous codez. Figez un tutoriel sur une étape délicate ou gardez un modèle à côté de votre dessin.
 
 ## Installation et utilisation
 
