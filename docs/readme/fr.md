@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="../brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@main/docs/brand/product-icon.png" width="96" alt="Icône de Fuwa"></a>
+  <a href="../../Resources/FuwaPortrait.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@a1ad1ba75fcf94772ac55286f7b2316b5d2eb201/docs/brand/product-icon.png" width="96" alt="Fuwa"></a>
   <h1>Fuwa</h1>
   <p>Une app libre et gratuite pour épingler des fenêtres sur Mac.</p>
   <p>
