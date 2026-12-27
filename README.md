@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="docs/brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@main/docs/brand/product-icon.png" width="96" alt="Fuwa app icon"></a>
+  <a href="Resources/FuwaPortrait.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Fuwa@a1ad1ba75fcf94772ac55286f7b2316b5d2eb201/docs/brand/product-icon.png" width="96" alt="Fuwa"></a>
   <h1>Fuwa</h1>
   <p>Free, open-source window pinning for Mac.</p>
   <p>
