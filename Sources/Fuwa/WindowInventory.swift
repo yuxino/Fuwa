@@ -99,7 +99,7 @@ struct WindowInventory: Sendable {
     /// `.optionAll` is essential here: minimized, off-Space, and other Stage
     /// Manager application-set windows must remain live tracking candidates.
     @MainActor
-    static func captureTrackingSnapshot() throws -> WindowTrackingSnapshot {
+    static func captureTrackingSnapshot(for windowIDs: Set<CGWindowID>? = nil) throws -> WindowTrackingSnapshot {
         guard let allWindowInfo = CGWindowListCopyWindowInfo(
             .optionAll,
             kCGNullWindowID
@@ -110,7 +110,8 @@ struct WindowInventory: Sendable {
         return WindowTrackingSnapshot(
             descriptors: descriptors(
                 from: allWindowInfo,
-                resolvesBundleIdentifiers: false
+                resolvesBundleIdentifiers: false,
+                windowIDs: windowIDs
             ),
             coordinateSpace: try activeDisplayCoordinateSpace()
         )
@@ -167,15 +168,16 @@ struct WindowInventory: Sendable {
     @MainActor
     private static func descriptors(
         from windowInfo: [[String: Any]],
-        resolvesBundleIdentifiers: Bool = true
+        resolvesBundleIdentifiers: Bool = true,
+        windowIDs: Set<CGWindowID>? = nil
     ) -> [WindowDescriptor] {
         var bundleIdentifiers: [pid_t: String] = [:]
         var resolvedProcessIDs = Set<pid_t>()
         var result: [WindowDescriptor] = []
-        result.reserveCapacity(windowInfo.count)
+        result.reserveCapacity(min(windowIDs?.count ?? windowInfo.count, windowInfo.count))
 
         for info in windowInfo {
-            guard let rawDescriptor = RawWindowDescriptor(windowInfo: info) else {
+            guard let rawDescriptor = RawWindowDescriptor(windowInfo: info, windowIDs: windowIDs) else {
                 continue
             }
 
@@ -253,9 +255,11 @@ private struct RawWindowDescriptor {
     let alpha: Double
     let bounds: CGRect
 
-    init?(windowInfo: [String: Any]) {
+    init?(windowInfo: [String: Any], windowIDs: Set<CGWindowID>?) {
         guard
             let windowNumber = windowInfo[kCGWindowNumber as String] as? NSNumber,
+            // Reject unrelated rows before decoding bounds and owner metadata.
+            windowIDs?.contains(windowNumber.uint32Value) ?? true,
             let processIdentifier = windowInfo[kCGWindowOwnerPID as String] as? NSNumber,
             let boundsDictionary = windowInfo[kCGWindowBounds as String] as? [String: Any],
             let x = (boundsDictionary["X"] as? NSNumber)?.doubleValue,
