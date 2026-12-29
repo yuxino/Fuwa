@@ -193,12 +193,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         )
         self.statusBarController = statusBarController
-        mainWindowController = MainWindowController(model: model)
         let launchEvent = NSAppleEventManager.shared().currentAppleEvent
         let launchedAtLogin = launchEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue
             == keyAELaunchedAsLogInItem
             || ProcessInfo.processInfo.arguments.contains(LaunchAtLoginController.launchedAtLoginArgument)
-        if !launchedAtLogin { mainWindowController?.present() }
+        if !launchedAtLogin { presentMainWindow() }
         privacyLifecycle.start()
 
         if let shortcutLaunchError {
@@ -241,13 +240,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateNow
     }
 
+    private func presentMainWindow() {
+        guard !isTerminating, let model else { return }
+        if mainWindowController == nil {
+            mainWindowController = MainWindowController(model: model)
+        }
+        mainWindowController?.present()
+    }
+
     /// The Dock icon is Fuwa's second entry point: reopening the app brings
     /// the mirror list and settings forward in a regular window.
     func applicationShouldHandleReopen(
         _ sender: NSApplication,
         hasVisibleWindows flag: Bool
     ) -> Bool {
-        mainWindowController?.present()
+        presentMainWindow()
         return true
     }
 
@@ -409,7 +416,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.openLatestRelease()
             },
             openMainWindow: { [weak self] in
-                self?.mainWindowController?.present()
+                self?.presentMainWindow()
             },
             showAbout: { [weak self] in
                 self?.showAboutPanel()

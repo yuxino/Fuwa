@@ -66,6 +66,12 @@ final class PinCoordinator {
                 ? nil : frontmostApplication?.bundleIdentifier,
             ownBundleIdentifier: Bundle.main.bundleIdentifier
         )
+        tracker.trackedWindowIDs = { [weak self] in
+            guard let self else { return [] }
+            return Set(self.sessionsByID.values.compactMap {
+                $0.needsWindowTracking ? $0.sourceWindowID : nil
+            })
+        }
         tracker.onInventory = { [weak self] inventory in
             self?.reconcileSessions(with: inventory)
         }

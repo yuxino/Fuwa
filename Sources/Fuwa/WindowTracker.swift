@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import FuwaCore
 
@@ -26,6 +27,7 @@ final class WindowTracker {
     /// changes remain responsive while avoiding a timer for each pin.
     private static let stableInterval: TimeInterval = 0.25
 
+    var trackedWindowIDs: @MainActor () -> Set<CGWindowID>? = { nil }
     var onInventory: InventoryHandler?
     var onError: ErrorHandler?
 
@@ -131,7 +133,7 @@ final class WindowTracker {
         do {
             // One snapshot is deliberately shared by every interested session.
             // Do not move this call into a per-session callback.
-            let inventory = try WindowInventory.captureTrackingSnapshot()
+            let inventory = try WindowInventory.captureTrackingSnapshot(for: trackedWindowIDs())
             lastReportedError = nil
             onInventory?(inventory)
         } catch let error as WindowInventoryError {
