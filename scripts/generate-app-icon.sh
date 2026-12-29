@@ -66,9 +66,11 @@ iconutil -c icns "${FUWA_ICONSET_DIR}" -o "${FUWA_ICON_GENERATED}"
 python3 "${FUWA_ICON_SCRIPT_DIR}/optimize-icns.py" "${FUWA_ICON_GENERATED}"
 
 cd "${FUWA_ICON_PROJECT_DIR}"
+# Match the CI Release logic-test flags to reuse its binary without skipping verification.
 swift build \
     --configuration release \
     --product FuwaLogicTests \
+    -Xswiftc -Osize \
     -Xswiftc -strict-concurrency=complete \
     -Xswiftc -warnings-as-errors
 FUWA_ICON_BIN_DIR="$(swift build \
