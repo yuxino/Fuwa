@@ -26,7 +26,6 @@ final class ReferenceBoardChromeController {
         previewView?.frames = usable.map { frame in
             CGRect(x: frame.minX - padded.minX, y: frame.minY - padded.minY, width: frame.width, height: frame.height)
         }
-        previewView?.reduceMotion = reduceMotion
         panel.orderFrontRegardless()
         if reduceMotion {
             panel.alphaValue = 1
@@ -120,7 +119,6 @@ private final class ReferenceBoardPreviewView: NSView {
     var frames: [CGRect] = [] {
         didSet { needsDisplay = true }
     }
-    var reduceMotion = false
 
     override var isOpaque: Bool { false }
 

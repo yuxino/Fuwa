@@ -4,7 +4,6 @@ import FuwaCore
 
 func runReferenceBoardLayoutTests(runner: inout LogicTestRunner) {
     let ids = (0..<4).map { _ in UUID() }
-    let visible = CGRect(x: 0, y: 0, width: 1_440, height: 900)
 
     if let layout = ReferenceBoardLayout.layoutNode(for: .sideBySide, ids: Array(ids.prefix(2))) {
         let board = ReferenceBoard(layout: layout, bounds: CGRect(x: 40, y: 80, width: 640, height: 240), gutter: 8)
@@ -218,11 +217,10 @@ func runReferenceBoardDetachAndHistoryTests(runner: inout LogicTestRunner) {
         runner.expect(abs(moved.bounds.minX - 120) < 0.6 && abs(moved.bounds.minY - 60) < 0.6,
                       "moving a board translates its bounds")
         let frames = ReferenceBoardLayout.frames(for: moved)
-        if let a = frames[ids[0]], let b = frames[ids[1]] {
+        if let a = frames[ids[0]] {
             runner.expect(abs((workspace.frames[ids[1]]?.minX ?? 0) - (workspace.frames[ids[0]]?.maxX ?? 0) - 8) < 0.6,
                           "group movement preserves internal gutters")
             runner.expect(abs(a.width - (start.frames[ids[0]]?.width ?? 0)) < 0.6, "group movement preserves tile sizes")
-            _ = b
         }
         board = moved
     }

@@ -113,9 +113,10 @@ public enum ReferenceBoardSnap {
         let tileFrames = ReferenceBoardLayout.frames(for: board)
         var best: (edge: ReferenceBoardEdge, tileID: UUID, score: CGFloat, splitTile: Bool)?
 
-        if let outer = nearestEdge(from: draggedFrame, to: board.bounds, snapDistance: snapDistance) {
+        if let outer = nearestEdge(from: draggedFrame, to: board.bounds, snapDistance: snapDistance),
+           let firstTile = board.tileIDs.first {
             let score = edgeDistance(from: draggedFrame, to: board.bounds, edge: outer)
-            best = (outer, board.tileIDs[0], score, false)
+            best = (outer, firstTile, score, false)
         }
 
         for (tileID, tileFrame) in tileFrames {

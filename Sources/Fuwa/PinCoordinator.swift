@@ -790,7 +790,6 @@ final class PinCoordinator {
         boardDrag = ReferenceBoardDragSession(
             pinID: session.id,
             startPointer: NSEvent.mouseLocation,
-            startFrame: frame,
             startWorkspace: currentWorkspace()
         )
         boardChrome.hidePreview()
@@ -857,7 +856,7 @@ final class PinCoordinator {
         var workspace = currentWorkspace()
         workspace.frames[session.id] = frame
 
-        if let board = drag.startWorkspace.board(containing: session.id), !drag.detached {
+        if drag.startWorkspace.board(containing: session.id) != nil, !drag.detached {
             if workspace != drag.startWorkspace {
                 if !drag.recordedHistory { recordBoardHistory(drag.startWorkspace) }
             }
@@ -1016,7 +1015,6 @@ final class PinCoordinator {
 private struct ReferenceBoardDragSession {
     var pinID: UUID
     var startPointer: CGPoint
-    var startFrame: CGRect
     var startWorkspace: ReferenceBoardWorkspace
     var detached = false
     var recordedHistory = false
