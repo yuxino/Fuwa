@@ -126,11 +126,11 @@ public struct ReferenceBoardIntersection: Equatable, Sendable {
 
 public enum ReferenceBoardGeometry {
     public static let defaultGutter: CGFloat = 8
-    public static let snapDistance: CGFloat = 28
+    public static let snapDistance: CGFloat = 32
     public static let detachDistance: CGFloat = 56
     public static let minimumTileSize: CGFloat = 80
-    public static let gutterHitSlop: CGFloat = 6
-    public static let intersectionHitSize: CGFloat = 18
+    public static let gutterHitSlop: CGFloat = 10
+    public static let intersectionHitSize: CGFloat = 22
 
     public static func sanitizedGutter(_ gutter: CGFloat, in bounds: CGRect) -> CGFloat {
         let limit = max(0, min(bounds.width, bounds.height) / 8)

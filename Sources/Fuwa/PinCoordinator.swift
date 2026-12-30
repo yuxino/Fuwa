@@ -61,6 +61,7 @@ final class PinCoordinator {
     private var boardHistory = ReferenceBoardHistory()
     private let boardChrome = ReferenceBoardChromeController()
     private var boardDrag: ReferenceBoardDragSession?
+    private var boardPointerResize: ReferenceBoardPointerHit?
     private var undoMonitor: Any?
     var canUndoBoardChange: Bool { boardHistory.canUndo }
     var canRedoBoardChange: Bool { boardHistory.canRedo }
@@ -532,6 +533,12 @@ final class PinCoordinator {
         session.onReferenceDragBegan = nil
         session.onReferenceDragMoved = nil
         session.onReferenceDragEnded = nil
+        session.onBoardResizeHit = nil
+        session.onBoardEqualizeHit = nil
+        session.onBoardResizeBegan = nil
+        session.onBoardResizeMoved = nil
+        session.onBoardResizeEnded = nil
+        session.boardResizeCursor = nil
         session.prepareForStop()
         updateTrackerActivity()
         publishSnapshots()
@@ -579,6 +586,12 @@ final class PinCoordinator {
             session.onReferenceDragBegan = nil
             session.onReferenceDragMoved = nil
             session.onReferenceDragEnded = nil
+            session.onBoardResizeHit = nil
+            session.onBoardEqualizeHit = nil
+            session.onBoardResizeBegan = nil
+            session.onBoardResizeMoved = nil
+            session.onBoardResizeEnded = nil
+            session.boardResizeCursor = nil
             session.prepareForStop()
         }
         publishSnapshots()
@@ -626,6 +639,24 @@ final class PinCoordinator {
             guard let self, let session else { return }
             self.endBoardDrag(session)
         }
+        session.onBoardResizeHit = { [weak self] point in
+            self?.boardPointerHit(at: point) != nil
+        }
+        session.onBoardEqualizeHit = { [weak self] point in
+            self?.equalizeBoard(at: point) ?? false
+        }
+        session.onBoardResizeBegan = { [weak self] in
+            self?.beginBoardPointerResize()
+        }
+        session.onBoardResizeMoved = { [weak self] point in
+            self?.updateBoardPointerResize(to: point)
+        }
+        session.onBoardResizeEnded = { [weak self] in
+            self?.endBoardPointerResize()
+        }
+        session.boardResizeCursor = { [weak self] point in
+            self?.boardResizeCursor(at: point)
+        }
         session.onGeometryChanged = { [weak self] in
             self?.tracker.markGeometryChanged()
         }
@@ -672,6 +703,12 @@ final class PinCoordinator {
         session.onReferenceDragBegan = nil
         session.onReferenceDragMoved = nil
         session.onReferenceDragEnded = nil
+        session.onBoardResizeHit = nil
+        session.onBoardEqualizeHit = nil
+        session.onBoardResizeBegan = nil
+        session.onBoardResizeMoved = nil
+        session.onBoardResizeEnded = nil
+        session.boardResizeCursor = nil
         session.prepareForStop()
         updateTrackerActivity()
         publishSnapshots()
@@ -766,6 +803,9 @@ final class PinCoordinator {
         boardChrome.onEqualizeGutter = { [weak self] boardID, path in
             self?.equalizeBoardGutter(boardID, path: path)
         }
+        boardChrome.onEqualizeIntersection = { [weak self] boardID, intersection in
+            self?.equalizeBoardIntersection(boardID, intersection: intersection)
+        }
         boardChrome.onResizeEnded = { [weak self] _ in
             self?.refreshBoardChrome()
             self?.publishSnapshots()
@@ -805,28 +845,36 @@ final class PinCoordinator {
         let visible = visibleFrame(for: frame)
 
         if let board = drag.startWorkspace.board(containing: session.id), !drag.detached {
-            if ReferenceBoardDetach.shouldDetach(
-                draggedFrame: frame, boardBounds: board.bounds, translation: translation
-            ) {
-                if !drag.recordedHistory {
-                    recordBoardHistory(drag.startWorkspace)
-                    drag.recordedHistory = true
-                }
-                drag.detached = true
-                boardDrag = drag
-                let detached = ReferenceBoardDetach.detaching(
-                    session.id, from: currentWorkspace(), detachedFrame: frame, visibleFrame: visible
-                )
-                applyWorkspace(detached, restoringIndependence: true, restoreAspect: true)
+            let tearsOff = NSEvent.modifierFlags.intersection(.deviceIndependentFlagsMask).contains(.option)
+            if tearsOff {
+                applyWorkspace(drag.startWorkspace)
                 session.applyReferenceArrangementFrame(frame)
+                drag.tearOffAttempt = true
+                if ReferenceBoardDetach.shouldDetach(
+                    draggedFrame: frame, boardBounds: board.bounds, translation: translation, tearsOff: true
+                ) {
+                    detachDraggedTile(session, frame: frame, visible: visible, drag: &drag)
+                } else {
+                    boardDrag = drag
+                    refreshBoardChrome()
+                    return
+                }
             } else {
                 let moved = ReferenceBoardMove.moving(
                     boardID: board.id, by: translation, workspace: drag.startWorkspace, visibleFrame: visible
                 )
                 applyWorkspace(moved)
-                boardDrag = drag
-                refreshBoardChrome()
-                return
+                if let movedBoard = moved.board(containing: session.id),
+                   ReferenceBoardDetach.shouldDetachAfterClamp(
+                    pointer: pointer, movedBoardBounds: movedBoard.bounds, translation: translation
+                   ) {
+                    session.applyReferenceArrangementFrame(frame)
+                    detachDraggedTile(session, frame: frame, visible: visible, drag: &drag)
+                } else {
+                    boardDrag = drag
+                    refreshBoardChrome()
+                    return
+                }
             }
         }
 
@@ -859,6 +907,10 @@ final class PinCoordinator {
         workspace.frames[session.id] = frame
 
         if drag.startWorkspace.board(containing: session.id) != nil, !drag.detached {
+            if drag.tearOffAttempt {
+                applyWorkspace(drag.startWorkspace)
+                return
+            }
             if workspace != drag.startWorkspace {
                 if !drag.recordedHistory { recordBoardHistory(drag.startWorkspace) }
             }
@@ -906,6 +958,92 @@ final class PinCoordinator {
         let equalized = ReferenceBoardResize.equalizing(board: board, gutter: path)
         ReferenceBoardLayout.applying(equalized, to: &workspace)
         applyWorkspace(workspace)
+        refreshBoardChrome()
+        publishSnapshots()
+    }
+
+    private func equalizeBoardIntersection(_ boardID: UUID, intersection: ReferenceBoardIntersection) {
+        guard let board = boardWorkspace.boards.first(where: { $0.id == boardID }) else { return }
+        recordBoardHistory()
+        var workspace = currentWorkspace()
+        let equalized = ReferenceBoardResize.equalizing(board: board, intersection: intersection)
+        ReferenceBoardLayout.applying(equalized, to: &workspace)
+        applyWorkspace(workspace)
+        refreshBoardChrome()
+        publishSnapshots()
+    }
+
+    private func detachDraggedTile(
+        _ session: PinSession,
+        frame: CGRect,
+        visible: CGRect,
+        drag: inout ReferenceBoardDragSession
+    ) {
+        if !drag.recordedHistory {
+            recordBoardHistory(drag.startWorkspace)
+            drag.recordedHistory = true
+        }
+        drag.detached = true
+        boardDrag = drag
+        let detached = ReferenceBoardDetach.detaching(
+            session.id, from: drag.startWorkspace, detachedFrame: frame, visibleFrame: visible
+        )
+        applyWorkspace(detached, restoringIndependence: true, restoreAspect: true)
+        session.applyReferenceArrangementFrame(frame)
+    }
+
+    private func boardPointerHit(at point: CGPoint) -> ReferenceBoardPointerHit? {
+        for board in boardWorkspace.boards {
+            if let hit = ReferenceBoardResize.hit(at: point, board: board) {
+                return hit
+            }
+        }
+        return nil
+    }
+
+    private func boardResizeCursor(at point: CGPoint) -> NSCursor? {
+        switch boardPointerHit(at: point) {
+        case .intersection:
+            return .crosshair
+        case .gutter(let gutter):
+            return gutter.axis == .horizontal ? .resizeLeftRight : .resizeUpDown
+        case nil:
+            return nil
+        }
+    }
+
+    private func equalizeBoard(at point: CGPoint) -> Bool {
+        switch boardPointerHit(at: point) {
+        case .intersection(let intersection):
+            equalizeBoardIntersection(intersection.boardID, intersection: intersection)
+            return true
+        case .gutter(let gutter):
+            equalizeBoardGutter(gutter.boardID, path: gutter.path)
+            return true
+        case nil:
+            return false
+        }
+    }
+
+    private func beginBoardPointerResize() {
+        guard let hit = boardPointerHit(at: NSEvent.mouseLocation) else { return }
+        boardPointerResize = hit
+        recordBoardHistory()
+    }
+
+    private func updateBoardPointerResize(to point: CGPoint) {
+        switch boardPointerResize {
+        case .intersection(let intersection):
+            resizeBoardIntersection(intersection.boardID, intersection: intersection, to: point)
+        case .gutter(let gutter):
+            resizeBoardGutter(gutter.boardID, path: gutter.path, to: point)
+        case nil:
+            break
+        }
+    }
+
+    private func endBoardPointerResize() {
+        boardPointerResize = nil
         refreshBoardChrome()
         publishSnapshots()
     }
@@ -1000,8 +1138,25 @@ final class PinCoordinator {
         let boards = boardWorkspace.boards.filter { board in
             board.tileIDs.allSatisfy { sessionsByID[$0]?.snapshot.isHidden != true }
         }
-        boardChrome.sync(boards: hidden ? [] : boards, visible: !hidden && !boards.isEmpty)
+        let visibleBoards = hidden ? [] : boards
+        let level = boardChromeLevel(for: visibleBoards)
+        boardChrome.sync(boards: visibleBoards, visible: !hidden && !visibleBoards.isEmpty, level: level)
         if hidden { boardChrome.hidePreview() }
+        // Keep reference tiles above the gutter overlay so ordinary clicks,
+        // hover controls and double-clicks still reach the pictures.
+        for board in visibleBoards {
+            for id in board.tileIDs {
+                sessionsByID[id]?.orderReferenceFront()
+            }
+        }
+    }
+
+    private func boardChromeLevel(for boards: [ReferenceBoard]) -> NSWindow.Level {
+        let ids = Set(boards.flatMap(\.tileIDs))
+        let usesFloatingLevel = sessionsByID.contains(where: { id, session in
+            ids.contains(id) && session.referenceWindowLevel == .floating
+        })
+        return usesFloatingLevel ? .floating : .normal
     }
 
     private func visibleFrame(for frame: CGRect) -> CGRect {
@@ -1020,4 +1175,5 @@ private struct ReferenceBoardDragSession {
     var startWorkspace: ReferenceBoardWorkspace
     var detached = false
     var recordedHistory = false
+    var tearOffAttempt = false
 }

@@ -158,6 +158,18 @@ func runReferenceBoardResizeTests(runner: inout LogicTestRunner) {
     if let gutter {
         runner.expect(ReferenceBoardResize.hitGutter(at: CGPoint(x: gutter.rect.midX, y: gutter.rect.midY), board: board) != nil,
                       "hovering the gutter hits the resize handle")
+        runner.expect(
+            ReferenceBoardResize.hitGutter(
+                at: CGPoint(x: gutter.rect.midX + 9, y: gutter.rect.midY), board: board
+            ) != nil,
+            "gutter hit-testing stays forgiving a few points into the neighbouring tile"
+        )
+        if let left = ReferenceBoardLayout.frames(for: board)[ids[0]] {
+            runner.expect(
+                ReferenceBoardResize.hit(at: CGPoint(x: left.midX, y: left.midY), board: board) == nil,
+                "the centre of a tile is reserved for moving the reference, not resizing"
+            )
+        }
         board = ReferenceBoardResize.resizing(board: board, gutter: gutter.path, to: CGPoint(x: 140, y: 100))
         let frames = ReferenceBoardLayout.frames(for: board)
         if let left = frames[ids[0]], let right = frames[ids[1]] {
@@ -196,6 +208,149 @@ func runReferenceBoardResizeTests(runner: inout LogicTestRunner) {
     let gridBoard = ReferenceBoard(layout: grid, bounds: CGRect(x: 0, y: 0, width: 808, height: 508), gutter: 8)
     runner.expect(!ReferenceBoardResize.intersections(for: gridBoard).isEmpty,
                   "a four-window grid exposes a cross intersection for two-axis dragging")
+    if let cross = ReferenceBoardResize.intersections(for: gridBoard).first {
+        if case .intersection(let hit) = ReferenceBoardResize.hit(
+            at: CGPoint(x: cross.rect.midX, y: cross.rect.midY), board: gridBoard
+        ) {
+            runner.expect(
+                hit.horizontalPath == cross.horizontalPath && hit.verticalPath == cross.verticalPath,
+                "hovering a cross prefers the intersection over a single gutter"
+            )
+        } else {
+            runner.expect(false, "hovering a cross prefers the intersection over a single gutter")
+        }
+        var uneven = gridBoard
+        uneven = ReferenceBoardResize.resizing(board: uneven, gutter: cross.horizontalPath, to: CGPoint(x: 180, y: 250))
+        uneven = ReferenceBoardResize.resizing(board: uneven, gutter: cross.verticalPath, to: CGPoint(x: 400, y: 140))
+        let equalized = ReferenceBoardResize.equalizing(board: uneven, intersection: cross)
+        if let horizontal = ReferenceBoardLayout.ratio(at: cross.horizontalPath, in: equalized.layout),
+           let vertical = ReferenceBoardLayout.ratio(at: cross.verticalPath, in: equalized.layout) {
+            runner.expect(abs(horizontal - 0.5) < 0.001 && abs(vertical - 0.5) < 0.001,
+                          "double-clicking a cross restores equal splits on both axes")
+        }
+        let resized = ReferenceBoardResize.resizing(
+            board: gridBoard, intersection: cross, to: CGPoint(x: cross.rect.midX + 36, y: cross.rect.midY - 24)
+        )
+        let frames = ReferenceBoardLayout.frames(for: resized)
+        let values = ids.compactMap { frames[$0] }
+        runner.expect(values.count == 4, "cross resize keeps every grid tile")
+        for gutter in ReferenceBoardResize.gutters(for: resized) {
+            runner.expect(abs((gutter.axis == .horizontal ? gutter.rect.width : gutter.rect.height) - 8) < 0.6,
+                          "cross resize keeps uniform gutters")
+        }
+    }
+}
+
+func runReferenceBoardEdgeCaseTests(runner: inout LogicTestRunner) {
+    let ids = (0..<8).map { _ in UUID() }
+    let visible = CGRect(x: -1_440, y: -200, width: 1_440, height: 900)
+    guard let layout = ReferenceBoardLayout.layoutNode(for: .grid, ids: Array(ids.prefix(4))) else {
+        runner.expect(false, "edge-case tests need a four-window grid")
+        return
+    }
+    var workspace = ReferenceBoardWorkspace()
+    let board = ReferenceBoard(layout: layout, bounds: CGRect(x: -1_200, y: 40, width: 808, height: 508), gutter: 8)
+    ReferenceBoardLayout.applying(board, to: &workspace)
+
+    let moved = ReferenceBoardMove.moving(
+        boardID: board.id, by: CGSize(width: -40, height: 30), workspace: workspace, visibleFrame: visible
+    )
+    if let next = moved.boards.first {
+        runner.expect(next.bounds.minX < 0 && next.bounds.minY > 0, "group movement stays on a display with negative coordinates")
+        let frames = ReferenceBoardLayout.frames(for: next)
+        if let first = frames[ids[0]], let second = frames[ids[1]] {
+            runner.expect(abs(second.minX - first.maxX - 8) < 0.6 || abs(second.minY - first.maxY - 8) < 0.6
+                            || abs(first.minY - second.maxY - 8) < 0.6,
+                          "moving a board on a secondary display preserves gutters")
+        }
+    }
+
+    runner.expect(
+        ReferenceBoardSnap.proposal(
+            draggedID: ids[0],
+            draggedFrame: workspace.frames[ids[0]] ?? .zero,
+            workspace: workspace,
+            visibleFrame: visible
+        ) == nil,
+        "a tile that already belongs to a board does not propose another snap"
+    )
+
+    if let eightLayout = ReferenceBoardLayout.layoutNode(for: .grid, ids: ids) {
+        var full = ReferenceBoardWorkspace()
+        let fullBoard = ReferenceBoard(
+            layout: eightLayout, bounds: CGRect(x: -1_100, y: 20, width: 960, height: 640), gutter: 8
+        )
+        ReferenceBoardLayout.applying(fullBoard, to: &full)
+        let extra = UUID()
+        let incoming = CGRect(x: fullBoard.bounds.maxX + 6, y: fullBoard.bounds.minY, width: 160, height: 120)
+        full.frames[extra] = incoming
+        runner.expect(
+            ReferenceBoardSnap.proposal(
+                draggedID: extra, draggedFrame: incoming, workspace: full, visibleFrame: visible
+            ) == nil,
+            "an eight-tile board refuses a ninth snap"
+        )
+    }
+
+    runner.expect(
+        ReferenceBoardSnap.proposal(
+            draggedID: ids[0],
+            draggedFrame: CGRect(x: CGFloat.nan, y: 10, width: 100, height: 80),
+            workspace: ReferenceBoardWorkspace(frames: [ids[0]: CGRect(x: 0, y: 0, width: 100, height: 80)]),
+            visibleFrame: visible
+        ) == nil,
+        "non-finite drag frames never propose a snap"
+    )
+
+    var history = ReferenceBoardHistory()
+    history.record(workspace)
+    history.record(workspace)
+    runner.expect(history.undoStack.count == 1, "recording the same workspace twice does not duplicate undo history")
+    history.limit = 2
+    history.record(moved)
+    let third = ReferenceBoardMove.moving(
+        boardID: board.id, by: CGSize(width: 10, height: 0), workspace: moved, visibleFrame: visible
+    )
+    history.record(third)
+    runner.expect(history.undoStack.count == 2, "undo history respects its limit")
+
+    let detached = ReferenceBoardDetach.detaching(
+        ids[0], from: workspace, detachedFrame: CGRect(x: -200, y: 80, width: 180, height: 120), visibleFrame: visible
+    )
+    runner.expect(detached.boards.first?.tileIDs.count == 3, "detaching one tile from a 2x2 board reflows the remaining three")
+    if let remaining = detached.boards.first {
+        let frames = Array(ReferenceBoardLayout.frames(for: remaining).values)
+        runner.expect(frames.allSatisfy { $0.width >= 80 && $0.height >= 80 },
+                      "reflow after detach keeps usable tile sizes")
+    }
+
+    if let pair = ReferenceBoardLayout.layoutNode(for: .sideBySide, ids: Array(ids.prefix(2))) {
+        var pairBoard = ReferenceBoard(layout: pair, bounds: CGRect(x: 0, y: 0, width: 408, height: 200), gutter: 8)
+        if let gutter = ReferenceBoardResize.gutters(for: pairBoard).first {
+            pairBoard = ReferenceBoardResize.resizing(board: pairBoard, gutter: gutter.path, to: CGPoint(x: 4, y: 100))
+            let frames = ReferenceBoardLayout.frames(for: pairBoard)
+            runner.expect(frames.values.allSatisfy { $0.width >= 80 - 0.6 },
+                          "an aggressive gutter drag still respects the minimum tile size")
+        }
+        var pairWorkspace = ReferenceBoardWorkspace()
+        ReferenceBoardLayout.applying(pairBoard, to: &pairWorkspace)
+        let leftover = ReferenceBoardDetach.detaching(
+            ids[0], from: pairWorkspace, detachedFrame: CGRect(x: 40, y: 40, width: 160, height: 120), visibleFrame: CGRect(x: 0, y: 0, width: 800, height: 600)
+        )
+        runner.expect(leftover.boards.isEmpty, "detaching from a two-window board dissolves the board")
+        runner.expect(leftover.board(containing: ids[1]) == nil, "the remaining window becomes independent")
+    }
+
+    let cropped = ReferenceBoardTile(id: ids[0], frame: CGRect(x: 10, y: 10, width: 120, height: 200), aspect: CGSize(width: 3, height: 5))
+    let frozen = ReferenceBoardTile(id: ids[1], frame: CGRect(x: 150, y: 20, width: 220, height: 140), aspect: CGSize(width: 16, height: 9))
+    let live = ReferenceBoardTile(id: ids[2], frame: CGRect(x: 40, y: 240, width: 180, height: 180), aspect: CGSize(width: 1, height: 1))
+    let mixed = ReferenceBoardLayout.preset(.group, tiles: [cropped, frozen, live], in: CGRect(x: 0, y: 0, width: 1_200, height: 800))
+    runner.expect(mixed?.tileIDs.count == 3, "cropped, frozen and live references can share one board preset")
+    if let mixed {
+        let frames = ReferenceBoardLayout.frames(for: mixed)
+        runner.expect(frames.values.allSatisfy { mixed.bounds.insetBy(dx: -0.5, dy: -0.5).contains($0) },
+                      "mixed-aspect tiles stay inside the board bounds")
+    }
 }
 
 func runReferenceBoardDetachAndHistoryTests(runner: inout LogicTestRunner) {
@@ -228,17 +383,43 @@ func runReferenceBoardDetachAndHistoryTests(runner: inout LogicTestRunner) {
     let pulled = CGRect(x: 900, y: 500, width: 160, height: 120)
     runner.expect(
         ReferenceBoardDetach.shouldDetach(
-            draggedFrame: pulled, boardBounds: board.bounds, translation: CGSize(width: 80, height: 40)
+            draggedFrame: pulled, boardBounds: board.bounds, translation: CGSize(width: 80, height: 40), tearsOff: true
         ),
-        "dragging a tile past the detach threshold and outside the board detaches it"
+        "tearing a tile past the detach threshold and outside the board detaches it"
+    )
+    runner.expect(
+        !ReferenceBoardDetach.shouldDetach(
+            draggedFrame: pulled,
+            boardBounds: board.bounds,
+            translation: CGSize(width: 80, height: 40),
+            tearsOff: false
+        ),
+        "moving a board together never detaches just because the group travelled far"
     )
     runner.expect(
         !ReferenceBoardDetach.shouldDetach(
             draggedFrame: board.bounds.insetBy(dx: 40, dy: 40),
             boardBounds: board.bounds,
-            translation: CGSize(width: 12, height: 4)
+            translation: CGSize(width: 12, height: 4),
+            tearsOff: true
         ),
-        "a short drag inside the board keeps the group together"
+        "a short tear-off drag inside the board keeps the group together"
+    )
+    runner.expect(
+        !ReferenceBoardDetach.shouldDetachAfterClamp(
+            pointer: CGPoint(x: board.bounds.midX, y: board.bounds.midY),
+            movedBoardBounds: board.bounds,
+            translation: CGSize(width: 120, height: 0)
+        ),
+        "a long group move keeps the pointer inside the board that followed it"
+    )
+    runner.expect(
+        ReferenceBoardDetach.shouldDetachAfterClamp(
+            pointer: CGPoint(x: board.bounds.maxX + 80, y: board.bounds.midY),
+            movedBoardBounds: board.bounds,
+            translation: CGSize(width: 120, height: 0)
+        ),
+        "pulling past a board clamped to the display edge detaches the tile"
     )
 
     let detached = ReferenceBoardDetach.detaching(

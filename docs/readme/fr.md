@@ -42,7 +42,7 @@ Rouvrez le document et cliquez sur **Changer de source** dans la liste de Fuwa. 
 | `⌥⇧⌘P` | Masquer ou réafficher toutes les vues en conservant les pauses. |
 | `⌥⌘G` | Grouper les fenêtres de référence actuelles en un tableau magnétique. |
 
-Cliquez sur la roue dentée en haut à droite pour modifier les raccourcis d’épinglage, de zone et de masquage dans **Réglages**. Vous pouvez épingler jusqu’à 8 vues, fenêtres et zones confondues. Faites glisser une référence près d’une autre pour les aimanter en tableau, puis faites glisser les gouttières pour redimensionner les vues voisines ensemble. Les fenêtres qui passent sur une zone apparaissent dans la vue. La pause fige l’image pendant que l’app d’origine continue de fonctionner. Les vidéos protégées peuvent rester noires.
+Cliquez sur la roue dentée en haut à droite pour modifier les raccourcis d’épinglage, de zone et de masquage dans **Réglages**. Vous pouvez épingler jusqu’à 8 vues, fenêtres et zones confondues. Faites glisser une référence près d’une autre pour les aimanter en tableau, puis faites glisser les gouttières pour redimensionner les vues voisines ensemble. Faites glisser une référence groupée pour déplacer tout le tableau ; maintenez Option et tirez une vue au-delà du seuil pour la détacher. Les fenêtres qui passent sur une zone apparaissent dans la vue. La pause fige l’image pendant que l’app d’origine continue de fonctionner. Les vidéos protégées peuvent rester noires.
 
 ## Téléchargement et mises à jour
 

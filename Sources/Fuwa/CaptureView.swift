@@ -110,6 +110,12 @@ final class CaptureView: NSView {
     var onReferenceDragBegan: (() -> Void)?
     var onReferenceDragMoved: (() -> Void)?
     var onReferenceDragEnded: (() -> Void)?
+    var onBoardResizeHit: ((CGPoint) -> Bool)?
+    var onBoardEqualizeHit: ((CGPoint) -> Bool)?
+    var onBoardResizeBegan: (() -> Void)?
+    var onBoardResizeMoved: ((CGPoint) -> Void)?
+    var onBoardResizeEnded: (() -> Void)?
+    var boardResizeCursor: ((CGPoint) -> NSCursor?)?
     var isBoardGrouped = false {
         didSet {
             guard oldValue != isBoardGrouped else { return }
@@ -117,6 +123,7 @@ final class CaptureView: NSView {
             window?.invalidateCursorRects(for: self)
         }
     }
+    private var boardResizeActive = false
     var onRequestControls: (() -> Void)?
     var controlsTitle = ""
     var onReferenceHoverChanged: ((Bool) -> Void)?
@@ -267,13 +274,18 @@ final class CaptureView: NSView {
         referenceTrackingArea = nil
         guard isReferencePresentation, !referenceLocked else { return }
         let area = NSTrackingArea(rect: .zero,
-            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect, .enabledDuringMouseDrag], owner: self)
+            options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect, .enabledDuringMouseDrag], owner: self)
         addTrackingArea(area)
         referenceTrackingArea = area
     }
 
     override func mouseEntered(with event: NSEvent) {
         setReferenceHovered(true)
+        updateBoardCursor()
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        updateBoardCursor()
     }
 
     override func mouseExited(with event: NSEvent) { setReferenceHovered(false) }
@@ -282,6 +294,7 @@ final class CaptureView: NSView {
         isReferenceInteracting = false
         resizeStart = nil
         dragStart = nil
+        boardResizeActive = false
         setReferenceHovered(false)
     }
 
@@ -370,9 +383,19 @@ final class CaptureView: NSView {
         }
         let point = convert(event.locationInWindow, from: nil)
         let onResizeHandle = !isBoardGrouped && resizeHandleRect.contains(point)
+        if isBoardGrouped, event.clickCount == 2, onBoardEqualizeHit?(NSEvent.mouseLocation) == true {
+            isReferenceInteracting = false
+            refreshReferenceHover()
+            return
+        }
         if event.clickCount == 2, canOpenSourceApplication, !onResizeHandle {
             onOpenSourceApplication?()
             isReferenceInteracting = false
+            return
+        }
+        if isBoardGrouped, onBoardResizeHit?(NSEvent.mouseLocation) == true {
+            boardResizeActive = true
+            onBoardResizeBegan?()
             return
         }
         if !isBoardGrouped, resizeHandleRect.contains(point) {
@@ -385,6 +408,10 @@ final class CaptureView: NSView {
     }
 
     override func mouseDragged(with event: NSEvent) {
+        if boardResizeActive {
+            onBoardResizeMoved?(NSEvent.mouseLocation)
+            return
+        }
         if let dragStart, let window {
             let pointer = NSEvent.mouseLocation
             var frame = dragStart.frame
@@ -410,12 +437,25 @@ final class CaptureView: NSView {
 
     override func mouseUp(with event: NSEvent) {
         let wasDragging = dragStart != nil
+        let wasBoardResizing = boardResizeActive
         if wasDragging { NSCursor.pop() }
         resizeStart = nil
         dragStart = nil
+        boardResizeActive = false
         if wasDragging { onReferenceDragEnded?() }
+        if wasBoardResizing { onBoardResizeEnded?() }
         isReferenceInteracting = false
         refreshReferenceHover()
+        updateBoardCursor()
+    }
+
+    private func updateBoardCursor() {
+        guard isReferencePresentation, !referenceLocked, isBoardGrouped, !boardResizeActive, dragStart == nil else { return }
+        if let cursor = boardResizeCursor?(NSEvent.mouseLocation) {
+            cursor.set()
+        } else {
+            NSCursor.openHand.set()
+        }
     }
 
     func setIdleIndicator(title: String?, explanation: String? = nil) {

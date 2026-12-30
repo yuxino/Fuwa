@@ -119,8 +119,14 @@ public enum ReferenceBoardSnap {
             best = (outer, firstTile, score, false)
         }
 
+        let draggedOutsideBoard = !board.bounds.insetBy(dx: -1, dy: -1).contains(
+            CGPoint(x: draggedFrame.midX, y: draggedFrame.midY)
+        )
         for (tileID, tileFrame) in tileFrames {
             guard let edge = nearestEdge(from: draggedFrame, to: tileFrame, snapDistance: snapDistance) else { continue }
+            // Approaching from outside should dock to the board edge instead of
+            // splitting whichever tile happens to be a point closer.
+            if draggedOutsideBoard, best?.splitTile == false { continue }
             let score = edgeDistance(from: draggedFrame, to: tileFrame, edge: edge)
             if best == nil || score + 0.5 < best!.score {
                 best = (edge, tileID, score, true)
@@ -241,19 +247,38 @@ public enum ReferenceBoardSnap {
 }
 
 public enum ReferenceBoardDetach {
+    /// Group drags keep the board together. Tear-off is a separate gesture:
+    /// the rest of the board stays put and the tile must travel past `threshold`
+    /// with its centre outside the board.
     public static func shouldDetach(
         draggedFrame: CGRect,
         boardBounds: CGRect,
         translation: CGSize,
+        tearsOff: Bool,
         threshold: CGFloat = ReferenceBoardGeometry.detachDistance
     ) -> Bool {
-        guard ReferenceBoardGeometry.isUsable(draggedFrame),
+        guard tearsOff,
+              ReferenceBoardGeometry.isUsable(draggedFrame),
               ReferenceBoardGeometry.isUsable(boardBounds),
               threshold.isFinite, threshold > 0 else { return false }
         let distance = hypot(translation.width, translation.height)
         guard distance >= threshold else { return false }
         let center = CGPoint(x: draggedFrame.midX, y: draggedFrame.midY)
         return !boardBounds.insetBy(dx: -8, dy: -8).contains(center)
+    }
+
+    public static func shouldDetachAfterClamp(
+        pointer: CGPoint,
+        movedBoardBounds: CGRect,
+        translation: CGSize,
+        threshold: CGFloat = ReferenceBoardGeometry.detachDistance
+    ) -> Bool {
+        guard ReferenceBoardGeometry.isUsable(movedBoardBounds),
+              pointer.x.isFinite, pointer.y.isFinite,
+              threshold.isFinite, threshold > 0 else { return false }
+        let distance = hypot(translation.width, translation.height)
+        guard distance >= threshold else { return false }
+        return !movedBoardBounds.insetBy(dx: -threshold, dy: -threshold).contains(pointer)
     }
 
     public static func detaching(

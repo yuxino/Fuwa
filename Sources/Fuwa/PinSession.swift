@@ -80,6 +80,12 @@ final class PinSession {
     var onReferenceDragBegan: (() -> Void)?
     var onReferenceDragMoved: (() -> Void)?
     var onReferenceDragEnded: (() -> Void)?
+    var onBoardResizeHit: ((CGPoint) -> Bool)?
+    var onBoardEqualizeHit: ((CGPoint) -> Bool)?
+    var onBoardResizeBegan: (() -> Void)?
+    var onBoardResizeMoved: ((CGPoint) -> Void)?
+    var onBoardResizeEnded: (() -> Void)?
+    var boardResizeCursor: ((CGPoint) -> NSCursor?)?
     private(set) var isBoardMember = false
 
     private(set) var descriptor: WindowDescriptor
@@ -1123,6 +1129,12 @@ final class PinSession {
         view.onReferenceDragBegan = { [weak self] in self?.onReferenceDragBegan?() }
         view.onReferenceDragMoved = { [weak self] in self?.onReferenceDragMoved?() }
         view.onReferenceDragEnded = { [weak self] in self?.onReferenceDragEnded?() }
+        view.onBoardResizeHit = { [weak self] point in self?.onBoardResizeHit?(point) ?? false }
+        view.onBoardEqualizeHit = { [weak self] point in self?.onBoardEqualizeHit?(point) ?? false }
+        view.onBoardResizeBegan = { [weak self] in self?.onBoardResizeBegan?() }
+        view.onBoardResizeMoved = { [weak self] point in self?.onBoardResizeMoved?(point) }
+        view.onBoardResizeEnded = { [weak self] in self?.onBoardResizeEnded?() }
+        view.boardResizeCursor = { [weak self] point in self?.boardResizeCursor?(point) }
         view.onReferenceHoverChanged = { [weak self] hovering in self?.setReferenceHovered(hovering) }
         view.onReferenceInteraction = { [weak self] in
             self?.dismissHoverPreview()
@@ -1303,6 +1315,7 @@ final class PinSession {
             referenceFrame = panel.frame
         }
         panel.ignoresMouseEvents = !options.acceptsReferenceInput
+        panel.acceptsMouseMovedEvents = options.acceptsReferenceInput
         panel.level = options.alwaysOnTop ? .floating : .normal
         captureView.referenceOpacity = options.opacity
         panel.isMovable = options.acceptsReferenceInput
@@ -1435,6 +1448,15 @@ final class PinSession {
 
     var isReferenceInteractive: Bool {
         options.acceptsReferenceInput && !suppression.isSuppressed && panel?.isVisible == true
+    }
+
+    var referenceWindowLevel: NSWindow.Level {
+        panel?.level ?? .floating
+    }
+
+    func orderReferenceFront() {
+        guard panel?.isVisible == true else { return }
+        panel?.orderFrontRegardless()
     }
 
     func setBoardMember(_ grouped: Bool) {

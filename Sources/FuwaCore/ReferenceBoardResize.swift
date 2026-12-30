@@ -1,6 +1,11 @@
 import CoreGraphics
 import Foundation
 
+public enum ReferenceBoardPointerHit: Equatable, Sendable {
+    case gutter(ReferenceBoardGutter)
+    case intersection(ReferenceBoardIntersection)
+}
+
 public enum ReferenceBoardResize {
     public static func gutters(for board: ReferenceBoard) -> [ReferenceBoardGutter] {
         let gutter = ReferenceBoardGeometry.sanitizedGutter(board.gutter, in: board.bounds)
@@ -40,19 +45,40 @@ public enum ReferenceBoardResize {
 
     public static func hitGutter(at point: CGPoint, board: ReferenceBoard) -> ReferenceBoardGutter? {
         gutters(for: board)
-            .map { gutter -> (ReferenceBoardGutter, CGFloat) in
-                (gutter, distance(from: point, to: gutter.rect.insetBy(
-                    dx: gutter.axis == .horizontal ? -ReferenceBoardGeometry.gutterHitSlop : 0,
-                    dy: gutter.axis == .vertical ? -ReferenceBoardGeometry.gutterHitSlop : 0
-                )))
+            .compactMap { gutter -> (ReferenceBoardGutter, CGFloat)? in
+                let hitRect = expandedHitRect(for: gutter)
+                guard hitRect.contains(point) else { return nil }
+                let centerDistance = hypot(point.x - gutter.rect.midX, point.y - gutter.rect.midY)
+                return (gutter, centerDistance)
             }
-            .filter { $0.1 <= 0 }
             .min(by: { $0.1 < $1.1 })?
             .0
     }
 
     public static func hitIntersection(at point: CGPoint, board: ReferenceBoard) -> ReferenceBoardIntersection? {
-        intersections(for: board).first { $0.rect.contains(point) }
+        intersections(for: board)
+            .filter { $0.rect.contains(point) }
+            .min(by: {
+                hypot(point.x - $0.rect.midX, point.y - $0.rect.midY)
+                    < hypot(point.x - $1.rect.midX, point.y - $1.rect.midY)
+            })
+    }
+
+    public static func hit(at point: CGPoint, board: ReferenceBoard) -> ReferenceBoardPointerHit? {
+        if let intersection = hitIntersection(at: point, board: board) {
+            return .intersection(intersection)
+        }
+        if let gutter = hitGutter(at: point, board: board) {
+            return .gutter(gutter)
+        }
+        return nil
+    }
+
+    public static func expandedHitRect(for gutter: ReferenceBoardGutter) -> CGRect {
+        gutter.rect.insetBy(
+            dx: gutter.axis == .horizontal ? -ReferenceBoardGeometry.gutterHitSlop : 0,
+            dy: gutter.axis == .vertical ? -ReferenceBoardGeometry.gutterHitSlop : 0
+        )
     }
 
     public static func resizing(
@@ -94,6 +120,12 @@ public enum ReferenceBoardResize {
         guard let layout = ReferenceBoardLayout.updatingRatio(0.5, at: path, in: board.layout) else { return board }
         var next = board
         next.layout = layout
+        return next
+    }
+
+    public static func equalizing(board: ReferenceBoard, intersection: ReferenceBoardIntersection) -> ReferenceBoard {
+        var next = equalizing(board: board, gutter: intersection.horizontalPath)
+        next = equalizing(board: next, gutter: intersection.verticalPath)
         return next
     }
 
