@@ -87,10 +87,13 @@ final class PinCoordinator {
         }
         configureBoardChrome()
         undoMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            MainActor.assumeIsolated {
-                guard let self else { return event }
-                return self.handleBoardUndoKey(event) ? nil : event
+            let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            let characters = event.charactersIgnoringModifiers
+            let handled = MainActor.assumeIsolated {
+                guard let self else { return false }
+                return self.handleBoardUndoKey(flags: flags, characters: characters)
             }
+            return handled ? nil : event
         }
         displayObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
@@ -769,9 +772,8 @@ final class PinCoordinator {
         }
     }
 
-    private func handleBoardUndoKey(_ event: NSEvent) -> Bool {
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        guard flags.contains(.command), event.charactersIgnoringModifiers?.lowercased() == "z" else { return false }
+    private func handleBoardUndoKey(flags: NSEvent.ModifierFlags, characters: String?) -> Bool {
+        guard flags.contains(.command), characters?.lowercased() == "z" else { return false }
         if NSApp.keyWindow?.firstResponder is NSTextView { return false }
         if flags.contains(.shift) {
             guard canRedoBoardChange else { return false }
@@ -785,7 +787,7 @@ final class PinCoordinator {
 
     private func beginBoardDrag(_ session: PinSession) {
         guard session.options.presentationMode == .reference,
-              let frame = session.referenceArrangementFrame else { return }
+              session.referenceArrangementFrame != nil else { return }
         syncWorkspaceFromSessions()
         boardDrag = ReferenceBoardDragSession(
             pinID: session.id,
