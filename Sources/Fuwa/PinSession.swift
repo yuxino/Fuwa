@@ -77,6 +77,10 @@ final class PinSession {
     var onFailure: ((Error) -> Void)?
     var onScreenRecordingRevoked: (() -> Void)?
     var onOptionsChanged: ((PinOptions) -> Void)?
+    var onReferenceDragBegan: (() -> Void)?
+    var onReferenceDragMoved: (() -> Void)?
+    var onReferenceDragEnded: (() -> Void)?
+    private(set) var isBoardMember = false
 
     private(set) var descriptor: WindowDescriptor
     private(set) var coordinateSpace: DisplayCoordinateSpace
@@ -1110,12 +1114,15 @@ final class PinSession {
         captureView = view
         view.onReferenceFrameChanged = { [weak self] in
             guard let self else { return }
-            if self.referenceFrame?.size != self.panel?.frame.size {
+            if !self.isBoardMember, self.referenceFrame?.size != self.panel?.frame.size {
                 self.keepsArrangedReferenceSize = false
             }
             self.referenceFrame = self.panel?.frame
             self.positionControls()
         }
+        view.onReferenceDragBegan = { [weak self] in self?.onReferenceDragBegan?() }
+        view.onReferenceDragMoved = { [weak self] in self?.onReferenceDragMoved?() }
+        view.onReferenceDragEnded = { [weak self] in self?.onReferenceDragEnded?() }
         view.onReferenceHoverChanged = { [weak self] hovering in self?.setReferenceHovered(hovering) }
         view.onReferenceInteraction = { [weak self] in
             self?.dismissHoverPreview()
@@ -1238,7 +1245,7 @@ final class PinSession {
             // frame so tracker callbacks cannot snap an in-progress drag back
             // to a cached position from before the drag began.
             let initial = panel.frame
-            let resized = keepsArrangedReferenceSize ? initial : CaptureReferenceGeometry.resizedFrame(
+            let resized = (keepsArrangedReferenceSize || isBoardMember) ? initial : CaptureReferenceGeometry.resizedFrame(
                 initial, requestedWidth: initial.width, aspect: aspect,
                 maximumSize: maximumReferenceSize(for: initial))
             let recovered = FloatingControlsLayout.recoveredFrame(source: resized,
@@ -1301,6 +1308,7 @@ final class PinSession {
         panel.isMovable = options.acceptsReferenceInput
         panel.isMovableByWindowBackground = options.acceptsReferenceInput
         captureView.referenceLocked = options.isLocked
+        captureView.isBoardGrouped = isBoardMember
         captureView.isReferencePresentation = reference
         captureView.cornerRadius = CGFloat(options.referenceCornerRadius)
         if !options.acceptsReferenceInput { dismissHoverToolbar() }
@@ -1406,7 +1414,7 @@ final class PinSession {
     }
 
     private func applyReferenceWidth(_ requestedWidth: CGFloat) {
-        guard options.presentationMode == .reference, let panel, let screen = panel.screen else { return }
+        guard options.presentationMode == .reference, !isBoardMember, let panel, let screen = panel.screen else { return }
         keepsArrangedReferenceSize = false
         dismissHoverPreview()
         let visible = screen.visibleFrame.insetBy(dx: 8, dy: 8)
@@ -1421,6 +1429,44 @@ final class PinSession {
 
     var referenceArrangementFrame: CGRect? {
         options.presentationMode == .reference ? panel?.frame : nil
+    }
+
+    var currentReferenceAspect: CGSize { presentationAspect }
+
+    var isReferenceInteractive: Bool {
+        options.acceptsReferenceInput && !suppression.isSuppressed && panel?.isVisible == true
+    }
+
+    func setBoardMember(_ grouped: Bool) {
+        isBoardMember = grouped
+        if grouped { keepsArrangedReferenceSize = true }
+        captureView?.isBoardGrouped = grouped
+        updatePresentationBehavior()
+    }
+
+    func applyBoardFrame(_ requestedFrame: CGRect) {
+        applyReferenceArrangementFrame(requestedFrame)
+        isBoardMember = true
+        captureView?.isBoardGrouped = true
+        updatePresentationBehavior()
+    }
+
+    func restoreIndependentReferenceSize() {
+        isBoardMember = false
+        captureView?.isBoardGrouped = false
+        keepsArrangedReferenceSize = false
+        guard options.presentationMode == .reference, let panel else { return }
+        let restored = CaptureReferenceGeometry.resizedFrame(
+            panel.frame, requestedWidth: panel.frame.width, aspect: presentationAspect,
+            maximumSize: maximumReferenceSize(for: panel.frame)
+        )
+        let recovered = FloatingControlsLayout.recoveredFrame(
+            source: restored, visibleScreens: NSScreen.screens.map(\.visibleFrame)
+        )
+        panel.setFrame(recovered, display: true)
+        referenceFrame = recovered
+        positionControls()
+        updatePresentationBehavior()
     }
 
     func applyReferenceArrangementFrame(_ requestedFrame: CGRect) {

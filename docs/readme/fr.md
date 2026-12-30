@@ -40,8 +40,9 @@ Rouvrez le document et cliquez sur **Changer de source** dans la liste de Fuwa. 
 | `⌥⌘P` | Épingler ou détacher la fenêtre active. Si le pointeur survole une vue épinglée, le raccourci détache cette vue. |
 | `⇧⌘R` | Tracer une zone et la déplacer avec les flèches, ou appuyer sur `⌘A` pour sélectionner tout l’écran où se trouve le pointeur. Confirmer avec Retour ou annuler avec Échap. |
 | `⌥⇧⌘P` | Masquer ou réafficher toutes les vues en conservant les pauses. |
+| `⌥⌘G` | Grouper les fenêtres de référence actuelles en un tableau magnétique. |
 
-Cliquez sur la roue dentée en haut à droite pour modifier les trois raccourcis dans **Réglages**. Vous pouvez épingler jusqu’à 8 vues, fenêtres et zones confondues. Les fenêtres qui passent sur une zone apparaissent dans la vue. La pause fige l’image pendant que l’app d’origine continue de fonctionner. Les vidéos protégées peuvent rester noires.
+Cliquez sur la roue dentée en haut à droite pour modifier les raccourcis d’épinglage, de zone et de masquage dans **Réglages**. Vous pouvez épingler jusqu’à 8 vues, fenêtres et zones confondues. Faites glisser une référence près d’une autre pour les aimanter en tableau, puis faites glisser les gouttières pour redimensionner les vues voisines ensemble. Les fenêtres qui passent sur une zone apparaissent dans la vue. La pause fige l’image pendant que l’app d’origine continue de fonctionner. Les vidéos protégées peuvent rester noires.
 
 ## Téléchargement et mises à jour
 

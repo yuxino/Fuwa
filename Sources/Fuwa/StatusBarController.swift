@@ -159,6 +159,32 @@ final class StatusBarController: NSObject, NSMenuDelegate {
                 arrange.submenu = corners
                 menu.addItem(arrange)
             }
+            if model.canGroupReferences {
+                let boards = NSMenuItem(title: model.copy.text(.referenceBoards), action: nil, keyEquivalent: "")
+                boards.identifier = NSUserInterfaceItemIdentifier(FuwaString.referenceBoards.rawValue)
+                let presets = NSMenu()
+                for preset in ReferenceBoardPreset.allCases {
+                    let option = NSMenuItem(title: model.copy.boardPresetTitle(preset), action: #selector(applyBoardPreset(_:)), keyEquivalent: "")
+                    option.target = self
+                    option.representedObject = preset.rawValue
+                    if preset == .group {
+                        option.keyEquivalent = "g"
+                        option.keyEquivalentModifierMask = [.command, .option]
+                    }
+                    presets.addItem(option)
+                }
+                presets.addItem(.separator())
+                let undo = NSMenuItem(title: model.copy.text(.undoBoardChange), action: #selector(undoBoardChange), keyEquivalent: "z")
+                undo.keyEquivalentModifierMask = [.command]
+                undo.target = self
+                presets.addItem(undo)
+                let redo = NSMenuItem(title: model.copy.text(.redoBoardChange), action: #selector(redoBoardChange), keyEquivalent: "z")
+                redo.keyEquivalentModifierMask = [.command, .shift]
+                redo.target = self
+                presets.addItem(redo)
+                boards.submenu = presets
+                menu.addItem(boards)
+            }
         }
         menu.addItem(.separator())
         menu.addItem(heading(model.pins.isEmpty ? model.copy.text(.emptyTitle) : model.copy.pinsCount(model.pins.count)))
@@ -252,6 +278,12 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         guard let value = sender.representedObject as? String, let corner = ReferenceArrangementCorner(rawValue: value) else { return }
         model.arrangeReferences(in: corner)
     }
+    @objc private func applyBoardPreset(_ sender: NSMenuItem) {
+        guard let value = sender.representedObject as? String, let preset = ReferenceBoardPreset(rawValue: value) else { return }
+        model.applyBoardPreset(preset)
+    }
+    @objc private func undoBoardChange() { model.undoBoardChange() }
+    @objc private func redoBoardChange() { model.redoBoardChange() }
     @objc private func clearAll() { model.clearAll() }
     @objc private func togglePinsVisibility() { model.togglePinsVisibility() }
     @objc private func quit() { model.quit() }

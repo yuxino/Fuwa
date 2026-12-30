@@ -35,6 +35,15 @@ struct PinsView: View {
                         ForEach(ReferenceArrangementCorner.allCases, id: \.self) { corner in
                             Button(copy.arrangementTitle(corner)) { model.arrangeReferences(in: corner) }
                         }
+                        if model.canGroupReferences {
+                            Divider()
+                            ForEach(ReferenceBoardPreset.allCases, id: \.self) { preset in
+                                Button(copy.boardPresetTitle(preset)) { model.applyBoardPreset(preset) }
+                            }
+                            Divider()
+                            Button(copy.text(.undoBoardChange)) { model.undoBoardChange() }
+                            Button(copy.text(.redoBoardChange)) { model.redoBoardChange() }
+                        }
                     } label: {
                         Image(systemName: "rectangle.3.group").font(.body.weight(.medium))
                             .frame(width: 24, height: 26)

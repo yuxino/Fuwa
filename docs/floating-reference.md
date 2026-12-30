@@ -33,6 +33,7 @@ The quick switch between a reference and Follow Original is available for uncrop
 ### Position, pause and hide references
 
 - **Size and placement.** Right-click an unlocked reference to choose a size, or set **Visibility → Scale** from 40–200%, subject to available space. **More Actions → Arrange References** places references in a corner of each display without moving the original windows or changing pauses or visibility.
+- **Reference boards.** Drag an unlocked reference near another reference or an existing board to see a snap preview, then release to join them with even gutters. Drag a gutter to resize every tile that shares that edge; drag a T or cross intersection to change both directions. Double-click a gutter to restore equal splits. Drag a grouped reference a short distance to move the whole board, or pull it past the detach threshold to take that tile out. **Reference Boards** in the menu bar, or `⌥⌘G`, groups the current references. Undo with `⌘Z` after a board change.
 - **Hover controls.** Move the pointer over an unlocked reference for playback and quick settings. A narrow toolbar has fewer buttons. Open the full controls for frame rate, opacity (20–100%), corner radius (0–24 pt), Spaces and always-on-top. Hovering temporarily restores full opacity. **Enlarge on hover** adds a click-through preview if there is room beside the reference.
 - **Pause.** Hold the current frame while a tutorial continues in the source app. Resume to see the current picture. Locking a live reference lets clicks through while the picture keeps updating. If pause or crop is unavailable after restoring a view or changing its crop, wait for a fresh frame. To change a crop, the picture must be live and visible.
 - **Hide.** Press `⌥⇧⌘P` to hide all pictures. Press it again to bring them back. Capture stops for hidden live pictures. Paused pictures stay paused. Adding a pin normally reveals the group. In **Settings**, optionally enable **Hold ⌃⌥ to hide pictures**. Hold Control and Option alone, then release either to return to the previous visibility.
@@ -79,6 +80,7 @@ The quick switch between a reference and Follow Original is available for uncrop
 ### 摆放、暂停和隐藏参考窗
 
 - **大小和位置**。未锁定时，右键选择参考窗大小，也可在「显示 → 缩放」中设为 40–200%，实际大小受屏幕可用空间限制。「更多操作 → 整理参考窗」会把参考窗排到各自屏幕的指定角落，保留暂停和隐藏状态，原窗口也留在原位。
+- **参考板**。把未锁定的参考窗拖到另一个参考窗或已有参考板附近，会出现吸附预览，松开后以均匀缝隙连成一块板。拖动缝隙可同时调整共用这条边的画面；拖动 T 形或十字交叉处可同时改变两个方向。双击缝隙可恢复等分。短距离拖动已组合的参考窗会移动整块板，拉过分离阈值则只取出这一块。菜单栏「参考板」或 `⌥⌘G` 可组合当前参考窗。参考板更改后可用 `⌘Z` 撤销。
 - **悬停工具栏**。指针移入未锁定的参考窗后可暂停画面或调整常用选项。空间狭窄时工具栏会收起部分按钮。打开完整控制面板可设置帧率、不透明度（20–100%）、圆角（0–24 pt）、空间范围和始终置顶。指针移入时，画面暂时恢复完全不透明。启用「悬停时放大预览」后，旁边有空间就会显示放大画面，点击可以穿透预览。
 - **暂停画面**。例如，跟着教程操作时，可以把浮窗停在某一步，原应用继续播放。点「恢复实时画面」即可看到当前画面。锁定实时参考窗可以让点击穿透，画面仍会更新。刚恢复显示或刚更改裁剪时，需等新画面出现才能暂停或重新裁剪。裁剪前请先显示浮窗并恢复实时画面。
 - **临时隐藏**。按 `⌥⇧⌘P` 隐藏全部浮窗，再按一次恢复。隐藏时停止实时捕捉，已暂停的画面保留暂停状态。新增置顶项通常会重新显示整组画面。也可在「设置」中启用「按住 ⌃⌥ 暂时隐藏浮窗」。只按住 Control 和 Option，松开任意一个就会恢复原来的显示状态。

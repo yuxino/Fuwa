@@ -40,8 +40,9 @@ Drücke im Terminal `⌥⌘P`, um die Ausgabe beim Programmieren im Blick zu beh
 | `⌥⌘P` | Das aktive Fenster anheften oder lösen. Liegt der Zeiger auf einer angehefteten Ansicht, wird diese gelöst. |
 | `⇧⌘R` | Ein Rechteck aufziehen und mit den Pfeiltasten verschieben oder mit `⌘A` den gesamten Bildschirm unter dem Zeiger auswählen. Mit der Eingabetaste bestätigen oder mit Esc abbrechen. |
 | `⌥⇧⌘P` | Alle Ansichten aus- oder einblenden. Angehaltene Bilder bleiben angehalten. |
+| `⌥⌘G` | Die aktuellen Referenzfenster zu einer magnetischen Tafel gruppieren. |
 
-Über das Zahnrad oben rechts öffnest du die **Einstellungen** und kannst alle drei Kurzbefehle ändern. Insgesamt lassen sich bis zu 8 Fenster und Bereiche anheften. Schiebst du ein Fenster über einen ausgewählten Bereich, erscheint es im Bild. Bei einer Pause läuft die ursprüngliche App weiter. Geschützte Videos bleiben möglicherweise schwarz.
+Über das Zahnrad oben rechts öffnest du die **Einstellungen** und kannst die Kurzbefehle für Anheften, Bereich und Ausblenden ändern. Insgesamt lassen sich bis zu 8 Fenster und Bereiche anheften. Ziehe eine Referenz neben eine andere, damit sie zu einer Tafel einrastet, und ziehe die Zwischenräume, um benachbarte Kacheln gemeinsam zu skalieren. Schiebst du ein Fenster über einen ausgewählten Bereich, erscheint es im Bild. Bei einer Pause läuft die ursprüngliche App weiter. Geschützte Videos bleiben möglicherweise schwarz.
 
 ## Download und Updates
 

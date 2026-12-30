@@ -72,8 +72,9 @@ final class CaptureView: NSView {
     }
 
     private func updateReferenceHandle() {
-        referenceHandleLayer.isHidden = !isReferencePresentation || referenceLocked
-        referenceHandleBackgroundLayer.isHidden = !isReferencePresentation || referenceLocked
+        let hidden = !isReferencePresentation || referenceLocked || isBoardGrouped
+        referenceHandleLayer.isHidden = hidden
+        referenceHandleBackgroundLayer.isHidden = hidden
     }
 
     var referenceOpacity: CGFloat = 1 {
@@ -106,6 +107,16 @@ final class CaptureView: NSView {
     private(set) var isReferenceInteracting = false
     var referenceAspect = CGSize(width: 1, height: 1)
     var onReferenceFrameChanged: (() -> Void)?
+    var onReferenceDragBegan: (() -> Void)?
+    var onReferenceDragMoved: (() -> Void)?
+    var onReferenceDragEnded: (() -> Void)?
+    var isBoardGrouped = false {
+        didSet {
+            guard oldValue != isBoardGrouped else { return }
+            updateReferenceHandle()
+            window?.invalidateCursorRects(for: self)
+        }
+    }
     var onRequestControls: (() -> Void)?
     var controlsTitle = ""
     var onReferenceHoverChanged: ((Bool) -> Void)?
@@ -119,6 +130,7 @@ final class CaptureView: NSView {
     var referenceSizeTitles: [String] = []
     private var referenceTrackingArea: NSTrackingArea?
     private var resizeStart: (location: NSPoint, frame: NSRect)?
+    private var dragStart: (location: NSPoint, frame: NSRect)?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -269,6 +281,7 @@ final class CaptureView: NSView {
     func resetReferenceHover() {
         isReferenceInteracting = false
         resizeStart = nil
+        dragStart = nil
         setReferenceHovered(false)
     }
 
@@ -297,6 +310,7 @@ final class CaptureView: NSView {
     override func resetCursorRects() {
         guard isReferencePresentation, !referenceLocked else { return }
         addCursorRect(bounds, cursor: .openHand)
+        guard !isBoardGrouped else { return }
         let resizeCursor: NSCursor
         if #available(macOS 15, *) { resizeCursor = .frameResize(position: .bottomRight, directions: .all) }
         else { resizeCursor = .resizeLeftRight }
@@ -355,24 +369,32 @@ final class CaptureView: NSView {
             return
         }
         let point = convert(event.locationInWindow, from: nil)
-        if event.clickCount == 2, canOpenSourceApplication, !resizeHandleRect.contains(point) {
+        let onResizeHandle = !isBoardGrouped && resizeHandleRect.contains(point)
+        if event.clickCount == 2, canOpenSourceApplication, !onResizeHandle {
             onOpenSourceApplication?()
             isReferenceInteracting = false
             return
         }
-        if resizeHandleRect.contains(point) {
+        if !isBoardGrouped, resizeHandleRect.contains(point) {
             resizeStart = (NSEvent.mouseLocation, window.frame)
         } else {
+            dragStart = (NSEvent.mouseLocation, window.frame)
             NSCursor.closedHand.push()
-            defer { NSCursor.pop() }
-            window.performDrag(with: event)
-            onReferenceFrameChanged?()
-            isReferenceInteracting = false
-            refreshReferenceHover()
+            onReferenceDragBegan?()
         }
     }
 
     override func mouseDragged(with event: NSEvent) {
+        if let dragStart, let window {
+            let pointer = NSEvent.mouseLocation
+            var frame = dragStart.frame
+            frame.origin.x += pointer.x - dragStart.location.x
+            frame.origin.y += pointer.y - dragStart.location.y
+            window.setFrame(frame, display: true)
+            onReferenceDragMoved?()
+            onReferenceFrameChanged?()
+            return
+        }
         guard let resizeStart, let window else { return }
         let pointer = NSEvent.mouseLocation
         let dx = pointer.x - resizeStart.location.x
@@ -387,7 +409,11 @@ final class CaptureView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        let wasDragging = dragStart != nil
+        if wasDragging { NSCursor.pop() }
         resizeStart = nil
+        dragStart = nil
+        if wasDragging { onReferenceDragEnded?() }
         isReferenceInteracting = false
         refreshReferenceHover()
     }
