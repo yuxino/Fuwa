@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-31
+
+### English
+
+- Added Magnetic Live Reference Boards. Drag a floating Reference Window near another reference window or an existing board to snap them together with uniform 8 pt gutters and subtle preview chrome.
+- Drag shared gutters to resize adjacent tiles in unison, drag T- or cross-intersections to resize both axes simultaneously, and double-click a gutter to equalize the split.
+- Move a snapped board together, drag a tile past the detach threshold to separate it cleanly, press `⌘Z` to undo board changes, or use `⌥⌘G` and menu presets (Side-by-Side, 1+2, 2+1, Grid) to arrange reference windows instantly.
+- Keeps cropped, frozen, and live reference windows centered on a clean dark canvas when resized to wide cells, suppresses hover toolbars during active drag or resize, and requires zero new permissions (Screen Recording only).
+- Requires macOS 14 or later. In 1.5.3, choose Settings → Check for Updates, or install the universal DMG. The local signing certificate is unchanged. There is no Apple Developer ID signature or Apple notarization.
+- Both architectures were built. On Apple silicon with macOS 27.3.1, we verified logic tests and native interactive magnetic snapping (2-up and 2+1 boards), linked vertical gutter and 2D T-intersection resizing, double-click equalization, drag-to-detach, dark canvas letterboxing, and hover toolbar suppression. We did not test on Intel hardware, a fresh permission prompt, or an upgrade from the public feed.
+
+### 中文
+
+- 新增「实时参考拼板」功能。将悬浮参考窗拖近另一个参考窗或已有拼板时，会显示克制的吸附预览并按统一 8 pt 间距磁吸成组。
+- 拖动相邻窗口间的缝隙可联动调整两边比例，拖动 T 形或十字交点可同时调整横纵比例，双击缝隙可一键还原均分。
+- 支持整组拖动、拖出阈值顺滑拆组、`⌘Z` 撤销拼板操作，以及通过 `⌥⌘G` 或菜单快捷版式（并排、1+2、2+1、网格）一键排列参考窗。
+- 宽格子中实时与冻结画面按比例居中配深色画布，拖拽与缩放期间自动收起悬浮工具条；全程零新增权限，仍仅需屏幕录制权限。
+- 需要 macOS 14 或更高版本。在 1.5.3 中点「设置 → 检查更新」，也可以安装通用 DMG。沿用原有本地签名证书，未使用 Apple Developer ID 签名，未经过 Apple 公证。
+- 两种架构均已构建。在运行 macOS 27.3.1 的 Apple 芯片 Mac 上，实测通过了逻辑测试与真机磁吸拼板（2 窗并排与 2+1 布局）、缝隙联动缩放、T 形交点双向缩放、双击均分、拖出拆组、宽格深色画布居中及拖动时隐藏悬浮工具条。本次未实测 Intel 真机、首次授权弹窗或从公开更新源在线升级。
+
 ## [1.5.3] - 2026-12-26
 
 ### English
@@ -614,7 +634,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Explicit rejection of SecurityAgent and local-authentication surfaces without falling through to content behind them.
 - Dependency-free Swift logic test executable and strict macOS CI.
 
-[Unreleased]: https://github.com/yuxino/fuwa/compare/v1.5.3...HEAD
+[Unreleased]: https://github.com/yuxino/fuwa/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/yuxino/fuwa/compare/v1.5.3...v1.6.0
 [1.5.3]: https://github.com/yuxino/fuwa/compare/v1.5.2...v1.5.3
 [1.5.2]: https://github.com/yuxino/fuwa/compare/v1.5.1...v1.5.2
 [0.1.8]: https://github.com/yuxino/fuwa/compare/v0.1.7...v0.1.8
