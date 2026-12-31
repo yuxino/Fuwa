@@ -51,7 +51,7 @@ final class CaptureView: NSView {
             }
             updateReferenceHandle()
             referenceBorderLayer.isHidden = !isReferencePresentation
-            layer?.backgroundColor = isReferencePresentation ? NSColor.windowBackgroundColor.cgColor : NSColor.clear.cgColor
+            updateCanvasBackground()
             window?.invalidateCursorRects(for: self)
             updateTrackingAreas()
             updateReferenceOpacity()
@@ -124,6 +124,14 @@ final class CaptureView: NSView {
         }
     }
     private var boardResizeActive = false
+    var suppressesHoverChrome = false {
+        didSet {
+            guard oldValue != suppressesHoverChrome else { return }
+            if suppressesHoverChrome {
+                setHoverToolbarVisible(false)
+            }
+        }
+    }
     var onRequestControls: (() -> Void)?
     var controlsTitle = ""
     var onReferenceHoverChanged: ((Bool) -> Void)?
@@ -148,11 +156,11 @@ final class CaptureView: NSView {
         layer.masksToBounds = true
 
         displayLayer.videoGravity = .resizeAspect
-        displayLayer.backgroundColor = NSColor.clear.cgColor
+        displayLayer.backgroundColor = NSColor.black.cgColor
         displayLayer.isHidden = true
         layer.addSublayer(displayLayer)
 
-        frozenLayer.backgroundColor = NSColor.clear.cgColor
+        frozenLayer.backgroundColor = NSColor.black.cgColor
         frozenLayer.contentsGravity = .resizeAspect
         frozenLayer.magnificationFilter = .linear
         frozenLayer.minificationFilter = .trilinear
@@ -193,12 +201,31 @@ final class CaptureView: NSView {
         fatalError("init(coder:) is not supported")
     }
 
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        refreshContentLayout()
+    }
+
+    override func resize(withOldSuperviewSize oldSize: NSSize) {
+        super.resize(withOldSuperviewSize: oldSize)
+        refreshContentLayout()
+    }
+
     override func layout() {
         super.layout()
+        refreshContentLayout()
+    }
+
+    /// Keep live and frozen pictures filling the panel after any board resize.
+    /// A stale layer frame leaves the previous tile size on the left and exposes
+    /// the window backing on the rest of the cell.
+    func refreshContentLayout() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         displayLayer.frame = bounds
         frozenLayer.frame = bounds
+        displayLayer.videoGravity = .resizeAspect
+        frozenLayer.contentsGravity = .resizeAspect
         referenceBorderLayer.frame = bounds
         let borderRect = bounds.insetBy(dx: 0.5, dy: 0.5)
         referenceBorderLayer.path = cornerRadius > 0
@@ -215,23 +242,36 @@ final class CaptureView: NSView {
         }
         referenceHandleLayer.path = path
         let width = min(max(0, bounds.width - 16), idleIndicator.intrinsicContentSize.width + 12)
-        idleIndicator.frame = CGRect(x: 8, y: max(0, bounds.height - 28), width: width, height: 20)
+        let idleFrame = CGRect(x: 8, y: max(0, bounds.height - 28), width: width, height: 20)
+        if idleIndicator.frame != idleFrame { idleIndicator.frame = idleFrame }
         if let hoverToolbar {
             let toolbarWidth = max(0, min(bounds.width - 12, 252))
             let toolbarHeight: CGFloat = 34
-            hoverToolbar.frame = CGRect(
+            let toolbarFrame = CGRect(
                 x: (bounds.width - toolbarWidth) / 2,
                 y: max(0, bounds.height - toolbarHeight - 6),
                 width: toolbarWidth,
                 height: min(toolbarHeight, bounds.height)
             )
+            if hoverToolbar.frame != toolbarFrame { hoverToolbar.frame = toolbarFrame }
         }
         CATransaction.commit()
     }
 
+    var contentLayersFillBounds: Bool {
+        displayLayer.frame.equalTo(bounds) && frozenLayer.frame.equalTo(bounds)
+    }
+
+    private func updateCanvasBackground() {
+        let canvas = isReferencePresentation ? NSColor.black.cgColor : NSColor.clear.cgColor
+        layer?.backgroundColor = canvas
+        displayLayer.backgroundColor = isReferencePresentation ? NSColor.black.cgColor : NSColor.clear.cgColor
+        frozenLayer.backgroundColor = isReferencePresentation ? NSColor.black.cgColor : NSColor.clear.cgColor
+    }
+
     func setHoverToolbarVisible(_ visible: Bool) {
         guard let hoverToolbar else { return }
-        let visible = visible && isReferencePresentation && !referenceLocked
+        let visible = visible && isReferencePresentation && !referenceLocked && !suppressesHoverChrome
         guard visible != isHoverToolbarVisible else { return }
         isHoverToolbarVisible = visible
         if visible {

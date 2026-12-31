@@ -101,6 +101,49 @@ struct ReferenceInteractionTests {
         #expect(abs(panel.alphaValue - 0.6) < 0.00001)
     }
 
+    @Test func boardTileResizeFillsThePanelAndKeepsLetterboxingCentered() throws {
+        _ = NSApplication.shared
+        let panel = NSPanel(contentRect: CGRect(x: 40, y: 40, width: 332, height: 190),
+            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.isReleasedWhenClosed = false
+        let view = CaptureView(frame: panel.contentLayoutRect)
+        view.autoresizingMask = [.width, .height]
+        panel.contentView = view
+        defer { view.clearAllPixels(); panel.contentView = nil; panel.close() }
+        view.isReferencePresentation = true
+        view.isBoardGrouped = true
+        panel.setFrame(CGRect(x: 40, y: 40, width: 672, height: 190), display: true)
+        view.frame = panel.contentView?.bounds ?? view.frame
+        view.refreshContentLayout()
+        #expect(abs(view.bounds.width - 672) < 0.5 && abs(view.bounds.height - 190) < 0.5)
+        #expect(view.contentLayersFillBounds)
+        let canvas = try #require(view.layer?.backgroundColor)
+        let canvasColor = try #require(NSColor(cgColor: canvas)?.usingColorSpace(.deviceRGB))
+        #expect(canvasColor.alphaComponent > 0.9)
+        #expect(canvasColor.redComponent < 0.05 && canvasColor.greenComponent < 0.05 && canvasColor.blueComponent < 0.05)
+        let fitted = CaptureReferenceGeometry.aspectFit(
+            imageSize: CGSize(width: 332, height: 190), in: view.bounds
+        )
+        #expect(abs(fitted.midX - view.bounds.midX) < 0.5)
+        #expect(fitted.minX > 1 && fitted.maxX < view.bounds.maxX - 1)
+    }
+
+    @Test func hoverToolbarStaysHiddenWhileBoardChromeIsActive() {
+        _ = NSApplication.shared
+        let view = CaptureView(frame: CGRect(x: 0, y: 0, width: 320, height: 180))
+        view.isReferencePresentation = true
+        view.hoverToolbar = NSView(frame: CGRect(x: 0, y: 0, width: 120, height: 34))
+        view.setHoverToolbarVisible(true)
+        #expect(view.isHoverToolbarVisible)
+        view.suppressesHoverChrome = true
+        #expect(!view.isHoverToolbarVisible)
+        view.setHoverToolbarVisible(true)
+        #expect(!view.isHoverToolbarVisible)
+        view.suppressesHoverChrome = false
+        view.setHoverToolbarVisible(true)
+        #expect(view.isHoverToolbarVisible)
+    }
+
     @Test func dismissedPreviewClearsPixelsAndCannotCaptureInput() throws {
         _ = NSApplication.shared
         let context = try #require(CGContext(data: nil, width: 80, height: 60,

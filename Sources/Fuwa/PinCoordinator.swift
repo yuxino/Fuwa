@@ -792,6 +792,7 @@ final class PinCoordinator {
 
     private func configureBoardChrome() {
         boardChrome.onResizeBegan = { [weak self] _ in
+            self?.setBoardChromeInteraction(true)
             self?.recordBoardHistory()
         }
         boardChrome.onResizeGutter = { [weak self] boardID, path, point in
@@ -807,6 +808,7 @@ final class PinCoordinator {
             self?.equalizeBoardIntersection(boardID, intersection: intersection)
         }
         boardChrome.onResizeEnded = { [weak self] _ in
+            self?.setBoardChromeInteraction(false)
             self?.refreshBoardChrome()
             self?.publishSnapshots()
         }
@@ -834,6 +836,7 @@ final class PinCoordinator {
             startPointer: NSEvent.mouseLocation,
             startWorkspace: currentWorkspace()
         )
+        setBoardChromeInteraction(true)
         boardChrome.hidePreview()
     }
 
@@ -897,6 +900,7 @@ final class PinCoordinator {
         defer {
             boardDrag = nil
             boardChrome.hidePreview()
+            setBoardChromeInteraction(false)
             refreshBoardChrome()
             publishSnapshots()
         }
@@ -1028,6 +1032,7 @@ final class PinCoordinator {
     private func beginBoardPointerResize() {
         guard let hit = boardPointerHit(at: NSEvent.mouseLocation) else { return }
         boardPointerResize = hit
+        setBoardChromeInteraction(true)
         recordBoardHistory()
     }
 
@@ -1044,8 +1049,15 @@ final class PinCoordinator {
 
     private func endBoardPointerResize() {
         boardPointerResize = nil
+        setBoardChromeInteraction(false)
         refreshBoardChrome()
         publishSnapshots()
+    }
+
+    private func setBoardChromeInteraction(_ active: Bool) {
+        for session in sessionsByID.values {
+            session.setBoardInteractionActive(active)
+        }
     }
 
     private func detachFromBoard(_ id: UUID, restoringSize: Bool) {

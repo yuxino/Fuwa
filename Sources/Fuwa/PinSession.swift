@@ -87,6 +87,8 @@ final class PinSession {
     var onBoardResizeEnded: (() -> Void)?
     var boardResizeCursor: ((CGPoint) -> NSCursor?)?
     private(set) var isBoardMember = false
+    private var applyingBoardFrame = false
+    private var boardInteractionActive = false
 
     private(set) var descriptor: WindowDescriptor
     private(set) var coordinateSpace: DisplayCoordinateSpace
@@ -1120,7 +1122,8 @@ final class PinSession {
         captureView = view
         view.onReferenceFrameChanged = { [weak self] in
             guard let self else { return }
-            if !self.isBoardMember, self.referenceFrame?.size != self.panel?.frame.size {
+            if !self.isBoardMember, !self.applyingBoardFrame,
+               self.referenceFrame?.size != self.panel?.frame.size {
                 self.keepsArrangedReferenceSize = false
             }
             self.referenceFrame = self.panel?.frame
@@ -1161,6 +1164,11 @@ final class PinSession {
             controlsPanel = controls
             view.onRequestControls = { [weak self] in self?.focusControls() }
             let toolbar = NSHostingView(rootView: PinHoverToolbarView(model: presentationModel, pinID: id))
+            // The hover pill must never drive the pin panel's size. A hosting
+            // view can otherwise re-apply SwiftUI minimums while a board tile
+            // is being resized to a different aspect ratio.
+            toolbar.sizingOptions = []
+            toolbar.translatesAutoresizingMaskIntoConstraints = true
             hoverToolbarHost = toolbar
             view.hoverToolbar = toolbar
         }
@@ -1253,11 +1261,22 @@ final class PinSession {
     private func updatePanelFrame(to quartzFrame: CGRect) {
         if options.presentationMode == .reference, let panel {
             let aspect = presentationAspect
+            // Board tiles keep the layout frame. Independent aspect correction
+            // or off-screen recovery would change height and Y while a gutter
+            // is moving, and a capture callback must not fight that layout.
+            if isBoardMember || applyingBoardFrame {
+                referenceFrame = panel.frame
+                captureView?.referenceAspect = aspect
+                fillBoardContentView()
+                captureView?.refreshContentLayout()
+                positionControls()
+                return
+            }
             // Native dragging can run a nested AppKit loop. Read the current
             // frame so tracker callbacks cannot snap an in-progress drag back
             // to a cached position from before the drag began.
             let initial = panel.frame
-            let resized = (keepsArrangedReferenceSize || isBoardMember) ? initial : CaptureReferenceGeometry.resizedFrame(
+            let resized = keepsArrangedReferenceSize ? initial : CaptureReferenceGeometry.resizedFrame(
                 initial, requestedWidth: initial.width, aspect: aspect,
                 maximumSize: maximumReferenceSize(for: initial))
             let recovered = FloatingControlsLayout.recoveredFrame(source: resized,
@@ -1318,14 +1337,19 @@ final class PinSession {
         panel.acceptsMouseMovedEvents = options.acceptsReferenceInput
         panel.level = options.alwaysOnTop ? .floating : .normal
         captureView.referenceOpacity = options.opacity
-        panel.isMovable = options.acceptsReferenceInput
-        panel.isMovableByWindowBackground = options.acceptsReferenceInput
+        // Board tiles are moved by CaptureView and the coordinator. AppKit's
+        // background drag must not also shift a tile while a gutter is moving.
+        let windowDragEnabled = options.acceptsReferenceInput && !isBoardMember
+        panel.isMovable = windowDragEnabled
+        panel.isMovableByWindowBackground = windowDragEnabled
+        panel.backgroundColor = reference ? .black : .clear
+        panel.isOpaque = false
         captureView.referenceLocked = options.isLocked
         captureView.isBoardGrouped = isBoardMember
         captureView.isReferencePresentation = reference
         captureView.cornerRadius = CGFloat(options.referenceCornerRadius)
         if !options.acceptsReferenceInput { dismissHoverToolbar() }
-        captureView.referenceHoverEnabled = panel.isVisible && !suppression.isSuppressed
+        captureView.referenceHoverEnabled = panel.isVisible && !suppression.isSuppressed && !boardInteractionActive
         captureView.referenceAspect = presentationAspect
         let copy = presentationModel?.copy ?? FuwaCopy(language: .automatic())
         captureView.toolTip = options.acceptsReferenceInput ? copy.text(.referenceInstructions) : nil
@@ -1361,6 +1385,7 @@ final class PinSession {
         options.acceptsReferenceInput && options.previewsOnHover
             && !suppression.isSuppressed && panel?.isVisible == true
             && captureView?.isReferenceInteracting != true
+            && !boardInteractionActive
             && controlsPanel?.isVisible != true && cropPanel == nil
             && !snapshot.isAwaitingFreshFrame
             && (state == .live || snapshot.canResume || state == .frozen(.sourceClosed))
@@ -1377,8 +1402,18 @@ final class PinSession {
         options.acceptsReferenceInput && !suppression.isSuppressed
             && panel?.isVisible == true
             && captureView?.isReferenceInteracting != true
+            && !boardInteractionActive
             && controlsPanel?.isVisible != true && cropPanel == nil
             && (state == .live || snapshot.canResume || state == .frozen(.sourceClosed))
+    }
+
+    func setBoardInteractionActive(_ active: Bool) {
+        boardInteractionActive = active
+        captureView?.suppressesHoverChrome = active
+        if active {
+            dismissHoverPreview()
+            dismissHoverToolbar()
+        }
     }
 
     private func updateHoverToolbarVisibility(hovering: Bool) {
@@ -1463,14 +1498,71 @@ final class PinSession {
         isBoardMember = grouped
         if grouped { keepsArrangedReferenceSize = true }
         captureView?.isBoardGrouped = grouped
+        if grouped { clearBoardAspectConstraints() }
         updatePresentationBehavior()
     }
 
     func applyBoardFrame(_ requestedFrame: CGRect) {
-        applyReferenceArrangementFrame(requestedFrame)
         isBoardMember = true
+        applyingBoardFrame = true
+        keepsArrangedReferenceSize = true
         captureView?.isBoardGrouped = true
+        clearBoardAspectConstraints()
+        applyExactBoardFrame(requestedFrame)
+        captureView?.refreshContentLayout()
+        applyingBoardFrame = false
         updatePresentationBehavior()
+    }
+
+    private func clearBoardAspectConstraints() {
+        panel?.aspectRatio = .zero
+        panel?.contentAspectRatio = .zero
+        panel?.minSize = .zero
+        panel?.contentMinSize = .zero
+        panel?.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        panel?.contentMaxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+    }
+
+    /// The pin panel can grow while its content view keeps the previous tile
+    /// size. Stretch the capture view to the new cell so live and frozen
+    /// pictures letterbox across the whole board tile.
+    private func fillBoardContentView() {
+        guard let panel, let captureView else { return }
+        let contentSize = panel.contentLayoutRect.size
+        if let content = panel.contentView, content.bounds.size != contentSize {
+            content.setFrameSize(contentSize)
+        }
+        let filled = CGRect(origin: .zero, size: contentSize)
+        if captureView.frame != filled {
+            captureView.frame = filled
+        }
+    }
+
+    /// Board tiles must accept the layout frame exactly. Independent aspect
+    /// correction would change height and Y while a horizontal gutter moves.
+    private func applyExactBoardFrame(_ requestedFrame: CGRect) {
+        guard options.presentationMode == .reference, state != .stopping, state != .stopped,
+              let panel, ReferenceBoardGeometry.isUsable(requestedFrame) else { return }
+        captureView?.referenceHoverEnabled = false
+        dismissHoverPreview()
+        if boardInteractionActive { dismissHoverToolbar() }
+        panel.animationBehavior = .none
+        panel.backgroundColor = .black
+        panel.isOpaque = false
+        panel.setFrame(requestedFrame, display: true)
+        if panel.frame != requestedFrame {
+            clearBoardAspectConstraints()
+            panel.setFrame(requestedFrame, display: true)
+        }
+        referenceFrame = panel.frame
+        keepsArrangedReferenceSize = true
+        fillBoardContentView()
+        captureView?.refreshContentLayout()
+        positionControls()
+        captureView?.referenceHoverEnabled = panel.isVisible && !suppression.isSuppressed && !boardInteractionActive
+        if !boardInteractionActive {
+            captureView?.refreshReferenceHover()
+        }
     }
 
     func restoreIndependentReferenceSize() {
@@ -1487,6 +1579,7 @@ final class PinSession {
         )
         panel.setFrame(recovered, display: true)
         referenceFrame = recovered
+        captureView?.refreshContentLayout()
         positionControls()
         updatePresentationBehavior()
     }
@@ -1511,9 +1604,15 @@ final class PinSession {
         panel.setFrame(recovered, display: true)
         referenceFrame = recovered
         keepsArrangedReferenceSize = true
+        if let content = panel.contentView {
+            captureView?.frame = content.bounds
+        }
+        captureView?.refreshContentLayout()
         positionControls()
-        captureView?.referenceHoverEnabled = panel.isVisible && !suppression.isSuppressed
-        captureView?.refreshReferenceHover()
+        captureView?.referenceHoverEnabled = panel.isVisible && !suppression.isSuppressed && !boardInteractionActive
+        if !boardInteractionActive {
+            captureView?.refreshReferenceHover()
+        }
     }
 
     private var canOpenSourceApplication: Bool {

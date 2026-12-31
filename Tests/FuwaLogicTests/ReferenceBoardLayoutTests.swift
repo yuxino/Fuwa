@@ -463,3 +463,95 @@ func runReferenceBoardDetachAndHistoryTests(runner: inout LogicTestRunner) {
     runner.expect(visible.contains(fitted.bounds) || visible.insetBy(dx: -0.5, dy: -0.5).contains(fitted.bounds),
                   "a fitted board stays inside the visible frame")
 }
+
+func runReferenceBoardPresentationTests(runner: inout LogicTestRunner) {
+    let first = UUID()
+    let second = UUID()
+    let third = UUID()
+    let visible = CGRect(x: 0, y: 0, width: 1_400, height: 900)
+    let left = CGRect(x: 80, y: 420, width: 332, height: 190)
+    let right = CGRect(x: 420, y: 420, width: 332, height: 190)
+    var workspace = ReferenceBoardWorkspace(
+        frames: [first: left, second: right],
+        aspects: [
+            first: CGSize(width: 332, height: 190),
+            second: CGSize(width: 332, height: 190)
+        ]
+    )
+    guard let pair = ReferenceBoardSnap.proposal(
+        draggedID: second, draggedFrame: right, workspace: workspace, visibleFrame: visible
+    ) else {
+        runner.expect(false, "two cropped references should snap into a 2-up board")
+        return
+    }
+    workspace = ReferenceBoardSnap.commit(pair, workspace: workspace, visibleFrame: visible)
+    guard let pairBoard = workspace.boards.first else {
+        runner.expect(false, "the first snap should create a board")
+        return
+    }
+
+    let below = CGRect(x: pairBoard.bounds.minX, y: pairBoard.bounds.minY - 198, width: 332, height: 190)
+    workspace.frames[third] = below
+    workspace.aspects[third] = CGSize(width: 332, height: 190)
+    guard let stacked = ReferenceBoardSnap.proposal(
+        draggedID: third, draggedFrame: below, workspace: workspace, visibleFrame: visible
+    ) else {
+        runner.expect(false, "a third cropped reference should snap below the 2-up board")
+        return
+    }
+    workspace = ReferenceBoardSnap.commit(stacked, workspace: workspace, visibleFrame: visible)
+    guard let board = workspace.boards.first,
+          let topLeft = workspace.frames[first],
+          let topRight = workspace.frames[second],
+          let bottom = workspace.frames[third] else {
+        runner.expect(false, "the 2+1 snap should produce three tile frames")
+        return
+    }
+    runner.expect(board.tileIDs.count == 3, "snapping the third reference builds a 2+1 board")
+    runner.expect(bottom.width > left.width + 40, "the bottom tile becomes wider than its original crop")
+    runner.expect(abs(topLeft.minY - topRight.minY) < 0.6 && abs(topLeft.height - topRight.height) < 0.6,
+                  "the top row stays aligned after the 2+1 snap")
+    runner.expect(bottom.maxY + 8 <= min(topLeft.minY, topRight.minY) + 0.6,
+                  "the bottom tile stays below the top row with the board gutter")
+
+    let fitted = CaptureReferenceGeometry.aspectFit(
+        imageSize: CGSize(width: 332, height: 190),
+        in: bottom
+    )
+    runner.expect(abs(fitted.midX - bottom.midX) < 0.6 && abs(fitted.midY - bottom.midY) < 0.6,
+                  "a wider board cell keeps the cropped picture centered")
+    runner.expect(fitted.minX > bottom.minX + 1 && fitted.maxX < bottom.maxX - 1,
+                  "letterboxing a wide board cell leaves matching bars on both sides")
+    runner.expect(bottom.contains(fitted), "the fitted picture stays inside the board cell")
+
+    guard let gutter = ReferenceBoardResize.gutters(for: board).first(where: { $0.axis == .horizontal }) else {
+        runner.expect(false, "the 2+1 board should expose the top-row vertical gutter")
+        return
+    }
+    var resized = ReferenceBoardResize.resizing(
+        board: board, gutter: gutter.path, to: CGPoint(x: gutter.rect.midX - 48, y: gutter.rect.midY)
+    )
+    let afterLeft = ReferenceBoardLayout.frames(for: resized)
+    if let nextLeft = afterLeft[first], let nextRight = afterLeft[second], let nextBottom = afterLeft[third] {
+        runner.expect(abs(nextLeft.minY - nextRight.minY) < 0.6 && abs(nextLeft.height - nextRight.height) < 0.6,
+                      "dragging the top-row gutter left keeps both top tiles on the same baseline")
+        runner.expect(abs(nextLeft.maxY - nextRight.maxY) < 0.6, "the top tiles keep the same top edge")
+        runner.expect(!nextLeft.intersects(nextRight), "the top tiles do not overlap after a horizontal gutter drag")
+        runner.expect(abs(nextBottom.minY - bottom.minY) < 0.6 && abs(nextBottom.height - bottom.height) < 0.6,
+                      "a horizontal top-row resize does not move the bottom tile vertically")
+        runner.expect(nextLeft.width < topLeft.width && nextRight.width > topRight.width,
+                      "dragging the gutter left shrinks the top-left tile and grows the top-right tile")
+    } else {
+        runner.expect(false, "horizontal gutter resize should keep all three tile frames")
+    }
+
+    resized = ReferenceBoardResize.resizing(
+        board: resized, gutter: gutter.path, to: CGPoint(x: gutter.rect.midX + 64, y: gutter.rect.midY)
+    )
+    let afterRight = ReferenceBoardLayout.frames(for: resized)
+    if let nextLeft = afterRight[first], let nextRight = afterRight[second] {
+        runner.expect(abs(nextLeft.minY - nextRight.minY) < 0.6 && abs(nextLeft.height - topLeft.height) < 0.6,
+                      "dragging the top-row gutter right still keeps the top tiles aligned")
+        runner.expect(!nextLeft.intersects(nextRight), "the top tiles stay separated by the gutter")
+    }
+}
