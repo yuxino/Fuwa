@@ -121,6 +121,8 @@ enum FuwaString: String, CaseIterable, Sendable {
     case guidePermissionTitle, guidePermissionBody, guideChooseTitle, guideChooseBody
     case guideReferenceTitle, guideReferenceBody, guideDone, guideLater, guideReturnHint
     case arrangeReferences, arrangeTopLeft, arrangeTopRight, arrangeBottomLeft, arrangeBottomRight
+    case referenceBoards, groupReferences, boardSideBySide, boardMainAndStack, boardStackAndMain, boardGrid
+    case undoBoardChange, redoBoardChange
     case settings
     case general
     case keyboardShortcuts, startupAndDock, rechooseArea, captureArea
@@ -224,6 +226,7 @@ struct FuwaCopy: Sendable {
             .merging(referenceConvenienceTranslations(language)) { _, new in new }
             .merging(gettingStartedTranslations(language)) { _, new in new }
             .merging(regionCaptureTranslations(language)) { _, new in new }
+            .merging(referenceBoardTranslations(language)) { _, new in new }
     }
 
     func hasTranslation(for key: FuwaString) -> Bool { translations[key] != nil }

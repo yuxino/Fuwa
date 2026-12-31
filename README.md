@@ -44,8 +44,9 @@ Reopen the document, click **Change Source** in the pin list, select the window 
 | `⌥⌘P` | Pin or unpin the active window. If the pointer is over a pinned view, unpin that view. |
 | `⇧⌘R` | Drag to select a region and use the arrows to adjust it, or press `⌘A` to select the entire display under the pointer. Press Return to confirm or Esc to cancel. |
 | `⌥⇧⌘P` | Hide or show all views. Paused views stay paused. |
+| `⌥⌘G` | Group the current reference windows into a magnetic board. |
 
-Click the gear at the top right of Fuwa to change all three shortcuts in **Settings**. Pin up to 8 windows and regions in total. Other windows can appear in a region as they move over it. Pausing holds a frame while the source app keeps running. Protected video may be blank.
+Click the gear at the top right of Fuwa to change the pin, region and hide shortcuts in **Settings**. Pin up to 8 windows and regions in total. Drag one reference beside another to snap them into a board, then drag the gutters to resize neighbouring tiles together. Drag a grouped reference to move the board; hold Option and pull one tile out to detach it. Other windows can appear in a region as they move over it. Pausing holds a frame while the source app keeps running. Protected video may be blank.
 
 <a name="安装包与更新"></a>
 

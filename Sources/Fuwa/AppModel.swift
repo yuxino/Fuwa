@@ -60,6 +60,9 @@ struct FuwaAppActions {
     var updateReferenceScale: @MainActor (UUID, Double) -> Void = { _, _ in }
     var beginCropSelection: @MainActor (UUID) -> Void = { _ in }
     var arrangeReferences: @MainActor (ReferenceArrangementCorner) -> Void = { _ in }
+    var applyBoardPreset: @MainActor (ReferenceBoardPreset) -> Void = { _ in }
+    var undoBoardChange: @MainActor () -> Void = {}
+    var redoBoardChange: @MainActor () -> Void = {}
     var togglePinsVisibility: @MainActor () async throws -> Void = {}
     var unpin: @MainActor (UUID) async throws -> Void = { _ in }
     var clearAll: @MainActor () async throws -> Void = {}
@@ -264,6 +267,23 @@ final class AppModel: ObservableObject {
     func arrangeReferences(in corner: ReferenceArrangementCorner) {
         guard canArrangeReferences else { return }
         actions.arrangeReferences(corner)
+    }
+
+    var canGroupReferences: Bool {
+        !isClearingAll && pins.filter { $0.options.presentationMode == .reference }.count >= 2
+    }
+
+    func applyBoardPreset(_ preset: ReferenceBoardPreset) {
+        guard canGroupReferences else { return }
+        actions.applyBoardPreset(preset)
+    }
+
+    func undoBoardChange() {
+        actions.undoBoardChange()
+    }
+
+    func redoBoardChange() {
+        actions.redoBoardChange()
     }
 
     func updatePinsVisibility(_ hidden: Bool) { arePinsHidden = hidden }

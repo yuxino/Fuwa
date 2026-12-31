@@ -194,6 +194,27 @@ struct GettingStartedTests {
         #expect(model.pins == [following])
     }
 
+    @Test func groupingRequiresTwoReferencesAndForwardsPresets() {
+        var presets: [ReferenceBoardPreset] = []
+        var actions = FuwaAppActions()
+        actions.applyBoardPreset = { presets.append($0) }
+        let model = AppModel(actions: actions)
+        var options = PinOptions()
+        options.presentationMode = .reference
+        let first = PinSnapshot(id: UUID(), sourceWindowID: 904, applicationName: "Preview",
+            bundleIdentifier: nil, windowTitle: "First", state: .live, errorMessage: nil, options: options)
+        let second = PinSnapshot(id: UUID(), sourceWindowID: 905, applicationName: "Preview",
+            bundleIdentifier: nil, windowTitle: "Second", state: .frozen(.manual), errorMessage: nil, options: options)
+        model.updatePins([first])
+        #expect(!model.canGroupReferences)
+        model.applyBoardPreset(.sideBySide)
+        #expect(presets.isEmpty)
+        model.updatePins([first, second])
+        #expect(model.canGroupReferences)
+        model.applyBoardPreset(.grid)
+        #expect(presets == [.grid])
+    }
+
     @Test func clearingPinsBlocksArrangement() async {
         var options = PinOptions()
         options.presentationMode = .reference

@@ -51,7 +51,7 @@ final class CaptureView: NSView {
             }
             updateReferenceHandle()
             referenceBorderLayer.isHidden = !isReferencePresentation
-            layer?.backgroundColor = isReferencePresentation ? NSColor.windowBackgroundColor.cgColor : NSColor.clear.cgColor
+            updateCanvasBackground()
             window?.invalidateCursorRects(for: self)
             updateTrackingAreas()
             updateReferenceOpacity()
@@ -72,8 +72,9 @@ final class CaptureView: NSView {
     }
 
     private func updateReferenceHandle() {
-        referenceHandleLayer.isHidden = !isReferencePresentation || referenceLocked
-        referenceHandleBackgroundLayer.isHidden = !isReferencePresentation || referenceLocked
+        let hidden = !isReferencePresentation || referenceLocked || isBoardGrouped
+        referenceHandleLayer.isHidden = hidden
+        referenceHandleBackgroundLayer.isHidden = hidden
     }
 
     var referenceOpacity: CGFloat = 1 {
@@ -106,6 +107,31 @@ final class CaptureView: NSView {
     private(set) var isReferenceInteracting = false
     var referenceAspect = CGSize(width: 1, height: 1)
     var onReferenceFrameChanged: (() -> Void)?
+    var onReferenceDragBegan: (() -> Void)?
+    var onReferenceDragMoved: (() -> Void)?
+    var onReferenceDragEnded: (() -> Void)?
+    var onBoardResizeHit: ((CGPoint) -> Bool)?
+    var onBoardEqualizeHit: ((CGPoint) -> Bool)?
+    var onBoardResizeBegan: (() -> Void)?
+    var onBoardResizeMoved: ((CGPoint) -> Void)?
+    var onBoardResizeEnded: (() -> Void)?
+    var boardResizeCursor: ((CGPoint) -> NSCursor?)?
+    var isBoardGrouped = false {
+        didSet {
+            guard oldValue != isBoardGrouped else { return }
+            updateReferenceHandle()
+            window?.invalidateCursorRects(for: self)
+        }
+    }
+    private var boardResizeActive = false
+    var suppressesHoverChrome = false {
+        didSet {
+            guard oldValue != suppressesHoverChrome else { return }
+            if suppressesHoverChrome {
+                setHoverToolbarVisible(false)
+            }
+        }
+    }
     var onRequestControls: (() -> Void)?
     var controlsTitle = ""
     var onReferenceHoverChanged: ((Bool) -> Void)?
@@ -119,6 +145,7 @@ final class CaptureView: NSView {
     var referenceSizeTitles: [String] = []
     private var referenceTrackingArea: NSTrackingArea?
     private var resizeStart: (location: NSPoint, frame: NSRect)?
+    private var dragStart: (location: NSPoint, frame: NSRect)?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -129,11 +156,11 @@ final class CaptureView: NSView {
         layer.masksToBounds = true
 
         displayLayer.videoGravity = .resizeAspect
-        displayLayer.backgroundColor = NSColor.clear.cgColor
+        displayLayer.backgroundColor = NSColor.black.cgColor
         displayLayer.isHidden = true
         layer.addSublayer(displayLayer)
 
-        frozenLayer.backgroundColor = NSColor.clear.cgColor
+        frozenLayer.backgroundColor = NSColor.black.cgColor
         frozenLayer.contentsGravity = .resizeAspect
         frozenLayer.magnificationFilter = .linear
         frozenLayer.minificationFilter = .trilinear
@@ -174,12 +201,31 @@ final class CaptureView: NSView {
         fatalError("init(coder:) is not supported")
     }
 
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        refreshContentLayout()
+    }
+
+    override func resize(withOldSuperviewSize oldSize: NSSize) {
+        super.resize(withOldSuperviewSize: oldSize)
+        refreshContentLayout()
+    }
+
     override func layout() {
         super.layout()
+        refreshContentLayout()
+    }
+
+    /// Keep live and frozen pictures filling the panel after any board resize.
+    /// A stale layer frame leaves the previous tile size on the left and exposes
+    /// the window backing on the rest of the cell.
+    func refreshContentLayout() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         displayLayer.frame = bounds
         frozenLayer.frame = bounds
+        displayLayer.videoGravity = .resizeAspect
+        frozenLayer.contentsGravity = .resizeAspect
         referenceBorderLayer.frame = bounds
         let borderRect = bounds.insetBy(dx: 0.5, dy: 0.5)
         referenceBorderLayer.path = cornerRadius > 0
@@ -196,23 +242,36 @@ final class CaptureView: NSView {
         }
         referenceHandleLayer.path = path
         let width = min(max(0, bounds.width - 16), idleIndicator.intrinsicContentSize.width + 12)
-        idleIndicator.frame = CGRect(x: 8, y: max(0, bounds.height - 28), width: width, height: 20)
+        let idleFrame = CGRect(x: 8, y: max(0, bounds.height - 28), width: width, height: 20)
+        if idleIndicator.frame != idleFrame { idleIndicator.frame = idleFrame }
         if let hoverToolbar {
             let toolbarWidth = max(0, min(bounds.width - 12, 252))
             let toolbarHeight: CGFloat = 34
-            hoverToolbar.frame = CGRect(
+            let toolbarFrame = CGRect(
                 x: (bounds.width - toolbarWidth) / 2,
                 y: max(0, bounds.height - toolbarHeight - 6),
                 width: toolbarWidth,
                 height: min(toolbarHeight, bounds.height)
             )
+            if hoverToolbar.frame != toolbarFrame { hoverToolbar.frame = toolbarFrame }
         }
         CATransaction.commit()
     }
 
+    var contentLayersFillBounds: Bool {
+        displayLayer.frame.equalTo(bounds) && frozenLayer.frame.equalTo(bounds)
+    }
+
+    private func updateCanvasBackground() {
+        let canvas = isReferencePresentation ? NSColor.black.cgColor : NSColor.clear.cgColor
+        layer?.backgroundColor = canvas
+        displayLayer.backgroundColor = isReferencePresentation ? NSColor.black.cgColor : NSColor.clear.cgColor
+        frozenLayer.backgroundColor = isReferencePresentation ? NSColor.black.cgColor : NSColor.clear.cgColor
+    }
+
     func setHoverToolbarVisible(_ visible: Bool) {
         guard let hoverToolbar else { return }
-        let visible = visible && isReferencePresentation && !referenceLocked
+        let visible = visible && isReferencePresentation && !referenceLocked && !suppressesHoverChrome
         guard visible != isHoverToolbarVisible else { return }
         isHoverToolbarVisible = visible
         if visible {
@@ -255,13 +314,18 @@ final class CaptureView: NSView {
         referenceTrackingArea = nil
         guard isReferencePresentation, !referenceLocked else { return }
         let area = NSTrackingArea(rect: .zero,
-            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect, .enabledDuringMouseDrag], owner: self)
+            options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect, .enabledDuringMouseDrag], owner: self)
         addTrackingArea(area)
         referenceTrackingArea = area
     }
 
     override func mouseEntered(with event: NSEvent) {
         setReferenceHovered(true)
+        updateBoardCursor()
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        updateBoardCursor()
     }
 
     override func mouseExited(with event: NSEvent) { setReferenceHovered(false) }
@@ -269,6 +333,8 @@ final class CaptureView: NSView {
     func resetReferenceHover() {
         isReferenceInteracting = false
         resizeStart = nil
+        dragStart = nil
+        boardResizeActive = false
         setReferenceHovered(false)
     }
 
@@ -297,6 +363,7 @@ final class CaptureView: NSView {
     override func resetCursorRects() {
         guard isReferencePresentation, !referenceLocked else { return }
         addCursorRect(bounds, cursor: .openHand)
+        guard !isBoardGrouped else { return }
         let resizeCursor: NSCursor
         if #available(macOS 15, *) { resizeCursor = .frameResize(position: .bottomRight, directions: .all) }
         else { resizeCursor = .resizeLeftRight }
@@ -355,24 +422,46 @@ final class CaptureView: NSView {
             return
         }
         let point = convert(event.locationInWindow, from: nil)
-        if event.clickCount == 2, canOpenSourceApplication, !resizeHandleRect.contains(point) {
+        let onResizeHandle = !isBoardGrouped && resizeHandleRect.contains(point)
+        if isBoardGrouped, event.clickCount == 2, onBoardEqualizeHit?(NSEvent.mouseLocation) == true {
+            isReferenceInteracting = false
+            refreshReferenceHover()
+            return
+        }
+        if event.clickCount == 2, canOpenSourceApplication, !onResizeHandle {
             onOpenSourceApplication?()
             isReferenceInteracting = false
             return
         }
-        if resizeHandleRect.contains(point) {
+        if isBoardGrouped, onBoardResizeHit?(NSEvent.mouseLocation) == true {
+            boardResizeActive = true
+            onBoardResizeBegan?()
+            return
+        }
+        if !isBoardGrouped, resizeHandleRect.contains(point) {
             resizeStart = (NSEvent.mouseLocation, window.frame)
         } else {
+            dragStart = (NSEvent.mouseLocation, window.frame)
             NSCursor.closedHand.push()
-            defer { NSCursor.pop() }
-            window.performDrag(with: event)
-            onReferenceFrameChanged?()
-            isReferenceInteracting = false
-            refreshReferenceHover()
+            onReferenceDragBegan?()
         }
     }
 
     override func mouseDragged(with event: NSEvent) {
+        if boardResizeActive {
+            onBoardResizeMoved?(NSEvent.mouseLocation)
+            return
+        }
+        if let dragStart, let window {
+            let pointer = NSEvent.mouseLocation
+            var frame = dragStart.frame
+            frame.origin.x += pointer.x - dragStart.location.x
+            frame.origin.y += pointer.y - dragStart.location.y
+            window.setFrame(frame, display: true)
+            onReferenceDragMoved?()
+            onReferenceFrameChanged?()
+            return
+        }
         guard let resizeStart, let window else { return }
         let pointer = NSEvent.mouseLocation
         let dx = pointer.x - resizeStart.location.x
@@ -387,9 +476,26 @@ final class CaptureView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        let wasDragging = dragStart != nil
+        let wasBoardResizing = boardResizeActive
+        if wasDragging { NSCursor.pop() }
         resizeStart = nil
+        dragStart = nil
+        boardResizeActive = false
+        if wasDragging { onReferenceDragEnded?() }
+        if wasBoardResizing { onBoardResizeEnded?() }
         isReferenceInteracting = false
         refreshReferenceHover()
+        updateBoardCursor()
+    }
+
+    private func updateBoardCursor() {
+        guard isReferencePresentation, !referenceLocked, isBoardGrouped, !boardResizeActive, dragStart == nil else { return }
+        if let cursor = boardResizeCursor?(NSEvent.mouseLocation) {
+            cursor.set()
+        } else {
+            NSCursor.openHand.set()
+        }
     }
 
     func setIdleIndicator(title: String?, explanation: String? = nil) {

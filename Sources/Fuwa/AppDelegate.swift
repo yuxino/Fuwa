@@ -331,6 +331,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             arrangeReferences: { [weak self] corner in
                 self?.pinCoordinator.arrangeReferences(in: corner)
             },
+            applyBoardPreset: { [weak self] preset in
+                self?.pinCoordinator.applyBoardPreset(preset)
+            },
+            undoBoardChange: { [weak self] in
+                self?.pinCoordinator.undoBoardChange()
+            },
+            redoBoardChange: { [weak self] in
+                self?.pinCoordinator.redoBoardChange()
+            },
             togglePinsVisibility: { [weak self] in
                 guard let self else { throw FuwaApplicationError.unavailable }
                 try await pinCoordinator.togglePinsVisibility()
