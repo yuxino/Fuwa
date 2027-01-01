@@ -36,6 +36,20 @@ struct FuwaWindowChoice: Identifiable, Sendable {
     }
 }
 
+/// Keep matching rows across selection and pin changes, in the original window order.
+struct WindowPickerSearch {
+    var choices: [FuwaWindowChoice] = [] { didSet { refilter() } }
+    var query = "" { didSet { refilter() } }
+    private(set) var rows: [FuwaWindowChoice] = []
+
+    mutating func refilter() {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        rows = query.isEmpty ? choices : choices.filter {
+            "\($0.applicationName) \($0.title)".localizedStandardContains(query)
+        }
+    }
+}
+
 /// Keep the keyboard target tied to the actual source identity as rows filter or refresh.
 struct WindowPickerResults {
     let rows: [FuwaWindowChoice]
@@ -43,11 +57,8 @@ struct WindowPickerResults {
     private let selectable: [CGWindowID]
     private let selection: Int?
 
-    init(choices: [FuwaWindowChoice], query: String, pinned: Set<CGWindowID>, preferred: CGWindowID?) {
-        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        rows = query.isEmpty ? choices : choices.filter {
-            "\($0.applicationName) \($0.title)".localizedStandardContains(query)
-        }
+    init(rows: [FuwaWindowChoice], pinned: Set<CGWindowID>, preferred: CGWindowID?) {
+        self.rows = rows
         self.pinned = pinned
         let available = rows.map(\.id).filter { !pinned.contains($0) }
         selectable = available
@@ -66,9 +77,8 @@ struct WindowPickerResults {
 struct WindowPickerView: View {
     @ObservedObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var choices: [FuwaWindowChoice] = []
     @State private var loading = true
-    @State private var search = ""
+    @State private var search = WindowPickerSearch()
     @State private var error: String?
     @ObservedObject private var thumbnails: WindowThumbnailController
     @State private var refreshTask: Task<Void, Never>?
@@ -92,7 +102,7 @@ struct WindowPickerView: View {
     }
 
     private var results: WindowPickerResults {
-        WindowPickerResults(choices: choices, query: search, pinned: Set(model.pins.map(\.sourceWindowID)),
+        WindowPickerResults(rows: search.rows, pinned: Set(model.pins.map(\.sourceWindowID)),
                             preferred: preferredID)
     }
 
@@ -116,7 +126,7 @@ struct WindowPickerView: View {
                 HStack(spacing: 8) {
                     WindowSearchField(
                         prompt: copy.text(.searchWindows), hint: keyboardHelp,
-                        text: $search, move: { preferredID = self.results.moving(down: $0) },
+                        text: $search.query, move: { preferredID = self.results.moving(down: $0) },
                         submit: pinSelection, cancel: cancel
                     )
                     .frame(height: 30)
@@ -199,6 +209,9 @@ struct WindowPickerView: View {
             refresh()
         }
         .onDisappear(perform: stopPickerWork)
+        .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
+            search.refilter()
+        }
         .onChange(of: thumbnails.privacyInvalidated) { _, invalidated in
             if invalidated { cancel() }
         }
@@ -285,7 +298,7 @@ struct WindowPickerView: View {
         let revision = UUID()
         refreshRevision = revision
         thumbnails.reset()
-        choices = []
+        search.choices = []
         loading = true
         error = nil
         refreshTask = Task { @MainActor in
@@ -293,7 +306,7 @@ struct WindowPickerView: View {
             do {
                 let result = try await thumbnails.loadWindowChoices(using: FuwaWindowChoice.available)
                 guard !Task.isCancelled, thumbnails.isActive, refreshRevision == revision else { return }
-                choices = result
+                search.choices = result
             } catch {
                 guard !Task.isCancelled, thumbnails.isActive, refreshRevision == revision else { return }
                 if case TargetResolutionError.screenRecordingPermissionDenied = error,
@@ -311,7 +324,7 @@ struct WindowPickerView: View {
         refreshTask?.cancel()
         refreshTask = nil
         thumbnails.stop()
-        choices = []
+        search.choices = []
     }
 }
 
