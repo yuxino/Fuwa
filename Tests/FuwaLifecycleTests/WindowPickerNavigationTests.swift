@@ -18,11 +18,11 @@ struct WindowPickerNavigationTests {
 
     @Test func navigationSkipsPinnedRowsAndStopsAtTheEnds() throws {
         let windows = try choices()
-        let first = WindowPickerResults(choices: windows, query: "", pinned: [1, 3], preferred: nil)
+        let first = WindowPickerResults(rows: windows, pinned: [1, 3], preferred: nil)
         #expect(first.rows.map(\.id) == [1, 2, 3, 4])
         #expect(first.selectedID == 2)
         #expect(first.moving(down: false) == 2)
-        let last = WindowPickerResults(choices: windows, query: "", pinned: [1, 3], preferred: first.moving(down: true))
+        let last = WindowPickerResults(rows: windows, pinned: [1, 3], preferred: first.moving(down: true))
         #expect(last.selectedID == 4)
         #expect(last.moving(down: true) == 4)
         #expect(last.moving(down: false) == 2)
@@ -30,19 +30,31 @@ struct WindowPickerNavigationTests {
 
     @Test func searchAndRefreshNeverSubmitAnUnavailableRow() throws {
         let windows = try choices()
-        let filtered = WindowPickerResults(choices: windows, query: "  PREVIEW ", pinned: [1], preferred: 4)
+        var search = WindowPickerSearch()
+        search.choices = windows
+        search.query = "  PREVIEW "
+        let filtered = WindowPickerResults(rows: search.rows, pinned: [1], preferred: 4)
         #expect(filtered.rows.map(\.id) == [1, 2])
         #expect(filtered.selectedID == 2)
-        let title = WindowPickerResults(choices: windows, query: "resume", pinned: [], preferred: nil)
+        search.query = "resume"
+        let title = WindowPickerResults(rows: search.rows, pinned: [], preferred: nil)
         #expect(title.selectedID == 1)
-        let refreshed = WindowPickerResults(choices: windows.reversed(), query: "", pinned: [], preferred: 2)
+        search.choices = Array(windows.dropFirst())
+        #expect(search.rows.isEmpty)
+        search.choices = windows.reversed()
+        #expect(search.rows.map(\.id) == [1])
+        search.query = ""
+        let refreshed = WindowPickerResults(rows: search.rows, pinned: [], preferred: 2)
+        #expect(refreshed.rows.map(\.id) == [4, 3, 2, 1])
         #expect(refreshed.selectedID == 2)
         for query in ["No results", "Brief", ""] {
-            let unavailable = WindowPickerResults(choices: windows, query: query, pinned: [1, 2, 3, 4], preferred: 2)
+            search.query = query
+            let unavailable = WindowPickerResults(rows: search.rows, pinned: [1, 2, 3, 4], preferred: 2)
             #expect(unavailable.selectedID == nil)
             #expect(unavailable.moving(down: true) == nil)
         }
-        let loading = WindowPickerResults(choices: [], query: "", pinned: [], preferred: 4)
+        search.choices = []
+        let loading = WindowPickerResults(rows: search.rows, pinned: [], preferred: 4)
         #expect(loading.selectedID == nil)
     }
 
